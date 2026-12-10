@@ -23,14 +23,21 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
         topics.append(Topic.model_validate(raw))
     topics.sort(key=lambda t: t.order)
 
+    concepts_path = root / "concepts.yaml"
+    concepts_raw = (
+        yaml.safe_load(concepts_path.read_text(encoding="utf-8"))
+        if concepts_path.exists()
+        else {}
+    )
+
     return Catalog.model_validate(
         {
             "meta": meta_raw["meta"],
             "routing": meta_raw.get("routing", []),
             "topics": [t.model_dump() for t in topics],
+            "concepts": concepts_raw or {},
             "crosswalk": meta_raw.get("crosswalk", []),
             "mcp_servers": meta_raw.get("mcp_servers", []),
-            "deprecated": meta_raw.get("deprecated", []),
         }
     )
 

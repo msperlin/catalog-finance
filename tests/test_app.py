@@ -34,6 +34,26 @@ def test_index_html_and_discovery_links(client):
     assert r.headers["Access-Control-Allow-Origin"] == "*"
 
 
+def test_index_includes_needs_finder_wizard(client):
+    r = client.get("/")
+    assert r.status_code == 200
+    assert b'data-view="landing"' in r.data
+    assert b'id="landing-view"' in r.data
+    assert b'id="catalog-view"' in r.data
+    assert b'id="needs-wizard"' in r.data
+    assert b'id="nav-browse-btn"' in r.data
+    assert b'id="hero-browse-btn"' in r.data
+    assert b'id="wizard-browse-btn"' in r.data
+    assert b'Browse data' in r.data
+    assert b'id="open-wizard-btn"' in r.data
+    assert b"Question 1 of 4 \xc2\xb7 Region" in r.data
+    assert b"Question 2 of 4 \xc2\xb7 Topic" in r.data
+    assert b'data-step="0"' in r.data
+    assert b'data-step="3"' in r.data
+    assert b'data-topic="equities"' in r.data
+    assert b'data-topic-section="corporate-filings"' in r.data
+
+
 def test_content_negotiation_json(client):
     r = client.get("/", headers={"Accept": "application/json"})
     assert r.status_code == 200
@@ -41,7 +61,7 @@ def test_content_negotiation_json(client):
     payload = r.get_json()
     assert "topics" in payload
     assert "mcp_servers" in payload
-    assert "deprecated" in payload
+    assert "deprecated" not in payload
 
 
 def test_content_negotiation_markdown(client):
@@ -109,3 +129,36 @@ def test_topic_endpoints(client):
     assert r_js.get_json()["slug"] == "corporate-filings"
 
     assert client.get("/topics/does-not-exist.json").status_code == 404
+
+
+def test_concepts_section_and_endpoints(client):
+    r_html = client.get("/")
+    assert r_html.status_code == 200
+    assert b'id="concepts"' in r_html.data
+    assert b'href="#concepts"' in r_html.data
+    assert b"Common Empirical Research Designs" in r_html.data
+    assert b"Data Hygiene Checklist for Graduate Research" in r_html.data
+
+    r_md = client.get("/concepts.md")
+    assert r_md.status_code == 200
+    assert "text/markdown" in r_md.content_type
+    assert b"Event Studies" in r_md.data
+    assert b"survivorship bias" in r_md.data.lower()
+
+    r_js = client.get("/concepts.json")
+    assert r_js.status_code == 200
+    concepts = r_js.get_json()
+    assert len(concepts["data_types"]) == 9
+    assert len(concepts["research_designs"]) >= 5
+    assert len(concepts["hygiene_rules"]) >= 5
+
+    # Every concept data type should reference a valid topic slug
+    cat = client.get("/catalog.json").get_json()
+    topic_slugs = {t["slug"] for t in cat["topics"]}
+    for dt in concepts["data_types"]:
+        assert dt["topic_slug"] in topic_slugs
+
+    # llms.txt should link to concepts endpoints
+    r_llms = client.get("/llms.txt")
+    assert b"/concepts.md" in r_llms.data
+    assert b"/concepts.json" in r_llms.data

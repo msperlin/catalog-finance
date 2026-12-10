@@ -12,8 +12,7 @@
 1. Start with the Quick-Routing Matrix (or GET /api/sources) to pick the best source in one lookup.
 2. Prefer zero-config sources first: prioritize no-auth and user-agent sources before asking for an API key (free-key / freemium).
 3. Prefer structured/bulk APIs over HTML scraping: e.g. data.sec.gov XBRL JSON / bulk .zip, and dados.cvm.gov.br CSV zips or cvm-mcp.
-4. Check Deprecated / Avoid before recommending or installing any package so you do not use broken or superseded libraries.
-5. Respect rate limits and cache locally: SEC EDGAR (max 10 req/s + mandatory User-Agent email), BCB SGS (10-year window limit on daily series), Yahoo Finance throttling.
+4. Respect rate limits and cache locally: SEC EDGAR (max 10 req/s + mandatory User-Agent email), BCB SGS (10-year window limit on daily series), Yahoo Finance throttling.
 
 ---
 
@@ -24,6 +23,7 @@
 | Global/US/BR stock prices & dividends | Yahoo Finance | `GLOBAL` | `no-auth` | yfR (msperlin), quantmod | yfinance | mcp-server-yfinance |
 | Daily historical OHLCV (no Yahoo throttling) | Stooq | `GLOBAL` | `no-auth` | read.csv() | pandas_datareader (stooq) | — |
 | B3 official historical quotes & futures | B3 (COTAHIST / Derivatives) | `BR` | `no-auth` | rb3 | b3fileparser, pyield | — |
+| US index composition & weights (S&P 500, Russell 2000) | SEC EDGAR (Form N-PORT via IVV / VOO / IWM) | `US` | `user-agent` | httr2, xml2 | edgartools, pandas | sec-edgar-mcp |
 | US corporate filings & XBRL financials | SEC EDGAR API (data.sec.gov) | `US` | `user-agent` | edgarWebR, httr2 | edgartools, requests | sec-edgar-mcp |
 | Brazil corporate financials (DFP / ITR) | CVM Open Data | `BR` | `no-auth` | GetDFPData2 (msperlin) | pandas / duckdb | cvm-mcp (msperlin) |
 | Brazil corporate governance & reference (FRE) | CVM Open Data | `BR` | `no-auth` | GetFREData (msperlin) | pandas / duckdb | cvm-mcp (msperlin) |
@@ -84,6 +84,28 @@ Official Brazilian exchange (B3) daily historical quotes (COTAHIST back to 1986)
 - **Gotchas:**
   - COTAHIST prices are unadjusted for splits/dividends (unlike Yahoo Finance adj_close).
   - For total-return series of B3 stocks, combine with corporate actions or use yfR/yfinance.
+
+### SEC EDGAR Index Composition (via Index ETF Form N-PORT) `[US]` · `user-agent`
+
+Reconstruct point-in-time US equity index constituents and weights (S&P 500, Russell 1000/2000, US Total Market, Nasdaq-100) from official SEC EDGAR Form NPORT-P filings of flagship index-tracking ETFs (e.g., IVV, VOO, VTI, IWM).
+- **Coverage:** Quarterly/monthly machine-readable holdings (ticker, CUSIP, ISIN, LEI, shares, USD value, % weight) back to 2019 via Form N-PORT XML and bulk TSV archives.
+- **Auth / Rate Limit:** No API key required; mandatory User-Agent header ('Name email@domain.com'), max 10 req/s.
+- **Portal / Repo:** https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Form N-PORT Bulk Data Sets (TSV zips) | `https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets` | Quarterly ZIP archives containing all registered fund/ETF holdings (INFOTABLE / FUND_REPORTED_HOLDING) |
+| EDGAR Submissions API (Index ETF filings) | `https://data.sec.gov/submissions/CIK{cik10}.json` | List NPORT-P accession numbers for an index fund trust (e.g., iShares Trust 0001100663, Vanguard Index Funds 0000036405) |
+| NPORT-P XML Filing (Direct holdings) | `https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_nodash}/primary_doc.xml` | Structured XML with invstOrSec entries (name, lei, cusip, isin, balance, valUSD, pctVal) |
+
+- **Key Series IDs:** `CIK 0001100663 (iShares Trust: IVV = S&P 500, IWB = Russell 1000, IWM = Russell 2000)` · `CIK 0000036405 (Vanguard Index Funds: VOO = S&P 500, VTI = CRSP US Total Market)` · `CIK 0001067839 (Invesco QQQ Trust — UIT, files N-CSR/N-CSRS)`
+- **R:** httr2 + xml2 (parse NPORT-P XML or bulk TSV zips)
+- **Python:** edgartools (Company('0001100663').get_filings(form='NPORT-P')) · requests + pandas / duckdb
+- **MCP:** sec-edgar-mcp
+- **Gotchas:**
+  - Use open-end index ETFs (IVV, VOO, IWM, VTI) for Form NPORT-P: Unit Investment Trusts like SPY (CIK 0000884394) and QQQ (CIK 0001067839) are exempt from N-PORT and report holdings in N-CSR/N-CSRS instead.
+  - Umbrella trusts (iShares Trust, Vanguard Index Funds) contain many ETFs under one CIK — filter by Series ID (seriesId) or seriesName inside the NPORT-P XML/TSV to isolate a single index.
+  - N-PORT filings are released with a ~60-day lag after quarter-end, making them ideal for survivorship-bias-free historical index membership rather than real-time rebalancing.
 
 ### Brapi `[BR]` · `freemium`
 
@@ -579,6 +601,161 @@ Global news events, article search, and tone/sentiment metrics updated every 15 
 
 ---
 
+## Concepts: Financial Data Types & Research Guide
+
+*A clear, practical guide for Master's and PhD students on what each type of financial data contains, what research questions it answers, and common pitfalls to avoid.*
+
+Empirical finance and economics projects almost always combine more than one type of data — for example, pairing stock prices with accounting filings and macroeconomic controls. Use this guide to understand what each dataset category represents, how it maps to common thesis and paper methodologies, and what methodological traps referees check first.
+
+### Types of Financial & Economic Data
+
+#### 1. Market & Price Data (Equities) (`Intraday, Daily, Monthly`)
+
+*How markets value publicly traded companies every day.* Historical trading records for listed stocks and market indices: open, high, low, close, trading volume (OHLCV), corporate actions (splits and dividends), and market capitalization.
+
+- **Typical Variables:** Adjusted close (total-return price incorporating dividends & splits); Raw close, volume, turnover, bid-ask spread; Market capitalization and index membership (S&P 500, Ibovespa)
+- **Research Uses:**
+  - Event studies: measuring abnormal stock reactions to M&A, earnings surprises, or regulatory announcements
+  - Volatility modeling & forecasting (GARCH, realized volatility, jump detection)
+  - Return predictability, momentum/reversal strategies, and portfolio optimization
+  - Market microstructure & liquidity studies (illiquidity ratios, trading volume dynamics)
+- **Common Pitfalls:**
+  - Always compute returns from adjusted/total-return prices, not raw close prices, or splits and dividends will create fake crashes.
+  - Watch for survivorship bias: free portals like Yahoo Finance often drop delisted or bankrupt firms, inflating historical average returns.
+
+#### 2. Corporate Filings, Fundamentals & Governance (`Quarterly, Annual, Event-driven`)
+
+*What happens inside the firm — accounting, ownership, and leadership.* Audited financial statements (balance sheet, income statement, cash flows), management discussions, ownership tables, executive compensation, and board structure filed with regulators (SEC in the US; CVM and Receita Federal in Brazil).
+
+- **Typical Variables:** Total assets, book equity, debt, revenue, net income, operating cash flow, CAPEX; Financial ratios: Book-to-Market, ROA/ROE, Leverage, Tobin's Q, Accruals; Governance & ownership: board independence, CEO pay, controlling shareholders, corporate text (10-K/FRE)
+- **Research Uses:**
+  - Corporate finance panels: capital structure, dividend policy, cash holdings, and investment sensitivity
+  - Corporate governance & agency theory: how board structure or ownership concentration affects firm value
+  - Accounting & earnings quality: earnings management, accruals anomalies, and audit quality
+  - Financial NLP: extracting tone, uncertainty, or risk topics from 10-K MD&A sections and Brazilian FRE filings
+- **Common Pitfalls:**
+  - Avoid look-ahead bias: fiscal year-end numbers are only published 2–4 months later. Lag accounting variables (e.g., Fama-French June convention) or align by actual filing date.
+  - Keep consolidated vs. parent-only statements consistent, and decide whether to use as-first-reported or restated figures.
+
+#### 3. Fixed Income, Yields & Sovereign Debt (`Daily, Monthly`)
+
+*The price of money over time, inflation expectations, and credit risk.* Government and corporate bond prices, yields to maturity, term structures of interest rates (yield curves), inflation-linked bonds (TIPS, NTN-B), and overnight benchmark rates (SOFR, EFFR, Selic, CDI).
+
+- **Typical Variables:** Zero-coupon and par yield curves across maturities (e.g., 3M, 1Y, 2Y, 5Y, 10Y); Term spread (10Y minus 2Y) and breakeven inflation (nominal minus inflation-linked yield); Credit spreads, duration, convexity, and sovereign debt issuance
+- **Research Uses:**
+  - Term structure modeling (Nelson-Siegel-Svensson, affine yield curve models, expectations hypothesis)
+  - Monetary policy transmission: how central bank rate changes move short vs. long yields
+  - Inflation expectations and real interest rate dynamics using NTN-B / TIPS
+  - Sovereign default risk, fiscal sustainability, and bond portfolio hedging
+- **Common Pitfalls:**
+  - Mind day-count conventions: Brazilian fixed income uses 252 business days/year, while US Treasuries use ACT/ACT or 30/360.
+  - Distinguish clean prices (excluding accrued interest) from dirty prices (actual settlement value) when calculating bond returns.
+
+#### 4. Macroeconomics, Inflation & Central Banks (`Daily, Monthly, Quarterly`)
+
+*The economic environment shaping every asset class.* Aggregate economic indicators published by central banks and statistical agencies (BCB, FRED, IBGE, IPEA, World Bank, IMF, OECD): GDP, inflation (CPI/IPCA), policy rates, exchange rates, labor markets, and expectations surveys.
+
+- **Typical Variables:** Output & activity: real GDP growth, industrial production, unemployment; Prices & rates: CPI/IPCA inflation, Selic/Fed Funds, FX rates (USD/BRL, DXY); Expectations: BCB Focus survey, fiscal balances, money supply, and global trade
+- **Research Uses:**
+  - Macro-finance: how inflation surprises, GDP shocks, or monetary policy affect stock and bond markets
+  - Time-series econometrics: VAR, Structural VAR (SVAR), and Local Projections (Jordà)
+  - Inflation and GDP forecasting, Taylor rules, and exchange-rate pass-through
+  - Cross-country panel studies on financial development, crises, and economic growth
+- **Common Pitfalls:**
+  - Many macro series are non-stationary: test for unit roots and work with growth rates, log differences, or cointegration models.
+  - Macro figures (especially GDP) get revised months later; for real-time forecasting papers, check whether you need vintage (as-released) data.
+
+#### 5. Funds, ETFs, FIIs & Institutional Holdings (`Daily (NAV/flows), Monthly/Quarterly (holdings)`)
+
+*How professional investors allocate capital and how households delegate it.* Data on mutual funds, hedge funds, ETFs, Brazilian Real Estate Funds (FIIs), credit funds (FIDCs), and institutional portfolio disclosures (SEC 13F / N-PORT, CVM FI/FII/CDA).
+
+- **Typical Variables:** Daily Net Asset Value (NAV / quota), net inflows and outflows, assets under management (AUM); Portfolio holdings (stock/bond weights), management and performance fees; FII/REIT metrics: dividend yield, Price-to-Book (P/VP), vacancy rates, cap rates
+- **Research Uses:**
+  - Fund performance evaluation: testing whether active managers generate positive risk-adjusted alpha
+  - Flow-performance relationship: how retail and institutional investors chase past returns
+  - Institutional ownership effects: herding, fire sales, passive ETF indexing, and price pressure
+  - Real estate finance: valuation, dividend stability, and interest-rate sensitivity of FIIs and REITs
+- **Common Pitfalls:**
+  - Survivorship and incubation bias are severe in fund studies — always include liquidated/closed funds in your sample.
+  - Quarterly holdings (like SEC 13F) are snapshots: they miss intra-quarter round-trip trades and short positions.
+
+#### 6. Derivatives, Volatility & Commodities (`Intraday, Daily, Weekly`)
+
+*Forward-looking market expectations, risk pricing, and physical markets.* Options chains, implied volatility indices (VIX, SKEW), futures curves (equity index, FX, rates, agriculture, energy), trader positioning (CFTC COT), and commodity spot/futures prices.
+
+- **Typical Variables:** Implied volatility, volatility skew/smile, VIX, and variance risk premium (IV minus RV); Futures prices across maturities (term structure: contango vs. backwardation); Speculator vs. hedger net positions (CFTC Commitments of Traders) and energy/commodity benchmarks
+- **Research Uses:**
+  - Option pricing, risk-neutral return distributions, and crash-risk / tail-risk pricing
+  - Hedging effectiveness and cross-market spillovers (e.g., oil shocks to inflation and equities)
+  - Commodity financialization, convenience yields, and futures roll-return strategies
+  - Investor fear and sentiment proxies using VIX, SKEW, and options put-call ratios
+- **Common Pitfalls:**
+  - Futures contracts expire: to build a long time series, construct continuous series carefully (choosing roll dates and adjustment methods) to avoid artificial price jumps.
+  - Deep out-of-the-money options can be illiquid with wide bid-ask spreads; filter by open interest and positive volume.
+
+#### 7. Academic Factor & Anomaly Libraries (`Daily, Monthly`)
+
+*Standardized risk benchmarks used to test asset pricing theories.* Pre-constructed, peer-reviewed long-short factor portfolios maintained by leading researchers (Kenneth French, AQR, Open Asset Pricing, and NEFIN-USP for Brazil), capturing systematic drivers of expected returns.
+
+- **Typical Variables:** Market excess return (Mkt-RF), Size (SMB), Value (HML), Profitability (RMW), Investment (CMA); Momentum (WML / UMD), Low-Beta (BAB), Quality (QMJ), Illiquidity, and Risk-Free Rate (RF); Sorted test portfolios (e.g., 25 Size × Book-to-Market portfolios)
+- **Research Uses:**
+  - Estimating risk-adjusted performance (alphas) of trading strategies, mutual funds, or ESG portfolios
+  - Cross-sectional asset pricing tests (Fama-MacBeth two-pass regressions, GRS tests)
+  - Testing whether a newly discovered anomaly survives after controlling for standard factors
+  - Cost-of-equity estimation in corporate finance and valuation studies
+- **Common Pitfalls:**
+  - Match the market and currency of your factors to your assets: use NEFIN-USP factors (in BRL) for Brazilian stocks, not US Ken French factors (in USD).
+  - Check whether returns are reported in percentage points (e.g., 1.5 for 1.5%) or decimals (0.015) before subtracting the risk-free rate.
+
+#### 8. Crypto & Digital Assets (`Tick, Minute, Hourly, Daily`)
+
+*24/7 digital markets, decentralized finance (DeFi), and transparent ledgers.* Spot and perpetual futures market data from crypto exchanges, decentralized finance protocol metrics (Total Value Locked, lending/staking yields), and public blockchain (on-chain) activity.
+
+- **Typical Variables:** 24/7 OHLCV, perpetual futures funding rates, and open interest; DeFi Total Value Locked (TVL), protocol fees, and liquidity pool yields; On-chain metrics: active addresses, transaction counts, stablecoin supply, exchange flows
+- **Research Uses:**
+  - Crypto asset pricing: testing size, momentum, network-effect, and carry factors in digital assets
+  - Market efficiency, cross-exchange arbitrage, and stablecoin de-pegging dynamics
+  - Decentralized Finance (DeFi) mechanics: automated market makers (AMMs), impermanent loss, and systemic risk
+  - Spillovers and portfolio diversification between crypto and traditional equities/macro
+- **Common Pitfalls:**
+  - Crypto trades 24/7 with no closing bell — define a consistent UTC daily cutoff (e.g., 00:00 UTC) when merging with traditional markets.
+  - Wash trading can inflate volume on unregulated venues, and token survivorship/delistings are far more extreme than in equities.
+
+#### 9. Reference Identifiers & Alternative Data (`Static/Event-driven (IDs), Daily/Real-time (Alt Data)`)
+
+*The glue that joins datasets cleanly — plus non-traditional signals.* Permanent security and entity identifiers (CIK, ISIN, FIGI, LEI, CNPJ, CD_CVM) that link databases together, alongside non-traditional signals such as corporate insider trades and global news sentiment (GDELT).
+
+- **Typical Variables:** Entity crosswalks: Ticker ↔ CIK ↔ ISIN ↔ FIGI ↔ LEI; Brazil Ticker ↔ CNPJ ↔ CD_CVM; Corporate insider buys/sells (SEC Form 4, CVM insider filings); Global news volume, event categories, and tone/sentiment scores (GDELT)
+- **Research Uses:**
+  - Building clean multi-source panels (e.g., merging market prices with regulatory filings and governance tables)
+  - Insider trading studies: testing whether executive purchases/sales predict future abnormal returns
+  - Behavioral finance & media economics: measuring investor attention, geopolitical risk, and news sentiment
+  - Ownership networks and corporate group mapping via LEI and Receita Federal partner tables
+- **Common Pitfalls:**
+  - Never merge datasets on ticker symbols or company names alone — tickers change, get reused after mergers, and differ across exchanges. Always use permanent IDs.
+  - Alternative data is noisy and often has short histories; validate signals out-of-sample and control for standard market/macro factors.
+
+### Common Empirical Research Designs
+
+| Research Design | Core Question | Typical Methods | Data Needed | Example |
+| --- | --- | --- | --- | --- |
+| **Event Studies** | How does the market react to a specific announcement (M&A, earnings, policy shock, scandal)? | Market model / factor-model Abnormal Returns (AR & CAR), t-tests, cross-sectional CAR regressions | Equities (daily returns), Academic Factors (benchmark), Corporate Filings or News (event dates) | Measuring 3-day cumulative abnormal returns (CAR) around Brazilian M&A announcements or US 8-K filings. |
+| **Cross-Sectional Asset Pricing** | Which firm characteristics or risk factors explain why some assets earn higher returns than others? | Portfolio sorts (quintiles/deciles), Fama-MacBeth regressions, GRS tests, machine learning return prediction | Equities (monthly returns), Corporate Filings (accounting ratios), Academic Factors (control factors) | Testing whether profitability or ESG characteristics earn a risk-adjusted alpha on B3 or NYSE stocks. |
+| **Corporate Finance Panel Studies** | How do firm traits, governance, or policy reforms affect leverage, investment, profitability, or valuation? | Panel Fixed Effects (firm & year FE), Difference-in-Differences (DiD), Instrumental Variables (IV), RDD | Corporate Filings (DFP/ITR/FRE or SEC 10-K), Equities (market cap / Tobin's Q), Macro Series (controls) & Identifier Crosswalks | Using a Difference-in-Differences design to test how a governance reform or tax change affected firm leverage. |
+| **Macro-Finance & Time Series** | How do monetary policy, inflation, or global uncertainty shocks transmit to asset prices and the real economy? | VAR / Structural VAR, Local Projections, GARCH / realized volatility, cointegration, out-of-sample forecasting | Macro & Central Bank Series (BCB/FRED), Fixed Income (yield curves), Equities & Derivatives (VIX, returns) | Estimating how unexpected Selic or Fed Funds rate hikes shift the sovereign yield curve and equity volatility. |
+| **Fund Performance & Investor Behavior** | Do professional fund managers beat passive benchmarks, and how do investor flows affect asset prices? | Time-series factor regressions (Carhart 4-factor / FF5 alpha), flow-performance regressions, holdings-based measures | Funds, ETFs & FIIs (NAV, flows, holdings), Academic Factors (benchmarks), Equities / Fixed Income (underlying assets) | Evaluating whether Brazilian equity funds or FIIs deliver persistent alpha after fees and how inflows respond to past returns. |
+| **Financial NLP & Alternative Data** | Does unstructured text (filings, central bank minutes, global news) contain information beyond numerical data? | Dictionary sentiment (Loughran-McDonald), topic models (LDA), LLM/transformer embeddings + panel/predictive regressions | Corporate Filings (10-K/FRE text), Alternative Data (GDELT news, insider trades), Equities / Macro (target outcomes) | Extracting textual risk sentiment from annual filings or central bank minutes to forecast firm volatility or bond spreads. |
+
+### Data Hygiene Checklist for Graduate Research
+
+- **Know your data structure (Time Series vs. Cross-Section vs. Panel):** Time series tracks one entity over time (e.g., monthly IPCA); cross-section compares many entities at one point in time; panel data tracks many entities over time (e.g., 400 firms × 15 years). Your structure determines your estimator, standard errors (e.g., clustered vs. Newey-West), and stationarity checks.
+- **Guard against survivorship bias:** If your sample only includes companies or funds that exist today, historical performance is biased upward because failed entities are missing. Document your sample selection and use regulatory/exchange archives (CVM, SEC, B3) whenever possible.
+- **Eliminate look-ahead bias:** Never use information in period t that was not publicly available in period t. Accounting statements for December are typically filed in March–April, and macro series like GDP are revised later.
+- **Merge on permanent IDs, not tickers or names:** Tickers change and get recycled, and company names vary in spelling. Use permanent keys — CIK (US), CD_CVM / CNPJ (Brazil), ISIN, FIGI, or LEI — via the Identifier Crosswalk section.
+- **Make every data pull reproducible:** Fetch data via scripts (R, Python, or APIs) rather than manual spreadsheet downloads, cache raw files locally, record the exact retrieval date, and document any winsorization or outlier filters.
+
+---
+
 ## Entity Identifier Crosswalk Guide
 
 | From <-> To | Free Public Method / Endpoint |
@@ -603,22 +780,3 @@ Global news events, article search, and tone/sentiment metrics updated every 15 
 | [**Alpha Vantage MCP (Official)**](https://mcp.alphavantage.co/mcp) | `[GLOBAL]` | `freemium` | `Remote https://mcp.alphavantage.co/mcp` | Equities, FX, crypto, fundamentals, technical & economic indicators. |
 | [**EODHD MCP (Official)**](https://eodhd.com/api/) | `[GLOBAL]` | `freemium` | `Official MCP (API key or OAuth 2.1)` | 72+ tools: global EOD/intraday/tick, fundamentals, options, macro, US Treasury, news/sentiment, ESG. |
 | **Massive / Polygon MCP (Official)** | `[US]` | `freemium` | `Hosted mcp.massive.com or local` | US equities, options, FX, crypto market data. |
-
----
-
-## 11. Deprecated, Broken & Superseded Tools (Agent Anti-Patterns)
-
-**Do NOT recommend or install the packages in the left column.** Always use the modern replacement.
-
-| Avoid / Deprecated | Ecosystem | Why | Use Instead |
-| --- | --- | --- | --- |
-| `BatchGetSymbols` *(msperlin)* | R | Superseded by yfR | yfR (https://github.com/ropensci/yfR) |
-| `GetDFPData / GetITRData` *(msperlin)* | R | Archived; old CVM web scraper | GetDFPData2 (R) or cvm-mcp (MCP) |
-| `cvm-dfp-mcp / cvm-fre-mcp` *(msperlin)* | MCP | Consolidated into unified server | cvm-mcp (https://github.com/msperlin/cvm-mcp) |
-| `GetHFData` *(msperlin)* | R | Archived; B3 public FTP changed | rb3 (R) for B3 market data |
-| `simfinR` *(msperlin)* | R | Archived | simfinapi (R) or simfin (Python) |
-| `GetEdgarData` *(msperlin)* | R | Archived | Direct data.sec.gov API, edgartools (Python), or sec-edgar-mcp |
-| `pandas-datareader (Yahoo source)` | Python | Yahoo Finance endpoint broken | yfinance (Python) or yfR (R). Note: pandas-datareader still works for fred, famafrench, and stooq. |
-| `Quandl / quandl` | R / Python | Legacy free datasets discontinued / migrated | FRED, BCB/CVM, World Bank, or Nasdaq Data Link |
-| `IEX Cloud` | API | Shut down permanently (August 2024) | Massive (Polygon), EODHD, Alpha Vantage, or Yahoo Finance |
-| `Google Finance CSV endpoint` | HTTP | Defunct | Yahoo Finance (yfinance / yfR) or Stooq |

@@ -9,7 +9,6 @@ meta:
     - "Start with the Quick-Routing Matrix (or GET /api/sources) to pick the best source in one lookup."
     - "Prefer zero-config sources first: prioritize no-auth and user-agent sources before asking for an API key (free-key / freemium)."
     - "Prefer structured/bulk APIs over HTML scraping: e.g. data.sec.gov XBRL JSON / bulk .zip, and dados.cvm.gov.br CSV zips or cvm-mcp."
-    - "Check Deprecated / Avoid before recommending or installing any package so you do not use broken or superseded libraries."
     - "Respect rate limits and cache locally: SEC EDGAR (max 10 req/s + mandatory User-Agent email), BCB SGS (10-year window limit on daily series), Yahoo Finance throttling."
 
 routing:
@@ -34,6 +33,13 @@ routing:
     r: "rb3"
     python: "b3fileparser, pyield"
     mcp: "—"
+  - need: "US index composition & weights (S&P 500, Russell 2000)"
+    source: "SEC EDGAR (Form N-PORT via IVV / VOO / IWM)"
+    region: "US"
+    auth: "user-agent"
+    r: "httr2, xml2"
+    python: "edgartools, pandas"
+    mcp: "sec-edgar-mcp"
   - need: "US corporate filings & XBRL financials"
     source: "SEC EDGAR API (data.sec.gov)"
     region: "US"
@@ -230,55 +236,3 @@ mcp_servers:
     install: "Hosted mcp.massive.com or local"
     url: ""
     coverage: "US equities, options, FX, crypto market data."
-
-deprecated:
-  - avoid: "BatchGetSymbols"
-    ecosystem: "R"
-    msperlin: true
-    why: "Superseded by yfR"
-    use_instead: "yfR (https://github.com/ropensci/yfR)"
-  - avoid: "GetDFPData / GetITRData"
-    ecosystem: "R"
-    msperlin: true
-    why: "Archived; old CVM web scraper"
-    use_instead: "GetDFPData2 (R) or cvm-mcp (MCP)"
-  - avoid: "cvm-dfp-mcp / cvm-fre-mcp"
-    ecosystem: "MCP"
-    msperlin: true
-    why: "Consolidated into unified server"
-    use_instead: "cvm-mcp (https://github.com/msperlin/cvm-mcp)"
-  - avoid: "GetHFData"
-    ecosystem: "R"
-    msperlin: true
-    why: "Archived; B3 public FTP changed"
-    use_instead: "rb3 (R) for B3 market data"
-  - avoid: "simfinR"
-    ecosystem: "R"
-    msperlin: true
-    why: "Archived"
-    use_instead: "simfinapi (R) or simfin (Python)"
-  - avoid: "GetEdgarData"
-    ecosystem: "R"
-    msperlin: true
-    why: "Archived"
-    use_instead: "Direct data.sec.gov API, edgartools (Python), or sec-edgar-mcp"
-  - avoid: "pandas-datareader (Yahoo source)"
-    ecosystem: "Python"
-    msperlin: false
-    why: "Yahoo Finance endpoint broken"
-    use_instead: "yfinance (Python) or yfR (R). Note: pandas-datareader still works for fred, famafrench, and stooq."
-  - avoid: "Quandl / quandl"
-    ecosystem: "R / Python"
-    msperlin: false
-    why: "Legacy free datasets discontinued / migrated"
-    use_instead: "FRED, BCB/CVM, World Bank, or Nasdaq Data Link"
-  - avoid: "IEX Cloud"
-    ecosystem: "API"
-    msperlin: false
-    why: "Shut down permanently (August 2024)"
-    use_instead: "Massive (Polygon), EODHD, Alpha Vantage, or Yahoo Finance"
-  - avoid: "Google Finance CSV endpoint"
-    ecosystem: "HTTP"
-    msperlin: false
-    why: "Defunct"
-    use_instead: "Yahoo Finance (yfinance / yfR) or Stooq"

@@ -83,18 +83,44 @@ class McpServerEntry(BaseModel):
     coverage: str
 
 
-class DeprecatedEntry(BaseModel):
-    avoid: str
-    ecosystem: str
-    why: str
-    use_instead: str
-    msperlin: bool = False
+class DataTypeConcept(BaseModel):
+    slug: str
+    title: str
+    tagline: str
+    frequency: str
+    what_it_is: str
+    variables: list[str] = Field(default_factory=list)
+    research_uses: list[str] = Field(default_factory=list)
+    pitfalls: list[str] = Field(default_factory=list)
+    topic_slug: str = ""
+
+
+class ResearchDesignConcept(BaseModel):
+    name: str
+    core_question: str
+    typical_methods: str
+    data_needed: list[str] = Field(default_factory=list)
+    example: str
+
+
+class DataHygieneRule(BaseModel):
+    title: str
+    explanation: str
+
+
+class ConceptsGuide(BaseModel):
+    title: str = "Concepts: Data Types & Empirical Research Guide"
+    subtitle: str = ""
+    intro: str = ""
+    data_types: list[DataTypeConcept] = Field(default_factory=list)
+    research_designs: list[ResearchDesignConcept] = Field(default_factory=list)
+    hygiene_rules: list[DataHygieneRule] = Field(default_factory=list)
 
 
 class Catalog(BaseModel):
     meta: CatalogMeta
     routing: list[RoutingEntry]
     topics: list[Topic]
+    concepts: ConceptsGuide = Field(default_factory=ConceptsGuide)
     crosswalk: list[CrosswalkEntry]
     mcp_servers: list[McpServerEntry]
-    deprecated: list[DeprecatedEntry]

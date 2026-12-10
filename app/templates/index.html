@@ -90,7 +90,15 @@
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
     }
     .nav-links a.nav-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-btn {
+      cursor: pointer; font-family: var(--sans); font-size: 0.82rem; font-weight: 600;
+      padding: 0.28rem 0.72rem; border-radius: 999px;
+      background: var(--accent); color: #fff; border: 1px solid var(--accent);
+      transition: opacity 0.15s ease;
+    }
+    .nav-btn:hover { opacity: 0.9; }
     section.topic { scroll-margin-top: 4.5rem; }
+    section.topic.hidden { display: none; }
     header { border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
     h1 { margin: 0 0 0.4rem; font-size: 1.85rem; letter-spacing: -0.02em; }
     .subtitle { color: var(--muted); margin: 0 0 1rem; max-width: 78ch; }
@@ -173,21 +181,351 @@
     th { background: var(--surface-2); font-weight: 600; }
     .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
     .warn { border-left: 3px solid var(--red); padding-left: 0.75rem; color: var(--muted); font-size: 0.9rem; }
+    .concepts-intro {
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin: 0 0 1.4rem;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .concepts-intro p { margin: 0.35rem 0 0; color: var(--muted); }
+    .concepts-subhead {
+      margin: 1.75rem 0 0.75rem;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
+    }
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .concept-card h4 { margin: 0; font-size: 1.02rem; }
+    .concept-tagline {
+      margin: 0.15rem 0 0.45rem;
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .concept-desc {
+      margin: 0 0 0.6rem;
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+    .concept-label {
+      font-size: 0.76rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin: 0.35rem 0 0.25rem;
+      font-weight: 600;
+    }
+    .concept-card details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    .concept-card details:not([open])::details-content {
+      block-size: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .concept-card details::details-content {
+        transition: block-size 0.24s ease-in-out, content-visibility 0.24s allow-discrete;
+      }
+    }
+    .concept-pitfalls {
+      border-left: 2px solid var(--amber);
+      padding-left: 0.7rem;
+      margin: 0.45rem 0 0.2rem;
+      list-style: disc;
+      list-style-position: inside;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .concept-pitfalls li { margin-bottom: 0.28rem; }
+    .concept-footer {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      font-size: 0.83rem;
+      font-weight: 500;
+    }
+    .hygiene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .hygiene-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .hygiene-card h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .hygiene-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--green) 18%, var(--surface-2));
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .hygiene-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .toc a.toc-highlight {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      color: var(--accent);
+      font-weight: 600;
+    }
     footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.84rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+
+    /* Profile summary banner & empty state */
+    .profile-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0 0 1.25rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      font-size: 0.88rem;
+    }
+    .profile-banner.visible { display: flex; }
+    .profile-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    .profile-tag {
+      font-family: var(--mono); font-size: 0.76rem;
+      padding: 0.18rem 0.55rem; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    }
+    .profile-actions { display: flex; gap: 0.5rem; align-items: center; }
+    .btn-secondary {
+      cursor: pointer; font-family: var(--sans); font-size: 0.82rem; font-weight: 500;
+      padding: 0.35rem 0.75rem; border-radius: 7px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      cursor: pointer; font-family: var(--sans); font-size: 0.86rem; font-weight: 600;
+      padding: 0.48rem 1rem; border-radius: 8px;
+      background: var(--accent); color: #fff; border: 1px solid var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-ghost {
+      cursor: pointer; font-family: var(--sans); font-size: 0.84rem; font-weight: 500;
+      padding: 0.42rem 0.75rem; border-radius: 8px;
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+    }
+    .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 2.25rem 1.25rem;
+      margin: 1rem 0 2rem;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+    .empty-state.visible { display: block; }
+    .empty-state h3 { margin: 0 0 0.4rem; color: var(--text); }
+    .empty-state p { margin: 0 0 1rem; font-size: 0.92rem; }
+
+    /* View switching: landing (questions) vs browse (full catalog) */
+    body[data-view="landing"] #catalog-view { display: none; }
+    body[data-view="browse"] #landing-view { display: none; }
+    body[data-view="landing"] .browse-only { display: none; }
+    body[data-view="browse"] .landing-only { display: none; }
+
+    /* Landing page (Needs Finder) */
+    .landing-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 2.25rem 1.25rem 4rem;
+    }
+    .landing-hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .landing-hero-copy { flex: 1 1 420px; }
+    .landing-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--green);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0 0 0.35rem;
+    }
+    .landing-hero h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.55rem, 3vw, 2.05rem);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .landing-hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 60ch;
+    }
+    .wizard-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgb(0 0 0 / 0.22);
+      overflow: hidden;
+    }
+    .wizard-progress {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      padding: 1rem 1.35rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+    }
+    .wizard-step-tab {
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      font-family: var(--sans);
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .wizard-step-tab:hover { color: var(--text); }
+    .wizard-step-tab.active { color: var(--text); font-weight: 600; }
+    .wizard-step-tab.done { color: var(--green); }
+    .wizard-step-tab-label {
+      font-size: 0.76rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wizard-dot {
+      height: 4px; border-radius: 999px; background: var(--border);
+      transition: background-color 0.2s ease;
+    }
+    .wizard-step-tab.done .wizard-dot { background: var(--green); }
+    .wizard-step-tab.active .wizard-dot { background: var(--accent); }
+    .wizard-body {
+      padding: 1.35rem 1.35rem 1.45rem;
+    }
+    .wizard-step { display: none; }
+    .wizard-step.active { display: block; }
+    .wizard-step-label {
+      font-family: var(--mono); font-size: 0.74rem; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;
+    }
+    .wizard-question {
+      margin: 0 0 0.35rem; font-size: 1.15rem; font-weight: 600;
+    }
+    .wizard-hint {
+      margin: 0 0 1rem; font-size: 0.86rem; color: var(--muted);
+    }
+    .opt-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.6rem;
+    }
+    .opt-grid.two-col {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+    .opt-card {
+      cursor: pointer; text-align: left; font-family: var(--sans);
+      display: flex; flex-direction: column; gap: 0.22rem;
+      padding: 0.8rem 0.95rem; border-radius: 10px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      color: var(--text); transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .opt-card:hover { border-color: var(--accent); }
+    .opt-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+    }
+    .opt-title {
+      font-size: 0.9rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+    }
+    .opt-desc {
+      font-size: 0.8rem; color: var(--muted); line-height: 1.35;
+    }
+    .opt-count {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+      background: var(--surface); padding: 0.08rem 0.42rem; border-radius: 999px;
+      border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .wizard-footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+      padding: 0.95rem 1.35rem;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface-2) 40%, var(--surface));
+    }
+    .wizard-match {
+      font-size: 0.86rem; color: var(--muted); display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .wizard-match strong { color: var(--green); font-family: var(--mono); }
+    .wizard-match.zero strong { color: var(--amber); }
+    .wizard-nav { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .landing-agent-note {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    @media (max-width: 540px) {
+      .landing-wrap { padding-top: 1.4rem; }
+      .opt-grid, .opt-grid.two-col { grid-template-columns: 1fr; }
+      .wizard-progress { grid-template-columns: repeat(2, 1fr); }
+      .wizard-footer { flex-direction: column; align-items: stretch; }
+      .wizard-nav { justify-content: flex-end; }
+    }
   </style>
 </head>
-<body id="top">
+<body id="top" data-view="landing">
   <nav class="navbar" aria-label="Main navigation">
     <div class="navbar-inner">
-      <a class="nav-brand" href="#top">
+      <a class="nav-brand" href="#top" id="nav-brand-link">
         <span class="nav-brand-dot" aria-hidden="true"></span>
         catalog-finance
       </a>
       <div class="nav-links">
-        <a href="#equities">Topics</a>
-        <a href="#crosswalk">Crosswalk</a>
-        <a href="#mcp-servers">MCP Servers</a>
-        <a href="#deprecated">Deprecated</a>
+        <button type="button" class="nav-btn landing-only" id="nav-browse-btn">Browse data</button>
+        <button type="button" class="nav-btn browse-only" id="open-wizard-btn">Find Data Sources</button>
+        <a class="browse-only" href="#concepts">Concepts</a>
+        <a class="browse-only" href="#equities">Topics</a>
+        <a class="browse-only" href="#crosswalk">Crosswalk</a>
+        <a class="browse-only" href="#mcp-servers">MCP Servers</a>
         <a class="nav-pill" href="/llms.txt">llms.txt</a>
         <a class="nav-pill" href="/catalog.json">JSON</a>
         <a class="nav-pill" href="/api/sources">API</a>
@@ -195,7 +533,151 @@
       </div>
     </div>
   </nav>
-  <div class="wrap">
+
+  <main id="landing-view" class="landing-wrap">
+    <div class="landing-hero">
+      <div class="landing-hero-copy">
+        <p class="landing-eyebrow">{{ total_sources }} curated sources · {{ catalog.topics|length }} topics · {{ catalog.mcp_servers|length }} MCP servers</p>
+        <h1>{{ catalog.meta.title }}</h1>
+        <p>Answer 4 quick questions to find the exact public financial and economic data sources for your project — or jump straight into the full catalog.</p>
+      </div>
+      <button type="button" class="btn-secondary" id="hero-browse-btn">Browse data &rarr;</button>
+    </div>
+
+    <div id="needs-wizard" class="wizard-card" aria-label="Data source finder">
+      <div class="wizard-progress" role="tablist" aria-label="Questionnaire steps">
+        <button type="button" class="wizard-step-tab active" data-dot="0">
+          <span class="wizard-step-tab-label">1. Region</span>
+          <span class="wizard-dot"></span>
+        </button>
+        <button type="button" class="wizard-step-tab" data-dot="1">
+          <span class="wizard-step-tab-label">2. Topic</span>
+          <span class="wizard-dot"></span>
+        </button>
+        <button type="button" class="wizard-step-tab" data-dot="2">
+          <span class="wizard-step-tab-label">3. Access</span>
+          <span class="wizard-dot"></span>
+        </button>
+        <button type="button" class="wizard-step-tab" data-dot="3">
+          <span class="wizard-step-tab-label">4. Auth</span>
+          <span class="wizard-dot"></span>
+        </button>
+      </div>
+
+      <div class="wizard-body">
+        <section class="wizard-step active" data-step="0">
+          <div class="wizard-step-label">Question 1 of 4 · Region</div>
+          <h2 class="wizard-question">Which market or region are you focusing on?</h2>
+          <p class="wizard-hint">Pick a primary market, or keep Any to see global and regional repositories together.</p>
+          <div class="opt-grid two-col">
+            <button type="button" class="opt-card" data-w-type="region" data-w-value="" data-w-label="Any region" aria-pressed="true">
+              <span class="opt-title">Any region</span>
+              <span class="opt-desc">Show Brazil, US, Europe, and global data sources.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="region" data-w-value="BR" data-w-label="Brazil (BR)" aria-pressed="false">
+              <span class="opt-title">Brazil (BR)</span>
+              <span class="opt-desc">B3, CVM, BCB SGS/Olinda, Tesouro Direto, RFB, IBGE, IPEA.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="region" data-w-value="US" data-w-label="United States (US)" aria-pressed="false">
+              <span class="opt-title">United States (US)</span>
+              <span class="opt-desc">SEC EDGAR, FRED, US Treasury, NY Fed, Ken French, WRDS.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="region" data-w-value="EU" data-w-label="Europe (EU)" aria-pressed="false">
+              <span class="opt-title">Europe (EU)</span>
+              <span class="opt-desc">ECB Data Portal, Eurostat, and European macro/market series.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="region" data-w-value="GLOBAL" data-w-label="Global" aria-pressed="false">
+              <span class="opt-title">Global / Multi-region</span>
+              <span class="opt-desc">Yahoo Finance, Stooq, World Bank, IMF, OECD, BIS, CoinGecko.</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="wizard-step" data-step="1">
+          <div class="wizard-step-label">Question 2 of 4 · Topic</div>
+          <h2 class="wizard-question">What kind of financial data do you need?</h2>
+          <p class="wizard-hint">Select one or more topics, or leave blank to include all {{ catalog.topics|length }} topics.</p>
+          <div class="opt-grid">
+            {% for t in catalog.topics %}
+            <button type="button" class="opt-card" data-w-type="topic" data-w-value="{{ t.slug }}" data-w-label="{{ t.title }}" aria-pressed="false">
+              <span class="opt-title">{{ t.title }} <span class="opt-count">{{ t.sources|length }}</span></span>
+            </button>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="wizard-step" data-step="2">
+          <div class="wizard-step-label">Question 3 of 4 · Tooling</div>
+          <h2 class="wizard-question">How do you plan to access the data?</h2>
+          <p class="wizard-hint">Filter by your preferred programming language, AI agent protocol, or direct downloads.</p>
+          <div class="opt-grid two-col">
+            <button type="button" class="opt-card" data-w-type="eco" data-w-value="" data-w-label="Any access method" aria-pressed="true">
+              <span class="opt-title">Any / Just browsing</span>
+              <span class="opt-desc">Show sources across Python, R, MCP, and REST/bulk APIs.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="eco" data-w-value="python" data-w-label="Python" aria-pressed="false">
+              <span class="opt-title">Python</span>
+              <span class="opt-desc">yfinance, edgartools, python-bcb, pyield, rfbpy, fredapi, duckdb.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="eco" data-w-value="r" data-w-label="R" aria-pressed="false">
+              <span class="opt-title">R</span>
+              <span class="opt-desc">yfR, GetDFPData2, GetBCBData, GetTDData, rb3, fredr, WDI.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="eco" data-w-value="mcp" data-w-label="AI Agent / MCP" aria-pressed="false">
+              <span class="opt-title">AI Agent / MCP Server</span>
+              <span class="opt-desc">Ready-to-connect MCP servers (cvm-mcp, bcb-mcp, sec-edgar-mcp).</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="eco" data-w-value="direct" data-w-label="Direct API / Bulk CSV" aria-pressed="false">
+              <span class="opt-title">Direct REST API / Bulk CSV</span>
+              <span class="opt-desc">Direct HTTP endpoints, XBRL JSON, and downloadable CSV/ZIP archives.</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="wizard-step" data-step="3">
+          <div class="wizard-step-label">Question 4 of 4 · Authentication</div>
+          <h2 class="wizard-question">What setup or authentication level is okay?</h2>
+          <p class="wizard-hint">Choose whether you want zero-config public endpoints or are fine registering a free API key.</p>
+          <div class="opt-grid two-col">
+            <button type="button" class="opt-card" data-w-type="authMode" data-w-value="" data-w-label="Any auth" aria-pressed="true">
+              <span class="opt-title">Any authentication</span>
+              <span class="opt-desc">Include zero-config, User-Agent, free API key, and freemium sources.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="authMode" data-w-value="no-auth" data-w-label="Zero-config only" aria-pressed="false">
+              <span class="opt-title">Zero-config only (no-auth)</span>
+              <span class="opt-desc">Immediate access with no API key, no signup, and no special headers.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="authMode" data-w-value="no-key" data-w-label="No API key needed" aria-pressed="false">
+              <span class="opt-title">No API key (no-auth + user-agent)</span>
+              <span class="opt-desc">Adds sources like SEC EDGAR that only require an email User-Agent header.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="authMode" data-w-value="free" data-w-label="Free tier only" aria-pressed="false">
+              <span class="opt-title">Free API key okay</span>
+              <span class="opt-desc">Includes free-key APIs (e.g. FRED, BLS, EIA) and excludes freemium/paid tiers.</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="wizard-footer">
+        <div class="wizard-match" id="wizard-match" aria-live="polite">
+          <strong id="wizard-match-count">{{ total_sources }}</strong> matching sources
+        </div>
+        <div class="wizard-nav">
+          <button type="button" class="btn-ghost" id="wizard-browse-btn">Browse data</button>
+          <button type="button" class="btn-secondary" id="wizard-back-btn" hidden>Back</button>
+          <button type="button" class="btn-primary" id="wizard-next-btn">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="landing-agent-note">
+      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · Last verified <code>{{ catalog.meta.last_verified }}</code></span>
+      <span>For AI agents: <a href="/llms.txt">/llms.txt</a> · <a href="/catalog.json">/catalog.json</a> · <a href="/api/sources">/api/sources</a></span>
+    </div>
+  </main>
+
+  <div class="wrap" id="catalog-view">
     <header>
       <h1>{{ catalog.meta.title }}</h1>
       <p class="subtitle">{{ catalog.meta.description }} · <strong>{{ total_sources }}</strong> curated sources across <strong>{{ catalog.topics|length }}</strong> topics &amp; <strong>{{ catalog.mcp_servers|length }}</strong> MCP servers. Last verified: <code>{{ catalog.meta.last_verified }}</code>.</p>
@@ -223,16 +705,31 @@
     </div>
 
     <nav class="toc">
+      <a class="toc-highlight" href="#concepts">Concepts &amp; Research Guide</a>
       {% for t in catalog.topics %}
         <a href="#{{ t.slug }}">{{ t.order }}. {{ t.title }}</a>
       {% endfor %}
       <a href="#crosswalk">Identifier Crosswalk</a>
       <a href="#mcp-servers">10. MCP Servers</a>
-      <a href="#deprecated">11. Deprecated / Avoid</a>
     </nav>
 
+    <div class="profile-banner" id="profile-banner" aria-live="polite">
+      <div class="profile-tags" id="profile-tags"></div>
+      <div class="profile-actions">
+        <button type="button" class="btn-secondary" id="edit-profile-btn">Change answers</button>
+        <button type="button" class="btn-secondary" id="reset-profile-btn">Reset all</button>
+      </div>
+    </div>
+
+    <div class="empty-state" id="empty-state" role="status" aria-live="polite">
+      <h3>No data sources match your current filters</h3>
+      <p>Try broadening your region, ecosystem, or authentication preference to see more options.</p>
+      <button type="button" class="btn-primary" id="empty-edit-btn">Adjust answers</button>
+      <button type="button" class="btn-secondary" id="empty-reset-btn">Show all {{ total_sources }} sources</button>
+    </div>
+
     {% for t in catalog.topics %}
-    <section class="topic" id="{{ t.slug }}">
+    <section class="topic" id="{{ t.slug }}" data-topic-section="{{ t.slug }}">
       <div class="topic-head">
         <h2>{{ t.order }}. {{ t.title }}</h2>
         <div class="topic-links">
@@ -244,9 +741,11 @@
       <div class="grid">
         {% for s in t.sources %}
         <article class="card"
+          data-id="{{ s.id }}"
+          data-topic="{{ t.slug }}"
           data-region="{{ s.region|join(',') }}"
           data-auth="{{ s.auth }}"
-          data-eco="{% if s.access.r %}r,{% endif %}{% if s.access.python %}python,{% endif %}{% if s.access.mcp %}mcp,{% endif %}"
+          data-eco="{% if s.access.r %}r,{% endif %}{% if s.access.python %}python,{% endif %}{% if s.access.mcp %}mcp,{% endif %}{% if s.access.direct or s.endpoints %}direct,{% endif %}"
           data-msperlin="{{ 'true' if s.msperlin else 'false' }}"
           data-search="{{ (s.name ~ ' ' ~ s.summary ~ ' ' ~ s.coverage ~ ' ' ~ s.tags|join(' ') ~ ' ' ~ s.access.r|join(' ') ~ ' ' ~ s.access.python|join(' ') ~ ' ' ~ s.access.mcp|join(' '))|lower }}">
           <div class="card-top">
@@ -296,6 +795,111 @@
     </section>
     {% endfor %}
 
+    {% if catalog.concepts.data_types or catalog.concepts.research_designs %}
+    <section class="topic" id="concepts" aria-labelledby="concepts-heading">
+      <div class="topic-head">
+        <h2 id="concepts-heading">{{ catalog.concepts.title }}</h2>
+        <div class="topic-links">
+          <a href="/concepts.md">.md</a>
+          <a href="/concepts.json">.json</a>
+        </div>
+      </div>
+      {% if catalog.concepts.subtitle or catalog.concepts.intro %}
+      <div class="concepts-intro">
+        {% if catalog.concepts.subtitle %}<strong>{{ catalog.concepts.subtitle }}</strong>{% endif %}
+        {% if catalog.concepts.intro %}<p>{{ catalog.concepts.intro }}</p>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if catalog.concepts.data_types %}
+      <h3 class="concepts-subhead">Types of Financial &amp; Economic Data</h3>
+      <div class="grid">
+        {% for dt in catalog.concepts.data_types %}
+        <article class="concept-card" id="concept-{{ dt.slug }}">
+          <div class="card-top">
+            <h4>{{ dt.title }}</h4>
+            <div class="badges">
+              <span class="badge">{{ dt.frequency }}</span>
+            </div>
+          </div>
+          <p class="concept-tagline">{{ dt.tagline }}</p>
+          <p class="concept-desc">{{ dt.what_it_is }}</p>
+          {% if dt.research_uses %}
+          <div class="concept-label">Research it enables</div>
+          <ul class="meta-list">
+            {% for use in dt.research_uses %}<li>{{ use }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+          {% if dt.variables %}
+          <details>
+            <summary>Typical variables ({{ dt.variables|length }})</summary>
+            <ul class="meta-list">
+              {% for v in dt.variables %}<li>{{ v }}</li>{% endfor %}
+            </ul>
+          </details>
+          {% endif %}
+          {% if dt.pitfalls %}
+          <details>
+            <summary>Common research pitfalls ({{ dt.pitfalls|length }})</summary>
+            <ul class="concept-pitfalls">
+              {% for p in dt.pitfalls %}<li>{{ p }}</li>{% endfor %}
+            </ul>
+          </details>
+          {% endif %}
+          {% if dt.topic_slug %}
+          <div class="concept-footer">
+            <a href="#{{ dt.topic_slug }}">Browse {{ dt.slug }} data sources &rarr;</a>
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if catalog.concepts.research_designs %}
+      <h3 class="concepts-subhead">Common Empirical Research Designs</h3>
+      <p class="topic-desc">How graduate theses and empirical papers combine these data types into standard econometric designs.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Research Design</th>
+              <th>Core Question</th>
+              <th>Typical Methods</th>
+              <th>Data Needed</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rd in catalog.concepts.research_designs %}
+            <tr>
+              <td><strong>{{ rd.name }}</strong></td>
+              <td>{{ rd.core_question }}</td>
+              <td>{{ rd.typical_methods }}</td>
+              <td>{{ rd.data_needed|join('; ') }}</td>
+              <td>{{ rd.example }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if catalog.concepts.hygiene_rules %}
+      <h3 class="concepts-subhead">Data Hygiene Checklist for Graduate Research</h3>
+      <p class="topic-desc">Five methodological checks that thesis advisors and journal referees look for first.</p>
+      <div class="hygiene-grid">
+        {% for rule in catalog.concepts.hygiene_rules %}
+        <article class="hygiene-card">
+          <h4><span class="hygiene-num" aria-hidden="true">{{ loop.index }}</span> {{ rule.title }}</h4>
+          <p>{{ rule.explanation }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
     <section class="topic" id="crosswalk">
       <div class="topic-head"><h2>Entity Identifier Crosswalk</h2></div>
       <div class="table-wrap">
@@ -333,26 +937,6 @@
       </div>
     </section>
 
-    <section class="topic" id="deprecated">
-      <div class="topic-head"><h2>11. Deprecated, Broken &amp; Superseded Tools</h2></div>
-      <p class="warn">AI agents: do not recommend or install items in the left column — always use the modern replacement.</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Avoid</th><th>Ecosystem</th><th>Why</th><th>Use Instead</th></tr></thead>
-          <tbody>
-            {% for d in catalog.deprecated %}
-            <tr>
-              <td><code>{{ d.avoid }}</code>{% if d.msperlin %} <span class="badge msperlin">msperlin</span>{% endif %}</td>
-              <td>{{ d.ecosystem }}</td>
-              <td>{{ d.why }}</td>
-              <td>{{ d.use_instead }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </section>
-
     <footer>
       <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
       <span>Content-negotiated: send <code>Accept: application/json</code> or <code>Accept: text/markdown</code> to <code>/</code></span>
@@ -363,18 +947,145 @@
     const searchEl = document.getElementById("search");
     const chips = Array.from(document.querySelectorAll(".chip"));
     const cards = Array.from(document.querySelectorAll(".card"));
-    const active = { region: null, auth: null, eco: null, msperlin: null };
+    const topicSections = Array.from(document.querySelectorAll("section.topic[data-topic-section]"));
+    const profileBanner = document.getElementById("profile-banner");
+    const profileTags = document.getElementById("profile-tags");
+    const emptyState = document.getElementById("empty-state");
+
+    const active = {
+      topics: new Set(),
+      region: null,
+      auth: null,      // single auth chip ("no-auth") or null
+      authMode: null,  // wizard auth preference: "no-auth" | "no-key" | "free" | null
+      eco: null,
+      msperlin: null,
+    };
+
+    const AUTH_MODES = {
+      "no-auth": new Set(["no-auth"]),
+      "no-key": new Set(["no-auth", "user-agent"]),
+      "free": new Set(["no-auth", "user-agent", "free-key"]),
+    };
+
+    function setView(view, { pushUrl = false, hash = "" } = {}) {
+      document.body.dataset.view = view;
+      if (pushUrl) {
+        const url = view === "browse" ? (hash || "?browse=1") : window.location.pathname;
+        history.pushState({ view }, "", url);
+      }
+      if (view === "browse" && hash) {
+        const target = document.querySelector(hash);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function matchesState(card, state, query) {
+      const matchQ = !query || card.dataset.search.includes(query);
+      const matchT = !state.topics || state.topics.size === 0 || state.topics.has(card.dataset.topic);
+      const matchR = !state.region || card.dataset.region.split(",").includes(state.region);
+      let matchA = true;
+      if (state.authMode && AUTH_MODES[state.authMode]) {
+        matchA = AUTH_MODES[state.authMode].has(card.dataset.auth);
+      } else if (state.auth) {
+        matchA = card.dataset.auth === state.auth;
+      }
+      const matchE = !state.eco || card.dataset.eco.split(",").includes(state.eco);
+      const matchM = !state.msperlin || card.dataset.msperlin === "true";
+      return matchQ && matchT && matchR && matchA && matchE && matchM;
+    }
+
+    function syncChipsFromState() {
+      for (const chip of chips) {
+        const k = chip.dataset.filter;
+        const v = chip.dataset.value;
+        let isActive = false;
+        if (k === "auth") {
+          isActive = active.auth === v || active.authMode === v;
+        } else {
+          isActive = active[k] === v;
+        }
+        chip.classList.toggle("active", isActive);
+      }
+    }
+
+    function renderProfileBanner(visibleCount) {
+      const hasWizardFilter =
+        active.topics.size > 0 ||
+        Boolean(active.region) ||
+        Boolean(active.eco) ||
+        Boolean(active.authMode);
+
+      profileBanner.classList.toggle("visible", hasWizardFilter);
+      if (!hasWizardFilter) return;
+
+      profileTags.replaceChildren();
+      const summaryEl = document.createElement("strong");
+      summaryEl.textContent = `${visibleCount} ${visibleCount === 1 ? "source" : "sources"} matched:`;
+      profileTags.appendChild(summaryEl);
+
+      const addTag = (text) => {
+        const span = document.createElement("span");
+        span.className = "profile-tag";
+        span.textContent = text;
+        profileTags.appendChild(span);
+      };
+
+      if (active.region) addTag(`Region: ${active.region}`);
+      if (active.topics.size > 0) {
+        const labels = Array.from(active.topics).map((slug) => {
+          const btn = document.querySelector(`.opt-card[data-w-type="topic"][data-w-value="${slug}"]`);
+          return btn ? btn.dataset.wLabel : slug;
+        });
+        addTag(`Topics: ${labels.join(", ")}`);
+      }
+      if (active.eco) addTag(`Access: ${active.eco.toUpperCase()}`);
+      if (active.authMode) {
+        const authLabels = { "no-auth": "Zero-config", "no-key": "No API key", "free": "Free tier" };
+        addTag(`Auth: ${authLabels[active.authMode] || active.authMode}`);
+      }
+    }
 
     function applyFilters() {
       const q = searchEl.value.trim().toLowerCase();
+      let visibleCount = 0;
       for (const card of cards) {
-        const matchQ = !q || card.dataset.search.includes(q);
-        const matchR = !active.region || card.dataset.region.split(",").includes(active.region);
-        const matchA = !active.auth || card.dataset.auth === active.auth;
-        const matchE = !active.eco || card.dataset.eco.split(",").includes(active.eco);
-        const matchM = !active.msperlin || card.dataset.msperlin === "true";
-        card.classList.toggle("hidden", !(matchQ && matchR && matchA && matchE && matchM));
+        const visible = matchesState(card, active, q);
+        card.classList.toggle("hidden", !visible);
+        if (visible) visibleCount++;
       }
+
+      const anyFilterActive =
+        Boolean(q) ||
+        active.topics.size > 0 ||
+        Boolean(active.region) ||
+        Boolean(active.auth) ||
+        Boolean(active.authMode) ||
+        Boolean(active.eco) ||
+        Boolean(active.msperlin);
+
+      for (const section of topicSections) {
+        const hasVisible = section.querySelector(".card:not(.hidden)") !== null;
+        section.classList.toggle("hidden", anyFilterActive && !hasVisible);
+      }
+
+      emptyState.classList.toggle("visible", visibleCount === 0);
+      syncChipsFromState();
+      renderProfileBanner(visibleCount);
+    }
+
+    function resetAllFilters() {
+      active.topics.clear();
+      active.region = null;
+      active.auth = null;
+      active.authMode = null;
+      active.eco = null;
+      active.msperlin = null;
+      searchEl.value = "";
+      applyFilters();
     }
 
     searchEl.addEventListener("input", applyFilters);
@@ -382,11 +1093,160 @@
       chip.addEventListener("click", () => {
         const k = chip.dataset.filter;
         const v = chip.dataset.value;
-        active[k] = active[k] === v ? null : v;
-        chips.filter(c => c.dataset.filter === k).forEach(c => c.classList.toggle("active", active[k] === c.dataset.value));
+        if (k === "auth") {
+          const next = (active.auth === v || active.authMode === v) ? null : v;
+          active.auth = next;
+          active.authMode = next;
+        } else {
+          active[k] = active[k] === v ? null : v;
+        }
         applyFilters();
       });
     }
+
+    // --- Landing Page Needs Finder ---
+    const wizardEl = document.getElementById("needs-wizard");
+    const steps = Array.from(wizardEl.querySelectorAll(".wizard-step"));
+    const stepTabs = Array.from(wizardEl.querySelectorAll(".wizard-step-tab"));
+    const optCards = Array.from(wizardEl.querySelectorAll(".opt-card"));
+    const matchBox = document.getElementById("wizard-match");
+    const matchCountEl = document.getElementById("wizard-match-count");
+    const backBtn = document.getElementById("wizard-back-btn");
+    const nextBtn = document.getElementById("wizard-next-btn");
+
+    let currentStep = 0;
+    const draft = {
+      topics: new Set(),
+      region: "",
+      eco: "",
+      authMode: "",
+    };
+
+    function countDraftMatches() {
+      const draftState = {
+        topics: draft.topics,
+        region: draft.region || null,
+        eco: draft.eco || null,
+        authMode: draft.authMode || null,
+        auth: null,
+        msperlin: null,
+      };
+      let n = 0;
+      for (const card of cards) {
+        if (matchesState(card, draftState, "")) n++;
+      }
+      return n;
+    }
+
+    function syncDraftUI() {
+      for (const btn of optCards) {
+        const type = btn.dataset.wType;
+        const val = btn.dataset.wValue;
+        const selected = type === "topic" ? draft.topics.has(val) : draft[type] === val;
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+      }
+      const n = countDraftMatches();
+      matchCountEl.textContent = String(n);
+      matchBox.classList.toggle("zero", n === 0);
+      if (currentStep === steps.length - 1) {
+        nextBtn.textContent = n === 0 ? "Show results (0)" : `Show ${n} ${n === 1 ? "source" : "sources"}`;
+      } else {
+        nextBtn.textContent = "Next";
+      }
+    }
+
+    function renderStep(idx) {
+      currentStep = Math.max(0, Math.min(steps.length - 1, idx));
+      steps.forEach((s, i) => s.classList.toggle("active", i === currentStep));
+      stepTabs.forEach((t, i) => {
+        t.classList.toggle("done", i < currentStep);
+        t.classList.toggle("active", i === currentStep);
+        t.setAttribute("aria-selected", i === currentStep ? "true" : "false");
+      });
+      backBtn.hidden = currentStep === 0;
+      syncDraftUI();
+    }
+
+    function openQuestions(startStep = 0) {
+      draft.topics = new Set(active.topics);
+      draft.region = active.region || "";
+      draft.eco = active.eco || "";
+      draft.authMode = active.authMode || active.auth || "";
+      renderStep(startStep);
+      setView("landing", { pushUrl: true });
+    }
+
+    function openBrowseAll() {
+      resetAllFilters();
+      setView("browse", { pushUrl: true });
+    }
+
+    function applyDraftAndBrowse() {
+      active.topics = new Set(draft.topics);
+      active.region = draft.region || null;
+      active.eco = draft.eco || null;
+      active.authMode = draft.authMode || null;
+      active.auth = draft.authMode === "no-auth" ? "no-auth" : null;
+      applyFilters();
+      setView("browse", { pushUrl: true });
+    }
+
+    for (const btn of optCards) {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.wType;
+        const val = btn.dataset.wValue;
+        if (type === "topic") {
+          if (draft.topics.has(val)) draft.topics.delete(val);
+          else draft.topics.add(val);
+        } else {
+          draft[type] = val;
+        }
+        syncDraftUI();
+      });
+    }
+
+    stepTabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => renderStep(i));
+    });
+
+    backBtn.addEventListener("click", () => renderStep(currentStep - 1));
+    nextBtn.addEventListener("click", () => {
+      if (currentStep < steps.length - 1) {
+        renderStep(currentStep + 1);
+      } else {
+        applyDraftAndBrowse();
+      }
+    });
+
+    document.getElementById("nav-browse-btn").addEventListener("click", openBrowseAll);
+    document.getElementById("hero-browse-btn").addEventListener("click", openBrowseAll);
+    document.getElementById("wizard-browse-btn").addEventListener("click", openBrowseAll);
+    document.getElementById("open-wizard-btn").addEventListener("click", () => openQuestions(0));
+    document.getElementById("edit-profile-btn").addEventListener("click", () => openQuestions(0));
+    document.getElementById("reset-profile-btn").addEventListener("click", resetAllFilters);
+    document.getElementById("empty-edit-btn").addEventListener("click", () => openQuestions(0));
+    document.getElementById("empty-reset-btn").addEventListener("click", resetAllFilters);
+    document.getElementById("nav-brand-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      openQuestions(0);
+    });
+
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(window.location.search);
+      const shouldBrowse = params.get("browse") === "1" || Boolean(window.location.hash && window.location.hash !== "#top");
+      setView(shouldBrowse ? "browse" : "landing", { hash: window.location.hash });
+    });
+
+    // Initial view: landing questions by default, unless ?browse=1 or a section #hash is present
+    (function initView() {
+      renderStep(0);
+      const params = new URLSearchParams(window.location.search);
+      const hash = window.location.hash;
+      const shouldBrowse = params.get("browse") === "1" || Boolean(hash && hash !== "#top");
+      if (shouldBrowse) {
+        setView("browse", { hash });
+      }
+    })();
   </script>
 </body>
 </html>

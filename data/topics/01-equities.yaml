@@ -51,6 +51,38 @@ sources:
       - "For total-return series of B3 stocks, combine with corporate actions or use yfR/yfinance."
     tags: ["b3", "brazil", "cotahist", "prices"]
 
+  - id: "sec-index-composition"
+    name: "SEC EDGAR Index Composition (via Index ETF Form N-PORT)"
+    region: ["US"]
+    auth: "user-agent"
+    auth_note: "No API key required; mandatory User-Agent header ('Name email@domain.com'), max 10 req/s."
+    summary: "Reconstruct point-in-time US equity index constituents and weights (S&P 500, Russell 1000/2000, US Total Market, Nasdaq-100) from official SEC EDGAR Form NPORT-P filings of flagship index-tracking ETFs (e.g., IVV, VOO, VTI, IWM)."
+    coverage: "Quarterly/monthly machine-readable holdings (ticker, CUSIP, ISIN, LEI, shares, USD value, % weight) back to 2019 via Form N-PORT XML and bulk TSV archives."
+    portal_url: "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets"
+    endpoints:
+      - label: "Form N-PORT Bulk Data Sets (TSV zips)"
+        url: "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets"
+        notes: "Quarterly ZIP archives containing all registered fund/ETF holdings (INFOTABLE / FUND_REPORTED_HOLDING)"
+      - label: "EDGAR Submissions API (Index ETF filings)"
+        url: "https://data.sec.gov/submissions/CIK{cik10}.json"
+        notes: "List NPORT-P accession numbers for an index fund trust (e.g., iShares Trust 0001100663, Vanguard Index Funds 0000036405)"
+      - label: "NPORT-P XML Filing (Direct holdings)"
+        url: "https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_nodash}/primary_doc.xml"
+        notes: "Structured XML with invstOrSec entries (name, lei, cusip, isin, balance, valUSD, pctVal)"
+    key_series:
+      - "CIK 0001100663 (iShares Trust: IVV = S&P 500, IWB = Russell 1000, IWM = Russell 2000)"
+      - "CIK 0000036405 (Vanguard Index Funds: VOO = S&P 500, VTI = CRSP US Total Market)"
+      - "CIK 0001067839 (Invesco QQQ Trust — UIT, files N-CSR/N-CSRS)"
+    access:
+      r: ["httr2 + xml2 (parse NPORT-P XML or bulk TSV zips)"]
+      python: ["edgartools (Company('0001100663').get_filings(form='NPORT-P'))", "requests + pandas / duckdb"]
+      mcp: ["sec-edgar-mcp"]
+    gotchas:
+      - "Use open-end index ETFs (IVV, VOO, IWM, VTI) for Form NPORT-P: Unit Investment Trusts like SPY (CIK 0000884394) and QQQ (CIK 0001067839) are exempt from N-PORT and report holdings in N-CSR/N-CSRS instead."
+      - "Umbrella trusts (iShares Trust, Vanguard Index Funds) contain many ETFs under one CIK — filter by Series ID (seriesId) or seriesName inside the NPORT-P XML/TSV to isolate a single index."
+      - "N-PORT filings are released with a ~60-day lag after quarter-end, making them ideal for survivorship-bias-free historical index membership rather than real-time rebalancing."
+    tags: ["index", "constituents", "composition", "sp500", "russell", "n-port", "sec", "edgar", "etf", "us"]
+
   - id: "brapi"
     name: "Brapi"
     region: ["BR"]

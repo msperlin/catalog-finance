@@ -6,7 +6,12 @@ from flask import Blueprint, Response, abort, current_app, jsonify, render_templ
 
 from app.loader import filter_sources
 from app.models import Catalog
-from app.renderers import render_full_markdown, render_llms_txt, render_topic_markdown
+from app.renderers import (
+    render_concepts_markdown,
+    render_full_markdown,
+    render_llms_txt,
+    render_topic_markdown,
+)
 
 bp = Blueprint("catalog", __name__)
 
@@ -114,6 +119,16 @@ def topic_md(slug: str):
 def topic_json(slug: str):
     topic = _find_topic(slug)
     return jsonify(topic.model_dump())
+
+
+@bp.route("/concepts.md")
+def concepts_md():
+    return _md_response(render_concepts_markdown(_catalog().concepts))
+
+
+@bp.route("/concepts.json")
+def concepts_json():
+    return jsonify(_catalog().concepts.model_dump())
 
 
 @bp.route("/healthz")

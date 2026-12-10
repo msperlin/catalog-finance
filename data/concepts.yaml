@@ -1,0 +1,242 @@
+title: "Concepts: Financial Data Types & Research Guide"
+subtitle: "A clear, practical guide for Master's and PhD students on what each type of financial data contains, what research questions it answers, and common pitfalls to avoid."
+intro: "Empirical finance and economics projects almost always combine more than one type of data — for example, pairing stock prices with accounting filings and macroeconomic controls. Use this guide to understand what each dataset category represents, how it maps to common thesis and paper methodologies, and what methodological traps referees check first."
+
+data_types:
+  - slug: "equities"
+    title: "1. Market & Price Data (Equities)"
+    tagline: "How markets value publicly traded companies every day."
+    frequency: "Intraday, Daily, Monthly"
+    what_it_is: "Historical trading records for listed stocks and market indices: open, high, low, close, trading volume (OHLCV), corporate actions (splits and dividends), and market capitalization."
+    variables:
+      - "Adjusted close (total-return price incorporating dividends & splits)"
+      - "Raw close, volume, turnover, bid-ask spread"
+      - "Market capitalization and index membership (S&P 500, Ibovespa)"
+    research_uses:
+      - "Event studies: measuring abnormal stock reactions to M&A, earnings surprises, or regulatory announcements"
+      - "Volatility modeling & forecasting (GARCH, realized volatility, jump detection)"
+      - "Return predictability, momentum/reversal strategies, and portfolio optimization"
+      - "Market microstructure & liquidity studies (illiquidity ratios, trading volume dynamics)"
+    pitfalls:
+      - "Always compute returns from adjusted/total-return prices, not raw close prices, or splits and dividends will create fake crashes."
+      - "Watch for survivorship bias: free portals like Yahoo Finance often drop delisted or bankrupt firms, inflating historical average returns."
+    topic_slug: "equities"
+
+  - slug: "corporate-filings"
+    title: "2. Corporate Filings, Fundamentals & Governance"
+    tagline: "What happens inside the firm — accounting, ownership, and leadership."
+    frequency: "Quarterly, Annual, Event-driven"
+    what_it_is: "Audited financial statements (balance sheet, income statement, cash flows), management discussions, ownership tables, executive compensation, and board structure filed with regulators (SEC in the US; CVM and Receita Federal in Brazil)."
+    variables:
+      - "Total assets, book equity, debt, revenue, net income, operating cash flow, CAPEX"
+      - "Financial ratios: Book-to-Market, ROA/ROE, Leverage, Tobin's Q, Accruals"
+      - "Governance & ownership: board independence, CEO pay, controlling shareholders, corporate text (10-K/FRE)"
+    research_uses:
+      - "Corporate finance panels: capital structure, dividend policy, cash holdings, and investment sensitivity"
+      - "Corporate governance & agency theory: how board structure or ownership concentration affects firm value"
+      - "Accounting & earnings quality: earnings management, accruals anomalies, and audit quality"
+      - "Financial NLP: extracting tone, uncertainty, or risk topics from 10-K MD&A sections and Brazilian FRE filings"
+    pitfalls:
+      - "Avoid look-ahead bias: fiscal year-end numbers are only published 2–4 months later. Lag accounting variables (e.g., Fama-French June convention) or align by actual filing date."
+      - "Keep consolidated vs. parent-only statements consistent, and decide whether to use as-first-reported or restated figures."
+    topic_slug: "corporate-filings"
+
+  - slug: "fixed-income"
+    title: "3. Fixed Income, Yields & Sovereign Debt"
+    tagline: "The price of money over time, inflation expectations, and credit risk."
+    frequency: "Daily, Monthly"
+    what_it_is: "Government and corporate bond prices, yields to maturity, term structures of interest rates (yield curves), inflation-linked bonds (TIPS, NTN-B), and overnight benchmark rates (SOFR, EFFR, Selic, CDI)."
+    variables:
+      - "Zero-coupon and par yield curves across maturities (e.g., 3M, 1Y, 2Y, 5Y, 10Y)"
+      - "Term spread (10Y minus 2Y) and breakeven inflation (nominal minus inflation-linked yield)"
+      - "Credit spreads, duration, convexity, and sovereign debt issuance"
+    research_uses:
+      - "Term structure modeling (Nelson-Siegel-Svensson, affine yield curve models, expectations hypothesis)"
+      - "Monetary policy transmission: how central bank rate changes move short vs. long yields"
+      - "Inflation expectations and real interest rate dynamics using NTN-B / TIPS"
+      - "Sovereign default risk, fiscal sustainability, and bond portfolio hedging"
+    pitfalls:
+      - "Mind day-count conventions: Brazilian fixed income uses 252 business days/year, while US Treasuries use ACT/ACT or 30/360."
+      - "Distinguish clean prices (excluding accrued interest) from dirty prices (actual settlement value) when calculating bond returns."
+    topic_slug: "fixed-income"
+
+  - slug: "macro-central-banks"
+    title: "4. Macroeconomics, Inflation & Central Banks"
+    tagline: "The economic environment shaping every asset class."
+    frequency: "Daily, Monthly, Quarterly"
+    what_it_is: "Aggregate economic indicators published by central banks and statistical agencies (BCB, FRED, IBGE, IPEA, World Bank, IMF, OECD): GDP, inflation (CPI/IPCA), policy rates, exchange rates, labor markets, and expectations surveys."
+    variables:
+      - "Output & activity: real GDP growth, industrial production, unemployment"
+      - "Prices & rates: CPI/IPCA inflation, Selic/Fed Funds, FX rates (USD/BRL, DXY)"
+      - "Expectations: BCB Focus survey, fiscal balances, money supply, and global trade"
+    research_uses:
+      - "Macro-finance: how inflation surprises, GDP shocks, or monetary policy affect stock and bond markets"
+      - "Time-series econometrics: VAR, Structural VAR (SVAR), and Local Projections (Jordà)"
+      - "Inflation and GDP forecasting, Taylor rules, and exchange-rate pass-through"
+      - "Cross-country panel studies on financial development, crises, and economic growth"
+    pitfalls:
+      - "Many macro series are non-stationary: test for unit roots and work with growth rates, log differences, or cointegration models."
+      - "Macro figures (especially GDP) get revised months later; for real-time forecasting papers, check whether you need vintage (as-released) data."
+    topic_slug: "macro-central-banks"
+
+  - slug: "funds-etfs-fiis"
+    title: "5. Funds, ETFs, FIIs & Institutional Holdings"
+    tagline: "How professional investors allocate capital and how households delegate it."
+    frequency: "Daily (NAV/flows), Monthly/Quarterly (holdings)"
+    what_it_is: "Data on mutual funds, hedge funds, ETFs, Brazilian Real Estate Funds (FIIs), credit funds (FIDCs), and institutional portfolio disclosures (SEC 13F / N-PORT, CVM FI/FII/CDA)."
+    variables:
+      - "Daily Net Asset Value (NAV / quota), net inflows and outflows, assets under management (AUM)"
+      - "Portfolio holdings (stock/bond weights), management and performance fees"
+      - "FII/REIT metrics: dividend yield, Price-to-Book (P/VP), vacancy rates, cap rates"
+    research_uses:
+      - "Fund performance evaluation: testing whether active managers generate positive risk-adjusted alpha"
+      - "Flow-performance relationship: how retail and institutional investors chase past returns"
+      - "Institutional ownership effects: herding, fire sales, passive ETF indexing, and price pressure"
+      - "Real estate finance: valuation, dividend stability, and interest-rate sensitivity of FIIs and REITs"
+    pitfalls:
+      - "Survivorship and incubation bias are severe in fund studies — always include liquidated/closed funds in your sample."
+      - "Quarterly holdings (like SEC 13F) are snapshots: they miss intra-quarter round-trip trades and short positions."
+    topic_slug: "funds-etfs-fiis"
+
+  - slug: "derivatives-commodities"
+    title: "6. Derivatives, Volatility & Commodities"
+    tagline: "Forward-looking market expectations, risk pricing, and physical markets."
+    frequency: "Intraday, Daily, Weekly"
+    what_it_is: "Options chains, implied volatility indices (VIX, SKEW), futures curves (equity index, FX, rates, agriculture, energy), trader positioning (CFTC COT), and commodity spot/futures prices."
+    variables:
+      - "Implied volatility, volatility skew/smile, VIX, and variance risk premium (IV minus RV)"
+      - "Futures prices across maturities (term structure: contango vs. backwardation)"
+      - "Speculator vs. hedger net positions (CFTC Commitments of Traders) and energy/commodity benchmarks"
+    research_uses:
+      - "Option pricing, risk-neutral return distributions, and crash-risk / tail-risk pricing"
+      - "Hedging effectiveness and cross-market spillovers (e.g., oil shocks to inflation and equities)"
+      - "Commodity financialization, convenience yields, and futures roll-return strategies"
+      - "Investor fear and sentiment proxies using VIX, SKEW, and options put-call ratios"
+    pitfalls:
+      - "Futures contracts expire: to build a long time series, construct continuous series carefully (choosing roll dates and adjustment methods) to avoid artificial price jumps."
+      - "Deep out-of-the-money options can be illiquid with wide bid-ask spreads; filter by open interest and positive volume."
+    topic_slug: "derivatives-commodities"
+
+  - slug: "academic-factors"
+    title: "7. Academic Factor & Anomaly Libraries"
+    tagline: "Standardized risk benchmarks used to test asset pricing theories."
+    frequency: "Daily, Monthly"
+    what_it_is: "Pre-constructed, peer-reviewed long-short factor portfolios maintained by leading researchers (Kenneth French, AQR, Open Asset Pricing, and NEFIN-USP for Brazil), capturing systematic drivers of expected returns."
+    variables:
+      - "Market excess return (Mkt-RF), Size (SMB), Value (HML), Profitability (RMW), Investment (CMA)"
+      - "Momentum (WML / UMD), Low-Beta (BAB), Quality (QMJ), Illiquidity, and Risk-Free Rate (RF)"
+      - "Sorted test portfolios (e.g., 25 Size × Book-to-Market portfolios)"
+    research_uses:
+      - "Estimating risk-adjusted performance (alphas) of trading strategies, mutual funds, or ESG portfolios"
+      - "Cross-sectional asset pricing tests (Fama-MacBeth two-pass regressions, GRS tests)"
+      - "Testing whether a newly discovered anomaly survives after controlling for standard factors"
+      - "Cost-of-equity estimation in corporate finance and valuation studies"
+    pitfalls:
+      - "Match the market and currency of your factors to your assets: use NEFIN-USP factors (in BRL) for Brazilian stocks, not US Ken French factors (in USD)."
+      - "Check whether returns are reported in percentage points (e.g., 1.5 for 1.5%) or decimals (0.015) before subtracting the risk-free rate."
+    topic_slug: "academic-factors"
+
+  - slug: "crypto"
+    title: "8. Crypto & Digital Assets"
+    tagline: "24/7 digital markets, decentralized finance (DeFi), and transparent ledgers."
+    frequency: "Tick, Minute, Hourly, Daily"
+    what_it_is: "Spot and perpetual futures market data from crypto exchanges, decentralized finance protocol metrics (Total Value Locked, lending/staking yields), and public blockchain (on-chain) activity."
+    variables:
+      - "24/7 OHLCV, perpetual futures funding rates, and open interest"
+      - "DeFi Total Value Locked (TVL), protocol fees, and liquidity pool yields"
+      - "On-chain metrics: active addresses, transaction counts, stablecoin supply, exchange flows"
+    research_uses:
+      - "Crypto asset pricing: testing size, momentum, network-effect, and carry factors in digital assets"
+      - "Market efficiency, cross-exchange arbitrage, and stablecoin de-pegging dynamics"
+      - "Decentralized Finance (DeFi) mechanics: automated market makers (AMMs), impermanent loss, and systemic risk"
+      - "Spillovers and portfolio diversification between crypto and traditional equities/macro"
+    pitfalls:
+      - "Crypto trades 24/7 with no closing bell — define a consistent UTC daily cutoff (e.g., 00:00 UTC) when merging with traditional markets."
+      - "Wash trading can inflate volume on unregulated venues, and token survivorship/delistings are far more extreme than in equities."
+    topic_slug: "crypto"
+
+  - slug: "reference-alternative"
+    title: "9. Reference Identifiers & Alternative Data"
+    tagline: "The glue that joins datasets cleanly — plus non-traditional signals."
+    frequency: "Static/Event-driven (IDs), Daily/Real-time (Alt Data)"
+    what_it_is: "Permanent security and entity identifiers (CIK, ISIN, FIGI, LEI, CNPJ, CD_CVM) that link databases together, alongside non-traditional signals such as corporate insider trades and global news sentiment (GDELT)."
+    variables:
+      - "Entity crosswalks: Ticker ↔ CIK ↔ ISIN ↔ FIGI ↔ LEI; Brazil Ticker ↔ CNPJ ↔ CD_CVM"
+      - "Corporate insider buys/sells (SEC Form 4, CVM insider filings)"
+      - "Global news volume, event categories, and tone/sentiment scores (GDELT)"
+    research_uses:
+      - "Building clean multi-source panels (e.g., merging market prices with regulatory filings and governance tables)"
+      - "Insider trading studies: testing whether executive purchases/sales predict future abnormal returns"
+      - "Behavioral finance & media economics: measuring investor attention, geopolitical risk, and news sentiment"
+      - "Ownership networks and corporate group mapping via LEI and Receita Federal partner tables"
+    pitfalls:
+      - "Never merge datasets on ticker symbols or company names alone — tickers change, get reused after mergers, and differ across exchanges. Always use permanent IDs."
+      - "Alternative data is noisy and often has short histories; validate signals out-of-sample and control for standard market/macro factors."
+    topic_slug: "reference-alternative"
+
+research_designs:
+  - name: "Event Studies"
+    core_question: "How does the market react to a specific announcement (M&A, earnings, policy shock, scandal)?"
+    typical_methods: "Market model / factor-model Abnormal Returns (AR & CAR), t-tests, cross-sectional CAR regressions"
+    data_needed:
+      - "Equities (daily returns)"
+      - "Academic Factors (benchmark)"
+      - "Corporate Filings or News (event dates)"
+    example: "Measuring 3-day cumulative abnormal returns (CAR) around Brazilian M&A announcements or US 8-K filings."
+
+  - name: "Cross-Sectional Asset Pricing"
+    core_question: "Which firm characteristics or risk factors explain why some assets earn higher returns than others?"
+    typical_methods: "Portfolio sorts (quintiles/deciles), Fama-MacBeth regressions, GRS tests, machine learning return prediction"
+    data_needed:
+      - "Equities (monthly returns)"
+      - "Corporate Filings (accounting ratios)"
+      - "Academic Factors (control factors)"
+    example: "Testing whether profitability or ESG characteristics earn a risk-adjusted alpha on B3 or NYSE stocks."
+
+  - name: "Corporate Finance Panel Studies"
+    core_question: "How do firm traits, governance, or policy reforms affect leverage, investment, profitability, or valuation?"
+    typical_methods: "Panel Fixed Effects (firm & year FE), Difference-in-Differences (DiD), Instrumental Variables (IV), RDD"
+    data_needed:
+      - "Corporate Filings (DFP/ITR/FRE or SEC 10-K)"
+      - "Equities (market cap / Tobin's Q)"
+      - "Macro Series (controls) & Identifier Crosswalks"
+    example: "Using a Difference-in-Differences design to test how a governance reform or tax change affected firm leverage."
+
+  - name: "Macro-Finance & Time Series"
+    core_question: "How do monetary policy, inflation, or global uncertainty shocks transmit to asset prices and the real economy?"
+    typical_methods: "VAR / Structural VAR, Local Projections, GARCH / realized volatility, cointegration, out-of-sample forecasting"
+    data_needed:
+      - "Macro & Central Bank Series (BCB/FRED)"
+      - "Fixed Income (yield curves)"
+      - "Equities & Derivatives (VIX, returns)"
+    example: "Estimating how unexpected Selic or Fed Funds rate hikes shift the sovereign yield curve and equity volatility."
+
+  - name: "Fund Performance & Investor Behavior"
+    core_question: "Do professional fund managers beat passive benchmarks, and how do investor flows affect asset prices?"
+    typical_methods: "Time-series factor regressions (Carhart 4-factor / FF5 alpha), flow-performance regressions, holdings-based measures"
+    data_needed:
+      - "Funds, ETFs & FIIs (NAV, flows, holdings)"
+      - "Academic Factors (benchmarks)"
+      - "Equities / Fixed Income (underlying assets)"
+    example: "Evaluating whether Brazilian equity funds or FIIs deliver persistent alpha after fees and how inflows respond to past returns."
+
+  - name: "Financial NLP & Alternative Data"
+    core_question: "Does unstructured text (filings, central bank minutes, global news) contain information beyond numerical data?"
+    typical_methods: "Dictionary sentiment (Loughran-McDonald), topic models (LDA), LLM/transformer embeddings + panel/predictive regressions"
+    data_needed:
+      - "Corporate Filings (10-K/FRE text)"
+      - "Alternative Data (GDELT news, insider trades)"
+      - "Equities / Macro (target outcomes)"
+    example: "Extracting textual risk sentiment from annual filings or central bank minutes to forecast firm volatility or bond spreads."
+
+hygiene_rules:
+  - title: "Know your data structure (Time Series vs. Cross-Section vs. Panel)"
+    explanation: "Time series tracks one entity over time (e.g., monthly IPCA); cross-section compares many entities at one point in time; panel data tracks many entities over time (e.g., 400 firms × 15 years). Your structure determines your estimator, standard errors (e.g., clustered vs. Newey-West), and stationarity checks."
+  - title: "Guard against survivorship bias"
+    explanation: "If your sample only includes companies or funds that exist today, historical performance is biased upward because failed entities are missing. Document your sample selection and use regulatory/exchange archives (CVM, SEC, B3) whenever possible."
+  - title: "Eliminate look-ahead bias"
+    explanation: "Never use information in period t that was not publicly available in period t. Accounting statements for December are typically filed in March–April, and macro series like GDP are revised later."
+  - title: "Merge on permanent IDs, not tickers or names"
+    explanation: "Tickers change and get recycled, and company names vary in spelling. Use permanent keys — CIK (US), CD_CVM / CNPJ (Brazil), ISIN, FIGI, or LEI — via the Identifier Crosswalk section."
+  - title: "Make every data pull reproducible"
+    explanation: "Fetch data via scripts (R, Python, or APIs) rather than manual spreadsheet downloads, cache raw files locally, record the exact retrieval date, and document any winsorization or outlier filters."

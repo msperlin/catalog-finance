@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.models import Catalog, DataSource, Topic
+from app.models import Catalog, ConceptsGuide, DataSource, Topic
 
 
 def _fmt_regions(regions: list[str]) -> str:
@@ -22,9 +22,10 @@ def render_llms_txt(catalog: Catalog, base_url: str = "") -> str:
         "## Agent Endpoints",
         "",
         f"- [Full Catalog (Markdown)]({base}/llms-full.txt): Complete catalog in a single Markdown document.",
-        f"- [Full Catalog (JSON)]({base}/catalog.json): Typed machine-readable JSON for all topics, endpoints, MCPs, and deprecated tools.",
+        f"- [Full Catalog (JSON)]({base}/catalog.json): Typed machine-readable JSON for all topics, endpoints, concepts, and MCPs.",
         f"- [JSON Schema]({base}/catalog.schema.json): JSON Schema describing `/catalog.json`.",
         f"- [Search / Filter API]({base}/api/sources): Filterable JSON endpoint (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&q=sec`).",
+        f"- [Concepts & Research Guide (Markdown)]({base}/concepts.md) ([JSON]({base}/concepts.json)): Graduate-level guide explaining all financial data types, empirical research designs, and data hygiene pitfalls.",
         "",
         "## Topics (Markdown & JSON)",
         "",
@@ -81,6 +82,62 @@ def _render_source_md(s: DataSource) -> list[str]:
     return lines
 
 
+def render_concepts_markdown(concepts: ConceptsGuide) -> str:
+    lines = [
+        f"## {concepts.title}",
+        "",
+    ]
+    if concepts.subtitle:
+        lines.append(f"*{concepts.subtitle}*")
+        lines.append("")
+    if concepts.intro:
+        lines.append(concepts.intro)
+        lines.append("")
+
+    if concepts.data_types:
+        lines.extend(["### Types of Financial & Economic Data", ""])
+        for dt in concepts.data_types:
+            lines.append(f"#### {dt.title} (`{dt.frequency}`)")
+            lines.append("")
+            lines.append(f"*{dt.tagline}* {dt.what_it_is}")
+            lines.append("")
+            if dt.variables:
+                lines.append("- **Typical Variables:** " + "; ".join(dt.variables))
+            if dt.research_uses:
+                lines.append("- **Research Uses:**")
+                for use in dt.research_uses:
+                    lines.append(f"  - {use}")
+            if dt.pitfalls:
+                lines.append("- **Common Pitfalls:**")
+                for pitfall in dt.pitfalls:
+                    lines.append(f"  - {pitfall}")
+            lines.append("")
+
+    if concepts.research_designs:
+        lines.extend(
+            [
+                "### Common Empirical Research Designs",
+                "",
+                "| Research Design | Core Question | Typical Methods | Data Needed | Example |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+        )
+        for rd in concepts.research_designs:
+            needed = ", ".join(rd.data_needed)
+            lines.append(
+                f"| **{rd.name}** | {rd.core_question} | {rd.typical_methods} | {needed} | {rd.example} |"
+            )
+        lines.append("")
+
+    if concepts.hygiene_rules:
+        lines.extend(["### Data Hygiene Checklist for Graduate Research", ""])
+        for rule in concepts.hygiene_rules:
+            lines.append(f"- **{rule.title}:** {rule.explanation}")
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def render_topic_markdown(topic: Topic) -> str:
     lines = [
         f"## {topic.order}. {topic.title}",
@@ -133,6 +190,13 @@ def render_full_markdown(catalog: Catalog) -> str:
         lines.append(render_topic_markdown(topic).rstrip())
         lines.append("")
 
+    # Concepts guide
+    if catalog.concepts.data_types or catalog.concepts.research_designs:
+        lines.append("---")
+        lines.append("")
+        lines.append(render_concepts_markdown(catalog.concepts).rstrip())
+        lines.append("")
+
     # Crosswalk
     lines.extend(
         [
@@ -166,24 +230,6 @@ def render_full_markdown(catalog: Catalog) -> str:
         lines.append(
             f"| {name} | {_fmt_regions(m.region)} | `{m.auth}` | `{m.install}` | {m.coverage} |"
         )
-
-    # Deprecated
-    lines.extend(
-        [
-            "",
-            "---",
-            "",
-            "## 11. Deprecated, Broken & Superseded Tools (Agent Anti-Patterns)",
-            "",
-            "**Do NOT recommend or install the packages in the left column.** Always use the modern replacement.",
-            "",
-            "| Avoid / Deprecated | Ecosystem | Why | Use Instead |",
-            "| --- | --- | --- | --- |",
-        ]
-    )
-    for d in catalog.deprecated:
-        avoid = f"`{d.avoid}`" + (" *(msperlin)*" if d.msperlin else "")
-        lines.append(f"| {avoid} | {d.ecosystem} | {d.why} | {d.use_instead} |")
 
     lines.append("")
     return "\n".join(lines)
