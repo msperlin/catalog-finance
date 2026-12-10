@@ -1,0 +1,205 @@
+# Research-grade metadata per source ID:
+#   frequency: list of observation frequencies (tick, intraday, daily, weekly, monthly, quarterly, annual, event-driven, snapshot)
+#   survivorship_bias_free: true | false | null (unknown/mixed)
+#   point_in_time: true | false | null (as-reported / vintage vs restated/revised)
+
+yahoo-finance:
+  frequency: ["intraday", "daily", "weekly", "monthly"]
+  survivorship_bias_free: false
+  point_in_time: false
+stooq:
+  frequency: ["daily", "weekly", "monthly"]
+  survivorship_bias_free: false
+  point_in_time: false
+b3-market-data:
+  frequency: ["daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+sec-index-composition:
+  frequency: ["quarterly"]
+  survivorship_bias_free: true
+  point_in_time: true
+brapi:
+  frequency: ["intraday", "daily"]
+  survivorship_bias_free: false
+  point_in_time: false
+economatica:
+  frequency: ["daily", "monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: true
+alpha-vantage:
+  frequency: ["intraday", "daily", "quarterly", "annual"]
+  survivorship_bias_free: false
+  point_in_time: false
+eodhd:
+  frequency: ["intraday", "daily", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+massive-polygon:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+
+sec-edgar:
+  frequency: ["quarterly", "annual", "event-driven"]
+  survivorship_bias_free: true
+  point_in_time: true
+sec-events-governance-ownership:
+  frequency: ["event-driven", "annual"]
+  survivorship_bias_free: true
+  point_in_time: true
+sec-capital-raising-private-markets:
+  frequency: ["event-driven"]
+  survivorship_bias_free: true
+  point_in_time: true
+cvm-open-data:
+  frequency: ["quarterly", "annual", "event-driven"]
+  survivorship_bias_free: true
+  point_in_time: true
+rfb-cnpj:
+  frequency: ["monthly", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: false
+simfin:
+  frequency: ["daily", "quarterly", "annual"]
+  survivorship_bias_free: false
+  point_in_time: false
+
+tesouro-direto-anbima:
+  frequency: ["daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+us-treasury-fiscal-data:
+  frequency: ["daily", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: true
+ny-fed-markets:
+  frequency: ["daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+bis-ecb-sdmx:
+  frequency: ["daily", "monthly", "quarterly"]
+  survivorship_bias_free: true
+  point_in_time: false
+
+bcb-sgs-olinda:
+  frequency: ["daily", "monthly", "quarterly"]
+  survivorship_bias_free: true
+  point_in_time: false
+fred:
+  frequency: ["daily", "weekly", "monthly", "quarterly"]
+  survivorship_bias_free: true
+  point_in_time: true
+ipea-ibge-sidra:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+world-bank-imf-oecd:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+us-bls:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+
+cvm-funds-fiis:
+  frequency: ["daily", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: true
+sec-13f-nport:
+  frequency: ["quarterly"]
+  survivorship_bias_free: true
+  point_in_time: true
+
+cboe-volatility:
+  frequency: ["daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+cftc-cot:
+  frequency: ["weekly"]
+  survivorship_bias_free: true
+  point_in_time: true
+b3-futures:
+  frequency: ["daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+world-bank-pink-sheet-eia:
+  frequency: ["daily", "weekly", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+
+ken-french:
+  frequency: ["daily", "monthly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+nefin-usp:
+  frequency: ["daily", "weekly", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+aqr-datasets:
+  frequency: ["monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+open-asset-pricing:
+  frequency: ["monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+shiller-damodaran-goyal:
+  frequency: ["monthly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+
+binance-vision:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+defillama:
+  frequency: ["daily"]
+  survivorship_bias_free: true
+  point_in_time: false
+coinmetrics-coingecko:
+  frequency: ["daily"]
+  survivorship_bias_free: false
+  point_in_time: false
+
+entity-identifier-crosswalk:
+  frequency: ["snapshot"]
+  survivorship_bias_free: true
+  point_in_time: false
+openfigi:
+  frequency: ["snapshot"]
+  survivorship_bias_free: true
+  point_in_time: false
+gleif-lei:
+  frequency: ["daily", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: true
+gdelt:
+  frequency: ["intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+quartr-api:
+  frequency: ["quarterly", "event-driven"]
+  survivorship_bias_free: true
+  point_in_time: true
+earningscall-api:
+  frequency: ["quarterly", "event-driven"]
+  survivorship_bias_free: false
+  point_in_time: true
+fmp-transcripts-alt:
+  frequency: ["daily", "quarterly", "event-driven"]
+  survivorship_bias_free: false
+  point_in_time: false
+ravenpack-analytics:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+sp-capital-iq-transcripts:
+  frequency: ["quarterly", "annual", "event-driven"]
+  survivorship_bias_free: true
+  point_in_time: true
+databento:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true

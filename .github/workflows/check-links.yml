@@ -35,4 +35,9 @@ jobs:
           git diff --exit-code CATALOG.md
 
       - name: Verify live endpoints and links
-        run: python3 scripts/check_links.py
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python3 scripts/check_links.py --write-status
+          else
+            python3 scripts/check_links.py
+          fi

@@ -46,12 +46,14 @@ def test_index_includes_needs_finder_wizard(client):
     assert b'id="wizard-browse-btn"' in r.data
     assert b'Browse data' in r.data
     assert b'id="open-wizard-btn"' in r.data
-    assert b"Question 1 of 5 \xc2\xb7 Research Goal" in r.data
-    assert b"Question 2 of 5 \xc2\xb7 Region" in r.data
-    assert b"Question 3 of 5 \xc2\xb7 Topic" in r.data
+    assert b"Question 1 of 6 \xc2\xb7 Research Goal" in r.data
+    assert b"Question 2 of 6 \xc2\xb7 Region" in r.data
+    assert b"Question 3 of 6 \xc2\xb7 Topic" in r.data
+    assert b"Question 4 of 6 \xc2\xb7 Frequency of Data" in r.data
     assert b'data-step="0"' in r.data
-    assert b'data-step="4"' in r.data
+    assert b'data-step="5"' in r.data
     assert b'data-w-type="goal"' in r.data
+    assert b'data-w-type="freq"' in r.data
     assert b'data-topic="equities"' in r.data
     assert b'data-topic-section="corporate-filings"' in r.data
 
@@ -196,7 +198,108 @@ def test_tutorials_and_source_examples(client):
             ex = src["examples"]
             assert ex["python"] or ex["r"] or ex["mcp"], f"Missing example for {src['id']}"
 
-    # llms.txt should link to concepts endpoints
+    # llms.txt should link to concepts, recipes, openapi, and status endpoints
     r_llms = client.get("/llms.txt")
     assert b"/concepts.md" in r_llms.data
     assert b"/concepts.json" in r_llms.data
+    assert b"/recipes.md" in r_llms.data
+    assert b"/openapi.json" in r_llms.data
+    assert b"/status.json" in r_llms.data
+
+
+def test_recipes_and_crosswalks(client):
+    r_html = client.get("/recipes")
+    assert r_html.status_code == 200
+    assert "text/html" in r_html.content_type
+    assert b'data-recipe="us-fama-french-alpha"' in r_html.data
+    assert b'data-recipe="brazil-event-study-nefin"' in r_html.data
+
+    r_md = client.get("/recipes.md")
+    assert r_md.status_code == 200
+    assert "text/markdown" in r_md.content_type
+    assert b"Fama-French" in r_md.data
+
+    r_js = client.get("/recipes.json")
+    assert r_js.status_code == 200
+    recipes = r_js.get_json()["recipes"]
+    assert len(recipes) >= 5
+
+    # Every recipe source reference must exist in the catalog
+    cat = client.get("/catalog.json").get_json()
+    valid_ids = {s["id"] for t in cat["topics"] for s in t["sources"]}
+    for rec in recipes:
+        for sid in rec["sources"]:
+            assert sid in valid_ids, f"Recipe {rec['slug']} references unknown source {sid}"
+
+    # Identifier crosswalks in /concepts
+    r_concepts = client.get("/concepts")
+    assert b'id="crosswalks"' in r_concepts.data
+    assert b"Financial Identifier Crosswalks" in r_concepts.data
+    concepts_js = client.get("/concepts.json").get_json()
+    assert len(concepts_js["crosswalks"]) >= 6
+
+
+def test_source_permalinks_and_content_negotiation(client):
+    r_html = client.get("/sources/sec-edgar")
+    assert r_html.status_code == 200
+    assert "text/html" in r_html.content_type
+    assert b"SEC EDGAR" in r_html.data
+    assert b"Report broken link" in r_html.data
+
+    r_md = client.get("/sources/sec-edgar.md")
+    assert r_md.status_code == 200
+    assert "text/markdown" in r_md.content_type
+    assert b"# SEC EDGAR" in r_md.data
+
+    r_js = client.get("/sources/sec-edgar.json")
+    assert r_js.status_code == 200
+    payload = r_js.get_json()
+    assert payload["id"] == "sec-edgar"
+    assert payload["topic_slug"] == "corporate-filings"
+    assert payload["survivorship_bias_free"] is True
+
+    r_neg = client.get("/sources/sec-edgar", headers={"Accept": "application/json"})
+    assert r_neg.status_code == 200
+    assert r_neg.get_json()["id"] == "sec-edgar"
+
+    assert client.get("/sources/non-existent-source").status_code == 404
+
+
+def test_research_metadata_filters_openapi_status_and_ui_tools(client):
+    # Every source should have frequency metadata populated
+    cat = client.get("/catalog.json").get_json()
+    for t in cat["topics"]:
+        for s in t["sources"]:
+            assert len(s["frequency"]) >= 1, f"Missing frequency metadata for {s['id']}"
+
+    # API filters for frequency, survivorship_bias_free, and point_in_time
+    r_sbf = client.get("/api/sources?region=BR&survivorship_bias_free=true&frequency=daily")
+    assert r_sbf.status_code == 200
+    ids = {s["id"] for s in r_sbf.get_json()["sources"]}
+    assert "b3-market-data" in ids
+    assert "yahoo-finance" not in ids
+
+    r_pit = client.get("/api/sources?point_in_time=true")
+    assert r_pit.status_code == 200
+    assert r_pit.get_json()["count"] >= 10
+
+    # OpenAPI 3.1 spec & status endpoint
+    r_oa = client.get("/openapi.json")
+    assert r_oa.status_code == 200
+    oa = r_oa.get_json()
+    assert oa["openapi"] == "3.1.0"
+    assert "/api/sources" in oa["paths"]
+    assert "/recipes.json" in oa["paths"]
+
+    r_st = client.get("/status.json")
+    assert r_st.status_code == 200
+    assert "sources" in r_st.get_json()
+
+    # Main UI includes Compare, Export for AI Agent, Cmd+K, Share link, and research filters
+    r_idx = client.get("/")
+    assert b'id="open-agent-export-btn"' in r_idx.data
+    assert b'id="compare-bar"' in r_idx.data
+    assert b'id="cmdk-modal"' in r_idx.data
+    assert b'id="copy-share-url-btn"' in r_idx.data
+    assert b'id="freq-filter"' in r_idx.data
+    assert b'data-filter="sbf"' in r_idx.data

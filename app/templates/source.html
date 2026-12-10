@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ source.name }} · {{ catalog.meta.title }}</title>
+  <meta name="description" content="{{ source.summary }}" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="alternate" type="application/json" href="/sources/{{ source.id }}.json" title="{{ source.name }} (JSON)" />
+  <link rel="alternate" type="text/markdown" href="/sources/{{ source.id }}.md" title="{{ source.name }} (Markdown)" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #12192e;
+      --surface-2: #18223d;
+      --border: #263356;
+      --text: #e6ecf8;
+      --muted: #9aa8c7;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --green: #059669;
+        --amber: #d97706;
+        --red: #dc2626;
+        --purple: #7c3aed;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--mono); font-size: 0.85em; background: var(--surface-2); padding: 0.12em 0.36em; border-radius: 4px; word-break: break-word; }
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0.7rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .nav-brand { font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; color: var(--text); display: inline-flex; align-items: center; gap: 0.45rem; }
+    .nav-brand:hover { text-decoration: none; color: var(--accent); }
+    .nav-brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem; font-size: 0.87rem; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-links a.nav-pill {
+      font-family: var(--mono); font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .nav-btn {
+      font-family: var(--sans); font-size: 0.82rem; font-weight: 600;
+      padding: 0.28rem 0.72rem; border-radius: 999px;
+      background: var(--accent); color: #fff !important; border: 1px solid var(--accent);
+      display: inline-flex; align-items: center;
+    }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+    .breadcrumb { font-size: 0.84rem; color: var(--muted); margin-bottom: 0.8rem; }
+    .page-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 0.85rem; margin-bottom: 1.25rem;
+    }
+    .page-head h1 { margin: 0 0 0.4rem; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .badge {
+      font-family: var(--mono); font-size: 0.74rem; padding: 0.14rem 0.5rem;
+      border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .badge-ok { border-color: var(--green); color: var(--green); }
+    .badge-warn { border-color: var(--amber); color: var(--amber); }
+    .badge-err { border-color: var(--red); color: var(--red); }
+    .badge-msp { border-color: var(--purple); color: var(--purple); }
+    .topic-links { font-size: 0.82rem; font-family: var(--mono); display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1.1rem;
+    }
+    .card h2 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.88rem; }
+    .meta-item strong { display: block; font-size: 0.75rem; font-family: var(--mono); text-transform: uppercase; color: var(--muted); margin-bottom: 0.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.75rem; font-family: var(--mono); text-transform: uppercase; color: var(--muted); }
+    .code-box { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg); }
+    .code-tabs { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0.6rem; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+    .tab-btn { cursor: pointer; font-family: var(--mono); font-size: 0.76rem; padding: 0.2rem 0.55rem; border-radius: 5px; background: transparent; border: 1px solid transparent; color: var(--muted); }
+    .tab-btn.active { background: var(--surface); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .copy-btn { cursor: pointer; font-family: var(--mono); font-size: 0.73rem; padding: 0.18rem 0.5rem; border-radius: 5px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .code-panel { display: none; }
+    .code-panel.active { display: block; }
+    .code-panel pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; font-family: var(--mono); font-size: 0.81rem; line-height: 1.5; }
+    .action-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.84rem; font-weight: 500;
+      padding: 0.42rem 0.8rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    footer {
+      margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.84rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="/">
+        <span class="nav-brand-dot" aria-hidden="true"></span>
+        {{ catalog.meta.title }}
+      </a>
+      <div class="nav-links">
+        <a class="nav-btn" href="/">Find Data Sources</a>
+        <a href="/?browse=1">Browse data</a>
+        <a href="/recipes">Recipes</a>
+        <a href="/concepts">Concepts</a>
+        <a href="/tutorials">Tutorials</a>
+        <a class="nav-pill" href="/llms.txt">llms.txt</a>
+        <a class="nav-pill" href="/catalog.json">JSON</a>
+        <a class="nav-pill" href="/api/sources">API</a>
+        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="breadcrumb">
+      <a href="/?browse=1">Catalog</a> / <a href="/?browse=1&topic={{ topic.slug }}">{{ topic.title }}</a> / <span>{{ source.id }}</span>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <h1>{{ source.name }}</h1>
+        <div class="badges">
+          {% for reg in source.region %}<span class="badge">{{ reg }}</span>{% endfor %}
+          <span class="badge">{{ source.auth }}</span>
+          {% if source.msperlin %}<span class="badge badge-msp">msperlin</span>{% endif %}
+          {% if source.survivorship_bias_free is sameas true %}<span class="badge badge-ok">survivorship-bias-free</span>{% elif source.survivorship_bias_free is sameas false %}<span class="badge badge-warn">survivorship bias risk</span>{% endif %}
+          {% if source.point_in_time is sameas true %}<span class="badge badge-ok">point-in-time</span>{% endif %}
+          {% if source_status %}
+          <span class="badge {{ 'badge-ok' if source_status.ok else 'badge-err' }}" title="Checked {{ status_checked_at or '' }}">
+            {{ '● endpoint ok' if source_status.ok else '● endpoint issue' }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="topic-links">
+        <a href="/sources/{{ source.id }}.md">.md</a>
+        <a href="/sources/{{ source.id }}.json">.json</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <p style="margin-top:0">{{ source.summary }}</p>
+      <div class="meta-grid">
+        {% if source.coverage %}<div class="meta-item"><strong>Coverage</strong>{{ source.coverage }}</div>{% endif %}
+        {% if source.frequency %}<div class="meta-item"><strong>Frequency</strong>{{ source.frequency|join(', ') }}</div>{% endif %}
+        {% if source.auth_note %}<div class="meta-item"><strong>Auth &amp; Rate Limits</strong>{{ source.auth_note }}</div>{% endif %}
+        {% if source.portal_url %}<div class="meta-item"><strong>Portal / Docs</strong><a href="{{ source.portal_url }}" target="_blank" rel="noopener">{{ source.portal_url }}</a></div>{% endif %}
+      </div>
+    </div>
+
+    {% if source.access.python or source.access.r or source.access.mcp %}
+    <div class="card">
+      <h2>Libraries &amp; Tooling</h2>
+      <div class="meta-grid">
+        {% if source.access.python %}<div class="meta-item"><strong>Python</strong>{{ source.access.python|join(' · ') }}</div>{% endif %}
+        {% if source.access.r %}<div class="meta-item"><strong>R</strong>{{ source.access.r|join(' · ') }}</div>{% endif %}
+        {% if source.access.mcp %}<div class="meta-item"><strong>MCP Servers</strong>{{ source.access.mcp|join(' · ') }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if source.endpoints %}
+    <div class="card">
+      <h2>Endpoints ({{ source.endpoints|length }})</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Endpoint</th><th>URL</th><th>Notes</th></tr></thead>
+          <tbody>
+            {% for ep in source.endpoints %}
+            <tr>
+              <td><strong>{{ ep.label }}</strong></td>
+              <td><code>{{ ep.url }}</code></td>
+              <td>{{ ep.notes or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if source.examples.python or source.examples.r or source.examples.mcp %}
+    <div class="card">
+      <h2>Quick-Start Examples</h2>
+      <div class="code-box" data-src-box>
+        <div class="code-tabs">
+          <div>
+            {% if source.examples.python %}<button type="button" class="tab-btn active" data-lang="python">Python</button>{% endif %}
+            {% if source.examples.r %}<button type="button" class="tab-btn{% if not source.examples.python %} active{% endif %}" data-lang="r">R</button>{% endif %}
+            {% if source.examples.mcp %}<button type="button" class="tab-btn{% if not source.examples.python and not source.examples.r %} active{% endif %}" data-lang="mcp">MCP</button>{% endif %}
+          </div>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        {% if source.examples.python %}<div class="code-panel active" data-lang="python"><pre>{{ source.examples.python.rstrip() }}</pre></div>{% endif %}
+        {% if source.examples.r %}<div class="code-panel{% if not source.examples.python %} active{% endif %}" data-lang="r"><pre>{{ source.examples.r.rstrip() }}</pre></div>{% endif %}
+        {% if source.examples.mcp %}<div class="code-panel{% if not source.examples.python and not source.examples.r %} active{% endif %}" data-lang="mcp"><pre>{{ source.examples.mcp.rstrip() }}</pre></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if source.key_series or source.gotchas %}
+    <div class="card">
+      {% if source.key_series %}
+      <h2>Key Series IDs</h2>
+      <p>{% for k in source.key_series %}<code>{{ k }}</code> {% endfor %}</p>
+      {% endif %}
+      {% if source.gotchas %}
+      <h2>Gotchas &amp; Pitfalls</h2>
+      <ul>{% for g in source.gotchas %}<li>{{ g }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if related_recipes %}
+    <div class="card">
+      <h2>Used in Research Recipes</h2>
+      <ul>
+        {% for r in related_recipes %}
+        <li><a href="/recipes#recipe-{{ r.slug }}"><strong>{{ r.title }}</strong></a> — {{ r.summary }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="action-bar">
+      <a class="btn-outline" href="/?browse=1&topic={{ topic.slug }}">&larr; Back to {{ topic.title }}</a>
+      <a class="btn-outline" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?title={{ ('Broken link or update for ' ~ source.name)|urlencode }}&body={{ ('Source ID: `' ~ source.id ~ '`\nPortal: ' ~ (source.portal_url or 'N/A') ~ '\n\nDescribe the broken link, rate-limit change, or gotcha:')|urlencode }}">Report broken link / gotcha</a>
+    </div>
+
+    <footer>
+      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
+      <span>Agent endpoints: <a href="/sources/{{ source.id }}.md">.md</a> · <a href="/sources/{{ source.id }}.json">.json</a> · <a href="/openapi.json">OpenAPI</a></span>
+    </footer>
+  </main>
+
+  <script>
+    document.querySelectorAll('[data-src-box]').forEach((box) => {
+      const tabs = box.querySelectorAll('.tab-btn');
+      const panels = box.querySelectorAll('.code-panel');
+      const copyBtn = box.querySelector('.copy-btn');
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lang = btn.dataset.lang;
+          tabs.forEach((t) => t.classList.toggle('active', t === btn));
+          panels.forEach((p) => p.classList.toggle('active', p.dataset.lang === lang));
+        });
+      });
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const active = box.querySelector('.code-panel.active pre');
+          if (!active) return;
+          try {
+            await navigator.clipboard.writeText(active.textContent);
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+          } catch (_) {}
+        });
+      }
+    });
+  </script>
+</body>
+</html>

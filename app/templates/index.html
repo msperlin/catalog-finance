@@ -537,7 +537,7 @@
     }
     .wizard-progress {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 0.5rem;
       padding: 1rem 1.35rem 0.9rem;
       border-bottom: 1px solid var(--border);
@@ -644,6 +644,96 @@
       .wizard-footer { flex-direction: column; align-items: stretch; }
       .wizard-nav { justify-content: flex-end; }
     }
+
+    /* Extra UX controls: freq select, row actions, health dot, modals, compare bar, Cmd+K */
+    .filter-select {
+      font-family: var(--sans); font-size: 0.8rem;
+      padding: 0.32rem 0.6rem; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer;
+    }
+    .health-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    }
+    .health-dot.ok { background: var(--green); }
+    .health-dot.err { background: var(--red); }
+    .row-footer-actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+      margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .mini-btn {
+      cursor: pointer; font-family: var(--sans); font-size: 0.78rem; font-weight: 500;
+      padding: 0.24rem 0.62rem; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      display: inline-flex; align-items: center; gap: 0.3rem;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .mini-btn.active { border-color: var(--green); color: var(--green); background: color-mix(in srgb, var(--green) 14%, var(--surface-2)); }
+    .kbd-btn {
+      cursor: pointer; font-family: var(--mono); font-size: 0.75rem;
+      padding: 0.2rem 0.5rem; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .kbd-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    .compare-bar {
+      position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: var(--surface); border: 1px solid var(--accent);
+      box-shadow: 0 12px 36px rgb(0 0 0 / 0.4);
+      border-radius: 999px; padding: 0.45rem 0.85rem;
+      display: none; align-items: center; gap: 0.65rem; font-size: 0.84rem;
+    }
+    .compare-bar.visible { display: flex; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgb(5 10 24 / 0.72); backdrop-filter: blur(4px);
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 4.5rem 1rem 2rem; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%; max-width: 860px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .modal-head h3 { margin: 0; font-size: 1rem; }
+    .modal-body { padding: 1rem 1.1rem; max-height: 70vh; overflow-y: auto; }
+    .modal-close {
+      cursor: pointer; background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 6px; padding: 0.18rem 0.5rem; font-size: 0.85rem;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--accent); }
+    .export-pre {
+      margin: 0.65rem 0 0; padding: 0.85rem; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.78rem; line-height: 1.5;
+      max-height: 46vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .cmdk-input {
+      width: 100%; padding: 0.8rem 1rem; font-size: 0.96rem;
+      background: var(--surface); border: 0; border-bottom: 1px solid var(--border);
+      color: var(--text); outline: none; font-family: var(--sans);
+    }
+    .cmdk-list { max-height: 52vh; overflow-y: auto; padding: 0.4rem; }
+    .cmdk-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+      padding: 0.55rem 0.75rem; border-radius: 8px; color: var(--text);
+      font-size: 0.88rem; cursor: pointer;
+    }
+    .cmdk-item:hover, .cmdk-item.active { background: var(--surface-2); text-decoration: none; }
+    .cmdk-kind {
+      font-family: var(--mono); font-size: 0.7rem; padding: 0.1rem 0.4rem;
+      border-radius: 4px; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body id="top" data-view="landing">
@@ -656,9 +746,11 @@
       <div class="nav-links">
         <button type="button" class="nav-btn landing-only" id="nav-browse-btn">Browse data</button>
         <button type="button" class="nav-btn browse-only" id="open-wizard-btn">Find Data Sources</button>
+        <a href="/recipes">Recipes</a>
         <a href="/concepts">Concepts</a>
         <a href="/tutorials">Tutorials</a>
         <a class="browse-only" href="#mcp-servers">MCP Servers</a>
+        <button type="button" class="kbd-btn" id="open-cmdk-btn" title="Quick search (Ctrl/Cmd + K)">&#8984;K</button>
         <a class="nav-pill" href="/llms.txt">llms.txt</a>
         <a class="nav-pill" href="/catalog.json">JSON</a>
         <a class="nav-pill" href="/api/sources">API</a>
@@ -672,7 +764,7 @@
       <div class="landing-hero-copy">
         <p class="landing-eyebrow">{{ total_sources }} curated sources · {{ catalog.topics|length }} topics · {{ catalog.mcp_servers|length }} MCP servers</p>
         <h1>{{ catalog.meta.title }}</h1>
-        <p>Answer 5 quick questions to find the exact public financial and economic data sources for your project — or jump straight into the full catalog.</p>
+        <p>Answer 6 quick questions to find the exact public financial and economic data sources for your project — or jump straight into the full catalog.</p>
       </div>
       <button type="button" class="btn-secondary" id="hero-browse-btn">Browse data &rarr;</button>
     </div>
@@ -692,18 +784,22 @@
           <span class="wizard-dot"></span>
         </button>
         <button type="button" class="wizard-step-tab" data-dot="3">
-          <span class="wizard-step-tab-label">4. Access</span>
+          <span class="wizard-step-tab-label">4. Frequency</span>
           <span class="wizard-dot"></span>
         </button>
         <button type="button" class="wizard-step-tab" data-dot="4">
-          <span class="wizard-step-tab-label">5. Auth</span>
+          <span class="wizard-step-tab-label">5. Access</span>
+          <span class="wizard-dot"></span>
+        </button>
+        <button type="button" class="wizard-step-tab" data-dot="5">
+          <span class="wizard-step-tab-label">6. Auth</span>
           <span class="wizard-dot"></span>
         </button>
       </div>
 
       <div class="wizard-body">
         <section class="wizard-step active" data-step="0">
-          <div class="wizard-step-label">Question 1 of 5 · Research Goal</div>
+          <div class="wizard-step-label">Question 1 of 6 · Research Goal</div>
           <h2 class="wizard-question">What are you trying to analyze or build?</h2>
           <p class="wizard-hint">Pick a common research or engineering workflow to pre-select relevant categories, or keep Any to choose manually.</p>
           <div class="opt-grid two-col">
@@ -739,7 +835,7 @@
         </section>
 
         <section class="wizard-step" data-step="1">
-          <div class="wizard-step-label">Question 2 of 5 · Region</div>
+          <div class="wizard-step-label">Question 2 of 6 · Region</div>
           <h2 class="wizard-question">Which market or region are you focusing on?</h2>
           <p class="wizard-hint">Pick a primary market, or keep Any to see global and regional repositories together.</p>
           <div class="opt-grid two-col">
@@ -767,7 +863,7 @@
         </section>
 
         <section class="wizard-step" data-step="2">
-          <div class="wizard-step-label">Question 3 of 5 · Topic</div>
+          <div class="wizard-step-label">Question 3 of 6 · Topic</div>
           <h2 class="wizard-question">What kind of financial data do you need?</h2>
           <p class="wizard-hint">Refine or add topics below, or leave blank to include all {{ catalog.topics|length }} topics.</p>
           <div class="opt-grid">
@@ -780,7 +876,47 @@
         </section>
 
         <section class="wizard-step" data-step="3">
-          <div class="wizard-step-label">Question 4 of 5 · Tooling</div>
+          <div class="wizard-step-label">Question 4 of 6 · Frequency of Data</div>
+          <h2 class="wizard-question">What observation frequency do you need?</h2>
+          <p class="wizard-hint">Pick the time granularity required for your analysis, or keep Any to see all frequencies.</p>
+          <div class="opt-grid two-col">
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="" data-w-label="Any frequency" aria-pressed="true">
+              <span class="opt-title">Any frequency</span>
+              <span class="opt-desc">Show sources across all observation granularities.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="tick" data-w-label="Tick / Order-book" aria-pressed="false">
+              <span class="opt-title">Tick / Order-book</span>
+              <span class="opt-desc">Microstructure, trade-by-trade, and L2/L3 order-book archives.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="intraday" data-w-label="Intraday" aria-pressed="false">
+              <span class="opt-title">Intraday</span>
+              <span class="opt-desc">Minute/hourly bars, real-time quotes, and intraday news feeds.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="daily" data-w-label="Daily" aria-pressed="false">
+              <span class="opt-title">Daily</span>
+              <span class="opt-desc">End-of-day stock prices, yield curves, FX, and daily factor returns.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="monthly" data-w-label="Monthly" aria-pressed="false">
+              <span class="opt-title">Monthly</span>
+              <span class="opt-desc">Inflation (CPI/IPCA), macro indicators, and academic factor panels.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="quarterly" data-w-label="Quarterly" aria-pressed="false">
+              <span class="opt-title">Quarterly</span>
+              <span class="opt-desc">Quarterly financials (10-Q/ITR), 13F/N-PORT holdings, and GDP.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="annual" data-w-label="Annual" aria-pressed="false">
+              <span class="opt-title">Annual</span>
+              <span class="opt-desc">Audited statements (10-K/DFP), governance (FRE), and long-run series.</span>
+            </button>
+            <button type="button" class="opt-card" data-w-type="freq" data-w-value="event-driven" data-w-label="Event-driven" aria-pressed="false">
+              <span class="opt-title">Event-driven</span>
+              <span class="opt-desc">8-K announcements, insider trades, IPOs, M&amp;A, and earnings calls.</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="wizard-step" data-step="4">
+          <div class="wizard-step-label">Question 5 of 6 · Tooling</div>
           <h2 class="wizard-question">How do you plan to access the data?</h2>
           <p class="wizard-hint">Filter by your preferred programming language, AI agent protocol, or direct downloads.</p>
           <div class="opt-grid two-col">
@@ -807,8 +943,8 @@
           </div>
         </section>
 
-        <section class="wizard-step" data-step="4">
-          <div class="wizard-step-label">Question 5 of 5 · Authentication</div>
+        <section class="wizard-step" data-step="5">
+          <div class="wizard-step-label">Question 6 of 6 · Authentication</div>
           <h2 class="wizard-question">What setup or authentication level is okay?</h2>
           <p class="wizard-hint">Choose whether you want zero-config public endpoints or are fine registering a free API key.</p>
           <div class="opt-grid two-col">
@@ -864,6 +1000,21 @@
         <button class="chip" data-filter="region" data-value="GLOBAL">GLOBAL</button>
         <button class="chip" data-filter="auth" data-value="no-auth">no-auth</button>
         <button class="chip" data-filter="eco" data-value="mcp">MCP</button>
+        <button class="chip" data-filter="sbf" data-value="true" title="Survivorship-bias-free datasets">Survivorship-free</button>
+        <button class="chip" data-filter="pit" data-value="true" title="Point-in-time / as-reported datasets">Point-in-time</button>
+        <select id="freq-filter" class="filter-select" aria-label="Filter by frequency">
+          <option value="">Any frequency</option>
+          <option value="tick">Tick</option>
+          <option value="intraday">Intraday</option>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="annual">Annual</option>
+          <option value="event-driven">Event-driven</option>
+        </select>
+        <button type="button" class="mini-btn" id="open-agent-export-btn" title="Export matching sources as AI Agent prompt or mcp.json">Export for AI Agent</button>
+        <button type="button" class="mini-btn" id="copy-share-url-btn" title="Copy shareable link to current filters">Share link</button>
       </div>
     </div>
 
@@ -894,17 +1045,23 @@
       <p class="topic-desc">{{ t.description }}</p>
       <div class="source-list">
         {% for s in t.sources %}
+        {% set st = status.sources.get(s.id) if status and status.sources else None %}
         <article class="card"
           data-id="{{ s.id }}"
+          data-name="{{ s.name }}"
           data-topic="{{ t.slug }}"
           data-region="{{ s.region|join(',') }}"
           data-auth="{{ s.auth }}"
           data-eco="{% if s.access.r %}r,{% endif %}{% if s.access.python %}python,{% endif %}{% if s.access.mcp %}mcp,{% endif %}{% if s.access.direct or s.endpoints %}direct,{% endif %}"
-          data-search="{{ (s.name ~ ' ' ~ s.summary ~ ' ' ~ s.coverage ~ ' ' ~ s.tags|join(' ') ~ ' ' ~ s.access.r|join(' ') ~ ' ' ~ s.access.python|join(' ') ~ ' ' ~ s.access.mcp|join(' '))|lower }}">
+          data-freq="{{ s.frequency|join(',') }}"
+          data-sbf="{{ 'true' if s.survivorship_bias_free is sameas true else ('false' if s.survivorship_bias_free is sameas false else '') }}"
+          data-pit="{{ 'true' if s.point_in_time is sameas true else ('false' if s.point_in_time is sameas false else '') }}"
+          data-search="{{ (s.name ~ ' ' ~ s.summary ~ ' ' ~ s.coverage ~ ' ' ~ s.tags|join(' ') ~ ' ' ~ s.frequency|join(' ') ~ ' ' ~ s.access.r|join(' ') ~ ' ' ~ s.access.python|join(' ') ~ ' ' ~ s.access.mcp|join(' '))|lower }}">
           <details class="row-details">
             <summary class="row-summary">
               <span class="row-name">
                 <span class="row-chevron" aria-hidden="true">&#9656;</span>
+                {% if st %}<span class="health-dot {{ 'ok' if st.ok else 'err' }}" title="{{ 'Endpoint healthy' if st.ok else 'Endpoint issue detected' }}{% if status.checked_at %} ({{ status.checked_at }}){% endif %}"></span>{% endif %}
                 <span class="row-name-text">
                   {% if s.portal_url %}<a href="{{ s.portal_url }}" target="_blank" rel="noopener">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}
                 </span>
@@ -918,6 +1075,7 @@
             <div class="row-body">
               <p>{{ s.summary }}</p>
               <ul class="meta-list">
+                {% if s.frequency %}<li><strong>Frequency:</strong> {{ s.frequency|join(', ') }}{% if s.survivorship_bias_free is sameas true %} · <span style="color:var(--green)">Survivorship-bias-free</span>{% elif s.survivorship_bias_free is sameas false %} · <span style="color:var(--amber)">Survivorship bias risk</span>{% endif %}{% if s.point_in_time is sameas true %} · <span style="color:var(--green)">Point-in-time</span>{% endif %}</li>{% endif %}
                 {% if s.auth_note %}<li><strong>Auth / Rate:</strong> {{ s.auth_note }}</li>{% endif %}
                 {% if s.access.r %}<li><strong>R:</strong> {{ s.access.r|join(' · ') }}</li>{% endif %}
                 {% if s.access.python %}<li><strong>Python:</strong> {{ s.access.python|join(' · ') }}</li>{% endif %}
@@ -973,6 +1131,11 @@
                 </ul>
               </details>
               {% endif %}
+              <div class="row-footer-actions">
+                <a class="mini-btn" href="/sources/{{ s.id }}">Permalink &rarr;</a>
+                <button type="button" class="mini-btn compare-toggle-btn" data-compare-id="{{ s.id }}">Compare</button>
+                <a class="mini-btn" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?title={{ ('Broken link or update for ' ~ s.name)|urlencode }}&body={{ ('Source ID: `' ~ s.id ~ '`\nPortal: ' ~ (s.portal_url or 'N/A') ~ '\n\nDescribe the broken link or update:')|urlencode }}">Report broken link</a>
+              </div>
             </div>
           </details>
         </article>
@@ -1007,10 +1170,59 @@
     </section>
 
     <footer>
-      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
-      <span>Content-negotiated: send <code>Accept: application/json</code> or <code>Accept: text/markdown</code> to <code>/</code></span>
+      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a> · <a target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?title={{ 'Suggest a new financial data source'|urlencode }}&body={{ 'Source name:\nURL:\nRegion (US/BR/EU/GLOBAL):\nAuth level:\nWhy it should be added:'|urlencode }}">Suggest a source</a></span>
+      <span>Agent specs: <a href="/openapi.json">/openapi.json</a> · <a href="/llms.txt">/llms.txt</a> · <a href="/status.json">/status.json</a></span>
     </footer>
   </div>
+
+  <!-- Floating Compare Bar -->
+  <div class="compare-bar" id="compare-bar" role="region" aria-label="Source comparison bar">
+    <span id="compare-bar-text">0 selected</span>
+    <button type="button" class="btn-primary" id="open-compare-btn" style="padding:0.25rem 0.7rem;font-size:0.8rem">Compare</button>
+    <button type="button" class="mini-btn" id="clear-compare-btn">Clear</button>
+  </div>
+
+  <!-- Compare Modal -->
+  <div class="modal-backdrop" id="compare-modal" role="dialog" aria-modal="true" aria-label="Side-by-side source comparison">
+    <div class="modal-panel" style="max-width:980px">
+      <div class="modal-head">
+        <h3>Side-by-Side Source Comparison</h3>
+        <button type="button" class="modal-close" data-close-modal="compare-modal">Close (Esc)</button>
+      </div>
+      <div class="modal-body" id="compare-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Export for AI Agent / mcp.json Modal -->
+  <div class="modal-backdrop" id="agent-export-modal" role="dialog" aria-modal="true" aria-label="Export for AI Agent">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>Export for AI Agent</h3>
+        <button type="button" class="modal-close" data-close-modal="agent-export-modal">Close (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
+          <div style="display:flex;gap:0.4rem">
+            <button type="button" class="mini-btn active" data-export-tab="markdown">Agent Prompt (Markdown)</button>
+            <button type="button" class="mini-btn" data-export-tab="mcp">mcp.json Config</button>
+          </div>
+          <button type="button" class="btn-primary" id="copy-export-btn" style="padding:0.28rem 0.75rem;font-size:0.8rem">Copy</button>
+        </div>
+        <p id="export-subtitle" style="margin:0.55rem 0 0;font-size:0.82rem;color:var(--muted)"></p>
+        <pre class="export-pre" id="export-output"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd/Ctrl + K Quick Search Modal -->
+  <div class="modal-backdrop" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick search">
+    <div class="modal-panel" style="max-width:620px">
+      <input type="search" class="cmdk-input" id="cmdk-input" placeholder="Jump to any source, topic, recipe, concept, or tutorial..." autocomplete="off" />
+      <div class="cmdk-list" id="cmdk-list"></div>
+    </div>
+  </div>
+
+  <script id="catalog-bootstrap" type="application/json">{{ bootstrap_data | tojson }}</script>
 
   <script>
     const searchEl = document.getElementById("search");
@@ -1027,7 +1239,15 @@
       auth: null,      // single auth chip ("no-auth") or null
       authMode: null,  // wizard auth preference: "no-auth" | "no-key" | "free" | null
       eco: null,
+      freq: null,
+      sbf: null,
+      pit: null,
     };
+
+    const freqSelect = document.getElementById("freq-filter");
+    const bootstrap = JSON.parse(document.getElementById("catalog-bootstrap").textContent);
+    const sourceById = new Map(bootstrap.sources.map((s) => [s.id, s]));
+    const compareIds = new Set();
 
     const AUTH_MODES = {
       "no-auth": new Set(["no-auth"]),
@@ -1035,10 +1255,53 @@
       "free": new Set(["no-auth", "user-agent", "free-key"]),
     };
 
+    function buildBrowseQuery() {
+      const p = new URLSearchParams();
+      p.set("browse", "1");
+      if (active.region) p.set("region", active.region);
+      if (active.authMode) p.set("auth", active.authMode);
+      else if (active.auth) p.set("auth", active.auth);
+      if (active.eco) p.set("eco", active.eco);
+      if (active.topics.size > 0) p.set("topic", Array.from(active.topics).join(","));
+      if (active.freq) p.set("freq", active.freq);
+      if (active.sbf) p.set("sbf", "1");
+      if (active.pit) p.set("pit", "1");
+      const q = searchEl.value.trim();
+      if (q) p.set("q", q);
+      return "?" + p.toString();
+    }
+
+    function syncUrlWithFilters() {
+      if (document.body.dataset.view !== "browse") return;
+      history.replaceState({ view: "browse" }, "", buildBrowseQuery());
+    }
+
+    function restoreFiltersFromUrl() {
+      const p = new URLSearchParams(window.location.search);
+      active.topics.clear();
+      const tParam = p.get("topic");
+      if (tParam) tParam.split(",").filter(Boolean).forEach((slug) => active.topics.add(slug));
+      active.region = p.get("region") || null;
+      const aParam = p.get("auth");
+      if (aParam && AUTH_MODES[aParam]) {
+        active.authMode = aParam;
+        active.auth = aParam === "no-auth" ? "no-auth" : null;
+      } else {
+        active.auth = aParam || null;
+        active.authMode = null;
+      }
+      active.eco = p.get("eco") || null;
+      active.freq = p.get("freq") || null;
+      active.sbf = p.get("sbf") === "1" || p.get("sbf") === "true" ? "true" : null;
+      active.pit = p.get("pit") === "1" || p.get("pit") === "true" ? "true" : null;
+      searchEl.value = p.get("q") || "";
+      if (freqSelect) freqSelect.value = active.freq || "";
+    }
+
     function setView(view, { pushUrl = false, hash = "" } = {}) {
       document.body.dataset.view = view;
       if (pushUrl) {
-        const url = view === "browse" ? (hash || "?browse=1") : window.location.pathname;
+        const url = view === "browse" ? (hash || buildBrowseQuery()) : window.location.pathname;
         history.pushState({ view }, "", url);
       }
       if (view === "browse" && hash) {
@@ -1062,7 +1325,10 @@
         matchA = card.dataset.auth === state.auth;
       }
       const matchE = !state.eco || card.dataset.eco.split(",").includes(state.eco);
-      return matchQ && matchT && matchR && matchA && matchE;
+      const matchF = !state.freq || card.dataset.freq.split(",").includes(state.freq);
+      const matchSbf = !state.sbf || card.dataset.sbf === "true";
+      const matchPit = !state.pit || card.dataset.pit === "true";
+      return matchQ && matchT && matchR && matchA && matchE && matchF && matchSbf && matchPit;
     }
 
     function syncChipsFromState() {
@@ -1083,6 +1349,7 @@
       const hasWizardFilter =
         active.topics.size > 0 ||
         Boolean(active.region) ||
+        Boolean(active.freq) ||
         Boolean(active.eco) ||
         Boolean(active.authMode);
 
@@ -1109,6 +1376,7 @@
         });
         addTag(`Topics: ${labels.join(", ")}`);
       }
+      if (active.freq) addTag(`Frequency: ${active.freq}`);
       if (active.eco) addTag(`Access: ${active.eco.toUpperCase()}`);
       if (active.authMode) {
         const authLabels = { "no-auth": "Zero-config", "no-key": "No API key", "free": "Free tier" };
@@ -1131,7 +1399,10 @@
         Boolean(active.region) ||
         Boolean(active.auth) ||
         Boolean(active.authMode) ||
-        Boolean(active.eco);
+        Boolean(active.eco) ||
+        Boolean(active.freq) ||
+        Boolean(active.sbf) ||
+        Boolean(active.pit);
 
       for (const section of topicSections) {
         const hasVisible = section.querySelector(".card:not(.hidden)") !== null;
@@ -1163,7 +1434,9 @@
 
       emptyState.classList.toggle("visible", visibleCount === 0);
       syncChipsFromState();
+      if (freqSelect) freqSelect.value = active.freq || "";
       renderProfileBanner(visibleCount);
+      syncUrlWithFilters();
     }
 
     function resetAllFilters() {
@@ -1172,8 +1445,19 @@
       active.auth = null;
       active.authMode = null;
       active.eco = null;
+      active.freq = null;
+      active.sbf = null;
+      active.pit = null;
       searchEl.value = "";
+      if (freqSelect) freqSelect.value = "";
       applyFilters();
+    }
+
+    if (freqSelect) {
+      freqSelect.addEventListener("change", () => {
+        active.freq = freqSelect.value || null;
+        applyFilters();
+      });
     }
 
     searchEl.addEventListener("input", applyFilters);
@@ -1207,6 +1491,7 @@
       goal: "",
       topics: new Set(),
       region: "",
+      freq: "",
       eco: "",
       authMode: "",
     };
@@ -1225,6 +1510,7 @@
       const draftState = {
         topics: draft.topics,
         region: draft.region || null,
+        freq: draft.freq || null,
         eco: draft.eco || null,
         authMode: draft.authMode || null,
         auth: null,
@@ -1269,6 +1555,7 @@
       if (active.topics.size === 0 && !active.eco) draft.goal = "";
       draft.topics = new Set(active.topics);
       draft.region = active.region || "";
+      draft.freq = active.freq || "";
       draft.eco = active.eco || "";
       draft.authMode = active.authMode || active.auth || "";
       renderStep(startStep);
@@ -1283,6 +1570,7 @@
     function applyDraftAndBrowse() {
       active.topics = new Set(draft.topics);
       active.region = draft.region || null;
+      active.freq = draft.freq || null;
       active.eco = draft.eco || null;
       active.authMode = draft.authMode || null;
       active.auth = draft.authMode === "no-auth" ? "no-auth" : null;
@@ -1370,14 +1658,269 @@
       }
     });
 
-    // Initial view: landing questions by default, unless ?browse=1 or a section #hash is present
+    // --- Shareable link button ---
+    const shareUrlBtn = document.getElementById("copy-share-url-btn");
+    if (shareUrlBtn) {
+      shareUrlBtn.addEventListener("click", async () => {
+        syncUrlWithFilters();
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          shareUrlBtn.textContent = "Link copied!";
+          setTimeout(() => { shareUrlBtn.textContent = "Share link"; }, 1500);
+        } catch (_) {}
+      });
+    }
+
+    // --- Modal helpers ---
+    function openModal(id) {
+      document.getElementById(id)?.classList.add("open");
+    }
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove("open");
+    }
+    function closeAllModals() {
+      document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+    }
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    });
+    document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+      bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+    });
+
+    // --- Side-by-Side Source Comparison ---
+    const compareBar = document.getElementById("compare-bar");
+    const compareBarText = document.getElementById("compare-bar-text");
+    const compareModalBody = document.getElementById("compare-modal-body");
+
+    function updateCompareUI() {
+      const count = compareIds.size;
+      compareBar.classList.toggle("visible", count > 0);
+      compareBarText.textContent = `${count}/3 selected for comparison`;
+      document.querySelectorAll(".compare-toggle-btn").forEach((btn) => {
+        const selected = compareIds.has(btn.dataset.compareId);
+        btn.classList.toggle("active", selected);
+        btn.textContent = selected ? "Selected ✓" : "Compare";
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const cmpBtn = e.target.closest(".compare-toggle-btn");
+      if (!cmpBtn) return;
+      const id = cmpBtn.dataset.compareId;
+      if (compareIds.has(id)) {
+        compareIds.delete(id);
+      } else {
+        if (compareIds.size >= 3) {
+          const oldest = compareIds.values().next().value;
+          compareIds.delete(oldest);
+        }
+        compareIds.add(id);
+      }
+      updateCompareUI();
+    });
+
+    document.getElementById("clear-compare-btn").addEventListener("click", () => {
+      compareIds.clear();
+      updateCompareUI();
+    });
+
+    document.getElementById("open-compare-btn").addEventListener("click", () => {
+      const items = Array.from(compareIds).map((id) => sourceById.get(id)).filter(Boolean);
+      if (!items.length) return;
+      const rows = [
+        ["Region", (s) => s.region.join(", ")],
+        ["Auth", (s) => s.auth + (s.auth_note ? ` (${s.auth_note})` : "")],
+        ["Frequency", (s) => (s.frequency || []).join(", ") || "—"],
+        ["Survivorship-bias-free", (s) => s.survivorship_bias_free === true ? "Yes" : s.survivorship_bias_free === false ? "No" : "—"],
+        ["Point-in-time", (s) => s.point_in_time === true ? "Yes" : s.point_in_time === false ? "No" : "—"],
+        ["Python", (s) => (s.access.python || []).join(", ") || "—"],
+        ["R", (s) => (s.access.r || []).join(", ") || "—"],
+        ["MCP", (s) => (s.access.mcp || []).join(", ") || "—"],
+        ["Coverage", (s) => s.coverage || s.summary],
+        ["Gotchas", (s) => (s.gotchas || []).join(" • ") || "—"],
+      ];
+      const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      let html = `<div style="overflow-x:auto"><table><thead><tr><th>Attribute</th>`;
+      for (const s of items) {
+        html += `<th><a href="/sources/${esc(s.id)}">${esc(s.name)}</a></th>`;
+      }
+      html += `</tr></thead><tbody>`;
+      for (const [label, fn] of rows) {
+        html += `<tr><td><strong>${esc(label)}</strong></td>`;
+        for (const s of items) html += `<td>${esc(fn(s))}</td>`;
+        html += `</tr>`;
+      }
+      html += `</tbody></table></div>`;
+      compareModalBody.innerHTML = html;
+      openModal("compare-modal");
+    });
+
+    // --- Export for AI Agent / mcp.json Builder ---
+    const exportOutput = document.getElementById("export-output");
+    const exportSubtitle = document.getElementById("export-subtitle");
+    let currentExportTab = "markdown";
+
+    function getTargetSourcesForExport() {
+      if (compareIds.size > 0) {
+        return Array.from(compareIds).map((id) => sourceById.get(id)).filter(Boolean);
+      }
+      return cards.filter((c) => !c.classList.contains("hidden")).map((c) => sourceById.get(c.dataset.id)).filter(Boolean);
+    }
+
+    function renderAgentExport() {
+      const items = getTargetSourcesForExport();
+      if (currentExportTab === "markdown") {
+        exportSubtitle.textContent = `Compact system prompt context for ${items.length} ${compareIds.size > 0 ? "selected" : "matching"} data sources.`;
+        const lines = [
+          "# Financial Data Sources Context",
+          "",
+          "Prefer zero-auth structured APIs and respect rate limits. Available sources:",
+          "",
+        ];
+        for (const s of items.slice(0, 20)) {
+          lines.push(`## ${s.name} (\`${s.id}\`) [${s.region.join(", ")}] · \`${s.auth}\``);
+          lines.push(s.summary);
+          if (s.auth_note) lines.push(`- Auth/Rate: ${s.auth_note}`);
+          if (s.access.python.length) lines.push(`- Python: ${s.access.python.join(", ")}`);
+          if (s.access.r.length) lines.push(`- R: ${s.access.r.join(", ")}`);
+          if (s.access.mcp.length) lines.push(`- MCP: ${s.access.mcp.join(", ")}`);
+          if (s.endpoints.length) lines.push(`- Key Endpoint: ${s.endpoints[0].url}`);
+          if (s.gotchas.length) lines.push(`- Gotcha: ${s.gotchas[0]}`);
+          lines.push("");
+        }
+        if (items.length > 20) lines.push(`...and ${items.length - 20} more (fetch /api/sources or /catalog.json for all).`);
+        exportOutput.textContent = lines.join("\n");
+      } else {
+        const activeRegions = new Set(items.flatMap((s) => s.region));
+        const matchingMcps = bootstrap.mcp_servers.filter((m) =>
+          !active.region || m.region.includes(active.region) || m.region.some((r) => activeRegions.has(r))
+        );
+        const mcpConfig = { mcpServers: {} };
+        for (const m of matchingMcps) {
+          const key = m.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const inst = m.install.trim();
+          if (inst.startsWith("uvx ")) {
+            const parts = inst.split(/\s+/);
+            mcpConfig.mcpServers[key] = { command: "uvx", args: parts.slice(1) };
+          } else if (inst.startsWith("npx ")) {
+            const parts = inst.split(/\s+/);
+            mcpConfig.mcpServers[key] = { command: "npx", args: parts.slice(1) };
+          } else if (inst.startsWith("http")) {
+            mcpConfig.mcpServers[key] = { url: inst };
+          } else {
+            mcpConfig.mcpServers[key] = { note: inst };
+          }
+        }
+        exportSubtitle.textContent = `Ready-to-paste mcpServers JSON for ${matchingMcps.length} matching MCP servers.`;
+        exportOutput.textContent = JSON.stringify(mcpConfig, null, 2);
+      }
+    }
+
+    document.getElementById("open-agent-export-btn").addEventListener("click", () => {
+      renderAgentExport();
+      openModal("agent-export-modal");
+    });
+
+    document.querySelectorAll("[data-export-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentExportTab = btn.dataset.exportTab;
+        document.querySelectorAll("[data-export-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderAgentExport();
+      });
+    });
+
+    document.getElementById("copy-export-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("copy-export-btn");
+      try {
+        await navigator.clipboard.writeText(exportOutput.textContent);
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+      } catch (_) {}
+    });
+
+    // --- Cmd/Ctrl + K Quick Search Palette ---
+    const cmdkInput = document.getElementById("cmdk-input");
+    const cmdkList = document.getElementById("cmdk-list");
+    const cmdkItems = [
+      ...bootstrap.sources.map((s) => ({ kind: "Source", title: s.name, sub: `${s.region.join(", ")} · ${s.auth}`, href: `/sources/${s.id}`, hay: `${s.name} ${s.id} ${s.summary} ${s.region.join(" ")}`.toLowerCase() })),
+      ...bootstrap.recipes.map((r) => ({ kind: "Recipe", title: r.title, sub: "Multi-source workflow", href: `/recipes#recipe-${r.slug}`, hay: `${r.title} ${r.summary} recipe`.toLowerCase() })),
+      ...bootstrap.topics.map((t) => ({ kind: "Topic", title: t.title, sub: "Topic section", href: `/?browse=1&topic=${t.slug}`, hay: `${t.title} ${t.slug} topic`.toLowerCase() })),
+      ...bootstrap.concepts.map((c) => ({ kind: "Concept", title: c.title, sub: "Concepts guide", href: `/concepts#concept-${c.slug}`, hay: `${c.title} concept`.toLowerCase() })),
+      { kind: "Concept", title: "Financial Identifier Crosswalks", sub: "Ticker, CIK, CUSIP, FIGI, LEI, CNPJ", href: "/concepts#crosswalks", hay: "crosswalk identifier ticker cik cusip figi lei cnpj cvm" },
+      ...bootstrap.tutorials.map((t) => ({ kind: "Tutorial", title: t.title, sub: "Beginner guide", href: `/tutorials#${t.slug}`, hay: `${t.title} tutorial`.toLowerCase() })),
+    ];
+
+    let cmdkActiveIdx = 0;
+    let cmdkFiltered = cmdkItems.slice(0, 12);
+
+    function renderCmdkList() {
+      const q = cmdkInput.value.trim().toLowerCase();
+      cmdkFiltered = (q ? cmdkItems.filter((it) => it.hay.includes(q)) : cmdkItems).slice(0, 14);
+      cmdkActiveIdx = 0;
+      cmdkList.replaceChildren();
+      if (!cmdkFiltered.length) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "padding:1rem;color:var(--muted);font-size:0.86rem";
+        empty.textContent = "No matching items.";
+        cmdkList.appendChild(empty);
+        return;
+      }
+      cmdkFiltered.forEach((it, idx) => {
+        const a = document.createElement("a");
+        a.className = "cmdk-item" + (idx === cmdkActiveIdx ? " active" : "");
+        a.href = it.href;
+        a.innerHTML = `<span><strong>${it.title}</strong> <small style="color:var(--muted)">${it.sub}</small></span><span class="cmdk-kind">${it.kind}</span>`;
+        cmdkList.appendChild(a);
+      });
+    }
+
+    function openCmdk() {
+      cmdkInput.value = "";
+      renderCmdkList();
+      openModal("cmdk-modal");
+      setTimeout(() => cmdkInput.focus(), 20);
+    }
+
+    document.getElementById("open-cmdk-btn").addEventListener("click", openCmdk);
+    cmdkInput.addEventListener("input", renderCmdkList);
+    cmdkInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        cmdkActiveIdx = Math.min(cmdkFiltered.length - 1, cmdkActiveIdx + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        cmdkActiveIdx = Math.max(0, cmdkActiveIdx - 1);
+      } else if (e.key === "Enter" && cmdkFiltered[cmdkActiveIdx]) {
+        e.preventDefault();
+        window.location.href = cmdkFiltered[cmdkActiveIdx].href;
+        return;
+      } else {
+        return;
+      }
+      Array.from(cmdkList.children).forEach((el, i) => el.classList.toggle("active", i === cmdkActiveIdx));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCmdk();
+      } else if (e.key === "Escape") {
+        closeAllModals();
+      }
+    });
+
+    // Initial view: landing questions by default, unless ?browse=1 or filter params or a section #hash is present
     (function initView() {
       renderStep(0);
       const params = new URLSearchParams(window.location.search);
       const hash = window.location.hash;
-      const shouldBrowse = params.get("browse") === "1" || Boolean(hash && hash !== "#top");
+      const hasFilterParam = ["region", "auth", "eco", "topic", "freq", "sbf", "pit", "q"].some((k) => params.has(k));
+      const shouldBrowse = params.get("browse") === "1" || hasFilterParam || Boolean(hash && hash !== "#top");
       if (shouldBrowse) {
+        restoreFiltersFromUrl();
         setView("browse", { hash });
+        applyFilters();
       }
     })();
   </script>

@@ -64,6 +64,9 @@ class DataSource(BaseModel):
     key_series: list[str] = Field(default_factory=list)
     gotchas: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+    frequency: list[str] = Field(default_factory=list)
+    survivorship_bias_free: bool | None = None
+    point_in_time: bool | None = None
 
 
 class Topic(BaseModel):
@@ -110,6 +113,16 @@ class DataHygieneRule(BaseModel):
     explanation: str
 
 
+class IdentifierCrosswalk(BaseModel):
+    region: str
+    from_id: str
+    to_id: str
+    bridge_source: str
+    bridge_source_id: str = ""
+    auth: str = "no-auth"
+    notes: str = ""
+
+
 class ConceptsGuide(BaseModel):
     title: str = "Concepts: Data Types & Empirical Research Guide"
     subtitle: str = ""
@@ -117,6 +130,7 @@ class ConceptsGuide(BaseModel):
     data_types: list[DataTypeConcept] = Field(default_factory=list)
     research_designs: list[ResearchDesignConcept] = Field(default_factory=list)
     hygiene_rules: list[DataHygieneRule] = Field(default_factory=list)
+    crosswalks: list[IdentifierCrosswalk] = Field(default_factory=list)
 
 
 class TutorialLink(BaseModel):
@@ -147,10 +161,32 @@ class TutorialsGuide(BaseModel):
     tutorials: list[Tutorial] = Field(default_factory=list)
 
 
+class Recipe(BaseModel):
+    slug: str
+    title: str
+    region: list[str] = Field(default_factory=list)
+    difficulty: str = "Intermediate"
+    summary: str
+    question: str = ""
+    sources: list[str] = Field(default_factory=list)
+    join_keys: list[str] = Field(default_factory=list)
+    python: str = ""
+    r: str = ""
+    agent_prompt: str = ""
+    pitfalls: list[str] = Field(default_factory=list)
+
+
+class RecipesGuide(BaseModel):
+    title: str = "Research Recipes: Multi-Source Workflows"
+    subtitle: str = ""
+    recipes: list[Recipe] = Field(default_factory=list)
+
+
 class Catalog(BaseModel):
     meta: CatalogMeta
     routing: list[RoutingEntry]
     topics: list[Topic]
     concepts: ConceptsGuide = Field(default_factory=ConceptsGuide)
     tutorials: TutorialsGuide = Field(default_factory=TutorialsGuide)
+    recipes: RecipesGuide = Field(default_factory=RecipesGuide)
     mcp_servers: list[McpServerEntry]

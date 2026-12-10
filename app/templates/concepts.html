@@ -256,6 +256,7 @@
       <div class="nav-links">
         <a class="nav-btn" href="/">Find Data Sources</a>
         <a href="/?browse=1">Browse data</a>
+        <a href="/recipes">Recipes</a>
         <a class="active-link" href="/concepts" aria-current="page">Concepts</a>
         <a href="/tutorials">Tutorials</a>
         <a href="/?browse=1#mcp-servers">MCP Servers</a>
@@ -367,6 +368,43 @@
         <p>{{ rule.explanation }}</p>
       </article>
       {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if catalog.concepts.crosswalks %}
+    <h2 class="concepts-subhead" id="crosswalks">Financial Identifier Crosswalks</h2>
+    <p class="topic-desc">Never merge panels on company names or recycled tickers. Use these free public endpoints to bridge permanent identifiers across US, Brazil, and global datasets.</p>
+    <div class="designs-table-wrap">
+      <table class="designs-table">
+        <thead>
+          <tr>
+            <th>Region</th>
+            <th>From ID</th>
+            <th>To ID</th>
+            <th>Bridge Source</th>
+            <th>Auth</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cw in catalog.concepts.crosswalks %}
+          <tr>
+            <td><code>{{ cw.region }}</code></td>
+            <td><strong>{{ cw.from_id }}</strong></td>
+            <td><strong>{{ cw.to_id }}</strong></td>
+            <td>
+              {% if cw.bridge_source_id %}
+              <a href="/sources/{{ cw.bridge_source_id }}">{{ cw.bridge_source }}</a>
+              {% else %}
+              {{ cw.bridge_source }}
+              {% endif %}
+            </td>
+            <td><code>{{ cw.auth }}</code></td>
+            <td>{{ cw.notes }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
     {% endif %}
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,23 @@ import yaml
 from app.models import Catalog, DataSource, Topic
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def load_status(data_dir: Path | None = None) -> dict[str, Any]:
+    """Load optional endpoint health status written by scripts/check_links.py --write-status."""
+    root = data_dir or DEFAULT_DATA_DIR
+    status_path = root / "status.json"
+    if not status_path.exists():
+        return {"checked_at": None, "sources": {}}
+    try:
+        data = json.loads(status_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            data.setdefault("checked_at", None)
+            data.setdefault("sources", {})
+            return data
+    except Exception:
+        pass
+    return {"checked_at": None, "sources": {}}
 
 
 def load_catalog(data_dir: Path | None = None) -> Catalog:
@@ -23,6 +41,13 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
         else {}
     )
 
+    research_meta_path = root / "research_meta.yaml"
+    research_meta_raw: dict[str, Any] = (
+        yaml.safe_load(research_meta_path.read_text(encoding="utf-8")) or {}
+        if research_meta_path.exists()
+        else {}
+    )
+
     topics: list[Topic] = []
     topics_dir = root / "topics"
     for path in sorted(topics_dir.glob("*.yaml")):
@@ -31,6 +56,11 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
             src_id = src.get("id")
             if src_id and src_id in examples_raw and not src.get("examples"):
                 src["examples"] = examples_raw[src_id]
+            if src_id and src_id in research_meta_raw:
+                rm = research_meta_raw[src_id]
+                for field in ("frequency", "survivorship_bias_free", "point_in_time"):
+                    if field in rm and src.get(field) is None:
+                        src[field] = rm[field]
         topics.append(Topic.model_validate(raw))
     topics.sort(key=lambda t: t.order)
 
@@ -48,6 +78,13 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
         else {}
     )
 
+    recipes_path = root / "recipes.yaml"
+    recipes_raw = (
+        yaml.safe_load(recipes_path.read_text(encoding="utf-8"))
+        if recipes_path.exists()
+        else {}
+    )
+
     return Catalog.model_validate(
         {
             "meta": meta_raw["meta"],
@@ -55,9 +92,20 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
             "topics": [t.model_dump() for t in topics],
             "concepts": concepts_raw or {},
             "tutorials": tutorials_raw or {},
+            "recipes": recipes_raw or {},
             "mcp_servers": meta_raw.get("mcp_servers", []),
         }
     )
+
+
+def find_source(catalog: Catalog, source_id: str) -> tuple[Topic, DataSource] | None:
+    """Return (topic, source) for a given source ID, or None if not found."""
+    target = source_id.strip().lower()
+    for t in catalog.topics:
+        for s in t.sources:
+            if s.id.lower() == target:
+                return t, s
+    return None
 
 
 def filter_sources(
@@ -67,6 +115,9 @@ def filter_sources(
     auth: str | None = None,
     topic: str | None = None,
     ecosystem: str | None = None,
+    frequency: str | None = None,
+    survivorship_bias_free: bool = False,
+    point_in_time: bool = False,
     msperlin_only: bool = False,
     q: str | None = None,
 ) -> list[dict[str, Any]]:
@@ -76,13 +127,24 @@ def filter_sources(
     auth_l = auth.lower().strip() if auth else None
     topic_l = topic.lower().strip() if topic else None
     eco_l = ecosystem.lower().strip() if ecosystem else None
+    freq_l = frequency.lower().strip() if frequency else None
     q_l = q.lower().strip() if q else None
 
     for t in catalog.topics:
         if topic_l and t.slug.lower() != topic_l:
             continue
         for s in t.sources:
-            if not _matches(s, region_u, auth_l, eco_l, msperlin_only, q_l):
+            if not _matches(
+                s,
+                region_u,
+                auth_l,
+                eco_l,
+                freq_l,
+                survivorship_bias_free,
+                point_in_time,
+                msperlin_only,
+                q_l,
+            ):
                 continue
             item = s.model_dump()
             item["topic_slug"] = t.slug
@@ -96,6 +158,9 @@ def _matches(
     region_u: str | None,
     auth_l: str | None,
     eco_l: str | None,
+    freq_l: str | None,
+    survivorship_bias_free: bool,
+    point_in_time: bool,
     msperlin_only: bool,
     q_l: str | None,
 ) -> bool:
@@ -104,6 +169,12 @@ def _matches(
     if auth_l and s.auth.lower() != auth_l:
         return False
     if msperlin_only and not s.msperlin:
+        return False
+    if survivorship_bias_free and s.survivorship_bias_free is not True:
+        return False
+    if point_in_time and s.point_in_time is not True:
+        return False
+    if freq_l and freq_l not in [f.lower() for f in s.frequency]:
         return False
     if eco_l:
         eco_map = {

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from app.models import Catalog, ConceptsGuide, DataSource, Topic
+from typing import Any
+
+from app.models import Catalog, ConceptsGuide, DataSource, RecipesGuide, Topic
 
 
 def _fmt_regions(regions: list[str]) -> str:
@@ -22,10 +24,14 @@ def render_llms_txt(catalog: Catalog, base_url: str = "") -> str:
         "## Agent Endpoints",
         "",
         f"- [Full Catalog (Markdown)]({base}/llms-full.txt): Complete catalog in a single Markdown document.",
-        f"- [Full Catalog (JSON)]({base}/catalog.json): Typed machine-readable JSON for all topics, endpoints, concepts, and MCPs.",
+        f"- [Full Catalog (JSON)]({base}/catalog.json): Typed machine-readable JSON for all topics, endpoints, concepts, recipes, and MCPs.",
         f"- [JSON Schema]({base}/catalog.schema.json): JSON Schema describing `/catalog.json`.",
-        f"- [Search / Filter API]({base}/api/sources): Filterable JSON endpoint (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&q=sec`).",
-        f"- [Concepts & Research Guide (Markdown)]({base}/concepts.md) ([JSON]({base}/concepts.json)): Graduate-level guide explaining all financial data types, empirical research designs, and data hygiene pitfalls.",
+        f"- [OpenAPI 3.1 Spec]({base}/openapi.json): Machine-readable API specification for tool-calling agents and custom GPTs.",
+        f"- [Search / Filter API]({base}/api/sources): Filterable JSON endpoint (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&frequency=daily&survivorship_bias_free=true&q=sec`).",
+        f"- [Single Source Slice]({base}/sources/sec-edgar.md) ([JSON]({base}/sources/sec-edgar.json)): Fetch a single source by ID (`/sources/<id>.md` or `.json`).",
+        f"- [Research Recipes (Markdown)]({base}/recipes.md) ([JSON]({base}/recipes.json)): Multi-source empirical finance workflows with Python, R, and AI prompts.",
+        f"- [Concepts & Identifier Crosswalks (Markdown)]({base}/concepts.md) ([JSON]({base}/concepts.json)): Financial data types, empirical research designs, data hygiene rules, and ID crosswalks.",
+        f"- [Endpoint Health Status]({base}/status.json): Latest automated link/endpoint verification status.",
         "",
         "## Topics (Markdown & JSON)",
         "",
@@ -55,6 +61,17 @@ def _render_source_md(s: DataSource) -> list[str]:
     lines = [f"### {s.name} {badge}", "", s.summary]
     if s.coverage:
         lines.append(f"- **Coverage:** {s.coverage}")
+    meta_flags: list[str] = []
+    if s.frequency:
+        meta_flags.append("Frequency: " + ", ".join(s.frequency))
+    if s.survivorship_bias_free is True:
+        meta_flags.append("Survivorship-bias-free: Yes")
+    elif s.survivorship_bias_free is False:
+        meta_flags.append("Survivorship-bias-free: No")
+    if s.point_in_time is True:
+        meta_flags.append("Point-in-time: Yes")
+    if meta_flags:
+        lines.append("- **Research Metadata:** " + " · ".join(meta_flags))
     if s.auth_note:
         lines.append(f"- **Auth / Rate Limit:** {s.auth_note}")
     if s.portal_url:
@@ -135,7 +152,147 @@ def render_concepts_markdown(concepts: ConceptsGuide) -> str:
             lines.append(f"- **{rule.title}:** {rule.explanation}")
         lines.append("")
 
+    if concepts.crosswalks:
+        lines.extend(
+            [
+                "### Financial Identifier Crosswalks",
+                "",
+                "| Region | From ID | To ID | Bridge Source | Auth | Notes |",
+                "| --- | --- | --- | --- | --- | --- |",
+            ]
+        )
+        for cw in concepts.crosswalks:
+            lines.append(
+                f"| `{cw.region}` | {cw.from_id} | {cw.to_id} | {cw.bridge_source} | `{cw.auth}` | {cw.notes} |"
+            )
+        lines.append("")
+
     return "\n".join(lines).rstrip() + "\n"
+
+
+def render_source_markdown(topic: Topic, source: DataSource) -> str:
+    lines = [
+        f"# {source.name}",
+        "",
+        f"> Topic: **{topic.title}** (`{topic.slug}`) · ID: `{source.id}`",
+        "",
+    ]
+    lines.extend(_render_source_md(source))
+    if source.examples.python:
+        lines.extend(["#### Quick-Start Example (Python)", "", "```python", source.examples.python.rstrip(), "```", ""])
+    if source.examples.r:
+        lines.extend(["#### Quick-Start Example (R)", "", "```r", source.examples.r.rstrip(), "```", ""])
+    if source.examples.mcp:
+        lines.extend(["#### Quick-Start Example (MCP / AI Agent)", "", "```text", source.examples.mcp.rstrip(), "```", ""])
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_recipes_markdown(recipes: RecipesGuide) -> str:
+    lines = [f"## {recipes.title}", ""]
+    if recipes.subtitle:
+        lines.extend([f"*{recipes.subtitle}*", ""])
+    for r in recipes.recipes:
+        regions = _fmt_regions(r.region) if r.region else ""
+        lines.append(f"### {r.title} {regions} · `{r.difficulty}`")
+        lines.append("")
+        lines.append(r.summary)
+        lines.append("")
+        if r.question:
+            lines.append(f"- **Research Question:** {r.question}")
+        if r.sources:
+            lines.append("- **Sources Combined:** " + ", ".join(f"`{s}`" for s in r.sources))
+        if r.join_keys:
+            lines.append("- **Join Keys:** " + "; ".join(r.join_keys))
+        if r.pitfalls:
+            lines.append("- **Pitfalls:**")
+            for p in r.pitfalls:
+                lines.append(f"  - {p}")
+        if r.python:
+            lines.extend(["", "```python", r.python.rstrip(), "```"])
+        if r.r:
+            lines.extend(["", "```r", r.r.rstrip(), "```"])
+        if r.agent_prompt:
+            lines.extend(["", "**AI Agent Prompt:**", "", f"> {r.agent_prompt.strip()}"])
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def render_openapi_spec(catalog: Catalog, base_url: str = "") -> dict[str, Any]:
+    server_url = base_url.rstrip("/") or "https://catalog-finance.example.com"
+    return {
+        "openapi": "3.1.0",
+        "info": {
+            "title": catalog.meta.title,
+            "version": catalog.meta.last_verified,
+            "description": catalog.meta.description,
+            "contact": {"name": catalog.meta.maintainer, "url": catalog.meta.maintainer_url},
+        },
+        "servers": [{"url": server_url}],
+        "paths": {
+            "/api/sources": {
+                "get": {
+                    "operationId": "searchSources",
+                    "summary": "Search and filter financial data sources",
+                    "parameters": [
+                        {"name": "region", "in": "query", "schema": {"type": "string", "enum": ["BR", "US", "EU", "GLOBAL"]}},
+                        {"name": "auth", "in": "query", "schema": {"type": "string", "enum": ["no-auth", "user-agent", "free-key", "freemium", "paid"]}},
+                        {"name": "topic", "in": "query", "schema": {"type": "string"}},
+                        {"name": "ecosystem", "in": "query", "schema": {"type": "string", "enum": ["python", "r", "mcp", "direct"]}},
+                        {"name": "frequency", "in": "query", "schema": {"type": "string", "enum": ["tick", "intraday", "daily", "weekly", "monthly", "quarterly", "annual", "event-driven", "snapshot"]}},
+                        {"name": "survivorship_bias_free", "in": "query", "schema": {"type": "boolean"}},
+                        {"name": "point_in_time", "in": "query", "schema": {"type": "boolean"}},
+                        {"name": "msperlin", "in": "query", "schema": {"type": "boolean"}},
+                        {"name": "q", "in": "query", "schema": {"type": "string"}, "description": "Free-text search across names, tags, packages, and endpoints"},
+                    ],
+                    "responses": {"200": {"description": "Filtered list of financial data sources"}},
+                }
+            },
+            "/sources/{source_id}.json": {
+                "get": {
+                    "operationId": "getSource",
+                    "summary": "Get full metadata, endpoints, examples, and gotchas for a single source",
+                    "parameters": [{"name": "source_id", "in": "path", "required": True, "schema": {"type": "string"}}],
+                    "responses": {"200": {"description": "Single source payload"}, "404": {"description": "Source not found"}},
+                }
+            },
+            "/topics/{slug}.json": {
+                "get": {
+                    "operationId": "getTopic",
+                    "summary": "Get all sources within a single topic",
+                    "parameters": [{"name": "slug", "in": "path", "required": True, "schema": {"type": "string"}}],
+                    "responses": {"200": {"description": "Topic payload"}, "404": {"description": "Topic not found"}},
+                }
+            },
+            "/recipes.json": {
+                "get": {
+                    "operationId": "getRecipes",
+                    "summary": "Get multi-source empirical finance research recipes (Python, R, and AI prompts)",
+                    "responses": {"200": {"description": "Recipes guide"}},
+                }
+            },
+            "/concepts.json": {
+                "get": {
+                    "operationId": "getConcepts",
+                    "summary": "Get financial data types, empirical research designs, hygiene rules, and identifier crosswalks",
+                    "responses": {"200": {"description": "Concepts guide"}},
+                }
+            },
+            "/catalog.json": {
+                "get": {
+                    "operationId": "getFullCatalog",
+                    "summary": "Get the entire finance data catalog in one JSON payload",
+                    "responses": {"200": {"description": "Full catalog"}},
+                }
+            },
+            "/status.json": {
+                "get": {
+                    "operationId": "getEndpointStatus",
+                    "summary": "Get latest automated endpoint health check results",
+                    "responses": {"200": {"description": "Health check summary"}},
+                }
+            },
+        },
+    }
 
 
 def render_topic_markdown(topic: Topic) -> str:
@@ -195,6 +352,13 @@ def render_full_markdown(catalog: Catalog) -> str:
         lines.append("---")
         lines.append("")
         lines.append(render_concepts_markdown(catalog.concepts).rstrip())
+        lines.append("")
+
+    # Multi-source recipes
+    if catalog.recipes.recipes:
+        lines.append("---")
+        lines.append("")
+        lines.append(render_recipes_markdown(catalog.recipes).rstrip())
         lines.append("")
 
     # MCP Directory

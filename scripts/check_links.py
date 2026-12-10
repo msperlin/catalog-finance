@@ -6,14 +6,19 @@ Uses only the Python standard library so it can run anywhere (locally or in CI).
 
 from __future__ import annotations
 
+import argparse
+import json
 import re
 import sys
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from pathlib import Path
 
-CATALOG_PATH = Path(__file__).resolve().parent.parent / "CATALOG.md"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+CATALOG_PATH = ROOT_DIR / "CATALOG.md"
+STATUS_PATH = ROOT_DIR / "data" / "status.json"
 USER_AGENT = "CatalogFinanceChecker/1.0 contact@msperlin.com"
 
 # Concrete sample endpoints to verify templated APIs in CATALOG.md
@@ -110,22 +115,66 @@ def check_url(label: str, url: str) -> tuple[bool, str]:
     return False, f"FAIL     | {label} | {url}"
 
 
+def write_source_status(url_results: dict[str, tuple[bool, str]]) -> None:
+    """Write per-source health status to data/status.json using checked URL results."""
+    sys.path.insert(0, str(ROOT_DIR))
+    from app.loader import load_catalog
+
+    catalog = load_catalog()
+    sources_status: dict[str, dict[str, object]] = {}
+    for topic in catalog.topics:
+        for src in topic.sources:
+            url = src.portal_url or (src.endpoints[0].url if src.endpoints else "")
+            if not url:
+                continue
+            if url in url_results:
+                ok, msg = url_results[url]
+            else:
+                ok, msg = check_url(src.name, url)
+            sources_status[src.id] = {
+                "ok": ok,
+                "url": url,
+                "detail": msg.split("|")[0].strip(),
+            }
+
+    payload = {
+        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sources": sources_status,
+    }
+    STATUS_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote health status for {len(sources_status)} sources to {STATUS_PATH}")
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Verify links in CATALOG.md.")
+    parser.add_argument(
+        "--write-status",
+        action="store_true",
+        help="Also write per-source health badges to data/status.json",
+    )
+    args = parser.parse_args()
+
     text = CATALOG_PATH.read_text(encoding="utf-8")
     doc_urls = [(u, u) for u in extract_urls(text)]
     seen = {u for _, u in SAMPLE_ENDPOINTS}
     targets = list(SAMPLE_ENDPOINTS) + [
-        (f"CATALOG link", u) for _, u in doc_urls if u not in seen
+        ("CATALOG link", u) for _, u in doc_urls if u not in seen
     ]
 
     failures: list[str] = []
+    url_results: dict[str, tuple[bool, str]] = {}
     with ThreadPoolExecutor(max_workers=8) as pool:
         futures = {pool.submit(check_url, label, url): (label, url) for label, url in targets}
         for fut in as_completed(futures):
+            _, url = futures[fut]
             ok, msg = fut.result()
+            url_results[url] = (ok, msg)
             print(msg)
             if not ok:
                 failures.append(msg)
+
+    if args.write_status:
+        write_source_status(url_results)
 
     print(f"\nChecked {len(targets)} URLs: {len(targets) - len(failures)} passed, {len(failures)} failed.")
     if failures:

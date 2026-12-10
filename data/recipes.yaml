@@ -1,0 +1,320 @@
+title: "Research Recipes: Multi-Source Workflows"
+subtitle: "Copy-pasteable Python, R, and AI Agent workflows that join 2–3 public financial data sources for real empirical research."
+
+recipes:
+  - slug: "us-fama-french-alpha"
+    title: "US Fama-French 5-Factor Alpha & Risk-Adjusted Returns"
+    region: ["US", "GLOBAL"]
+    difficulty: "Beginner"
+    summary: "Combine daily/monthly equity total returns from Yahoo Finance with Kenneth French's 5 factors and risk-free rate to estimate CAPM and FF5 alpha."
+    question: "Does a stock or portfolio generate statistically significant abnormal return (alpha) after controlling for Market, Size, Value, Profitability, and Investment factors?"
+    sources:
+      - "yahoo-finance"
+      - "ken-french"
+    join_keys:
+      - "Monthly YYYY-MM date (end-of-month return aligned to Ken French YYYYMM)"
+    python: |
+      import io, zipfile, requests, pandas as pd, yfinance as yf
+      import statsmodels.api as sm
+
+      # 1. Monthly total returns from Yahoo Finance (auto-adjusted for splits & dividends)
+      px = yf.download("AAPL", start="2015-01-01", auto_adjust=True, progress=False)["Close"]
+      ret = px.resample("ME").last().pct_change().dropna() * 100
+      ret.index = ret.index.to_period("M")
+
+      # 2. Kenneth French 5-Factor monthly CSV (zero-auth ZIP)
+      url = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip"
+      z = zipfile.ZipFile(io.BytesIO(requests.get(url, timeout=30).content))
+      raw = pd.read_csv(z.open(z.namelist()[0]), skiprows=3)
+      ff = raw[raw.iloc[:, 0].astype(str).str.match(r"^\d{6}$")].copy()
+      ff.columns = ["ym", "Mkt-RF", "SMB", "HML", "RMW", "CMA", "RF"]
+      ff.index = pd.PeriodIndex(ff["ym"].astype(str), freq="M")
+      ff = ff.drop(columns="ym").astype(float)
+
+      # 3. Merge and run FF5 OLS regression
+      df = ff.join(ret.rename("Ret"), how="inner")
+      df["Excess"] = df["Ret"] - df["RF"]
+      X = sm.add_constant(df[["Mkt-RF", "SMB", "HML", "RMW", "CMA"]])
+      model = sm.OLS(df["Excess"], X).fit(cov_type="HAC", cov_kwds={"maxlags": 3})
+      print(model.summary())
+    r: |
+      library(yfR)
+      library(dplyr)
+      library(lubridate)
+
+      # 1. Monthly adjusted returns for AAPL
+      px <- yf_get("AAPL", first_date = "2015-01-01", freq_data = "monthly") |>
+        mutate(ym = format(ref_date, "%Y%m"), ret_pct = ret_adjusted_prices * 100)
+
+      # 2. Download Kenneth French 5-Factor monthly ZIP
+      tmp <- tempfile(fileext = ".zip")
+      download.file(
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+        tmp, mode = "wb"
+      )
+      ff_raw <- read.csv(unz(tmp, unzip(tmp, list = TRUE)$Name[1]), skip = 3)
+      ff <- ff_raw |>
+        filter(grepl("^[0-9]{6}$", X)) |>
+        transmute(ym = as.character(X), Mkt_RF = as.numeric(Mkt.RF),
+                  SMB = as.numeric(SMB), HML = as.numeric(HML),
+                  RMW = as.numeric(RMW), CMA = as.numeric(CMA), RF = as.numeric(RF))
+
+      # 3. Merge and estimate FF5 regression
+      df <- inner_join(px, ff, by = "ym") |> mutate(excess = ret_pct - RF)
+      fit <- lm(excess ~ Mkt_RF + SMB + HML + RMW + CMA, data = df)
+      summary(fit)
+    agent_prompt: |
+      Estimate a Fama-French 5-Factor regression for AAPL from 2015 to today.
+      Use Yahoo Finance adjusted close prices resampled to monthly returns, and join
+      with Kenneth French's monthly F-F_Research_Data_5_Factors_2x3_CSV.zip (convert
+      both to percentage points). Report monthly alpha, annualized alpha, factor
+      loadings, and Newey-West (HAC) t-statistics.
+    pitfalls:
+      - "Ken French returns are in percentage points (e.g., 1.25 = 1.25%), whereas yfinance pct_change() is in decimals (0.0125). Multiply stock returns by 100 before subtracting RF."
+      - "Always use auto_adjust=True (adjusted close) so dividends and splits are included in total returns."
+
+  - slug: "brazil-event-study-nefin"
+    title: "Brazil Event Study & Market-Adjusted Returns (B3 / Yahoo + NEFIN)"
+    region: ["BR"]
+    difficulty: "Intermediate"
+    summary: "Pair Brazilian stock returns with NEFIN-USP daily market & factor series to compute Cumulative Abnormal Returns (CAR) around corporate announcements."
+    question: "How does a Brazilian listed firm's stock price react in the [-5, +5] trading-day window around a material event (e.g., M&A, dividend, or earnings release)?"
+    sources:
+      - "yahoo-finance"
+      - "nefin-usp"
+      - "cvm-open-data"
+    join_keys:
+      - "Trading date (YYYY-MM-DD in Brazil business-day calendar)"
+    python: |
+      import pandas as pd, yfinance as yf, statsmodels.api as sm
+
+      # 1. Daily total returns for Petrobras (PETR4.SA)
+      px = yf.download("PETR4.SA", start="2023-01-01", end="2024-12-31", auto_adjust=True, progress=False)["Close"]
+      ret = px.pct_change().dropna().rename("ret")
+      ret.index = pd.to_datetime(ret.index).tz_localize(None)
+
+      # 2. NEFIN-USP daily Brazilian factors (zero-auth CSV)
+      nefin = pd.read_csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv", parse_dates=["Date"])
+      nefin = nefin.set_index("Date")[["Rm_minus_Rf", "SMB", "HML", "Risk_Free"]]
+
+      # 3. Align by trading date & estimate Market Model in [-120, -11] before event
+      df = nefin.join(ret, how="inner")
+      df["excess"] = df["ret"] - df["Risk_Free"]
+      event_date = pd.Timestamp("2024-03-08")
+      pos = df.index.get_indexer([event_date], method="bfill")[0]
+      est = df.iloc[pos - 120 : pos - 10]
+      win = df.iloc[pos - 5 : pos + 6].copy()
+
+      model = sm.OLS(est["excess"], sm.add_constant(est["Rm_minus_Rf"])).fit()
+      win["ar"] = win["excess"] - model.predict(sm.add_constant(win["Rm_minus_Rf"]))
+      win["car"] = win["ar"].cumsum()
+      print(win[["ret", "Rm_minus_Rf", "ar", "car"]])
+    r: |
+      library(yfR)
+      library(dplyr)
+
+      # 1. Daily returns for PETR4.SA
+      px <- yf_get("PETR4.SA", first_date = "2023-01-01", last_date = "2024-12-31") |>
+        select(Date = ref_date, ret = ret_adjusted_prices)
+
+      # 2. NEFIN-USP daily factors
+      nefin <- read.csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv") |>
+        mutate(Date = as.Date(Date))
+
+      # 3. Market model estimation window [-120, -11] and event window [-5, +5]
+      df <- inner_join(nefin, px, by = "Date") |>
+        mutate(excess = ret - Risk_Free) |>
+        arrange(Date)
+      idx <- which(df$Date >= as.Date("2024-03-08"))[1]
+      est <- df[(idx - 120):(idx - 11), ]
+      win <- df[(idx - 5):(idx + 5), ]
+
+      fit <- lm(excess ~ Rm_minus_Rf, data = est)
+      win$ar  <- win$excess - predict(fit, newdata = win)
+      win$car <- cumsum(win$ar)
+      print(win[, c("Date", "ret", "ar", "car")])
+    agent_prompt: |
+      Run an event study for PETR4.SA around 2024-03-08 using daily adjusted returns
+      from Yahoo Finance (or B3 COTAHIST) and daily Brazilian factors from NEFIN-USP
+      (nefin_factors.csv). Estimate a market model over trading days [-120, -11] and
+      compute daily Abnormal Returns (AR) and Cumulative Abnormal Returns (CAR) over [-5, +5].
+    pitfalls:
+      - "Use B3 COTAHIST (rb3 / b3fileparser) instead of Yahoo Finance for multi-firm academic samples so delisted Brazilian firms are not dropped."
+      - "Verify whether an announcement happened after market close (17:00 BRT) — if so, Day 0 is the next B3 trading day."
+
+  - slug: "brazil-real-yield-inflation"
+    title: "Brazil Real Yields, Selic & Inflation (Tesouro Direto + BCB SGS)"
+    region: ["BR"]
+    difficulty: "Beginner"
+    summary: "Combine Tesouro IPCA+ (NTN-B) yields with BCB SGS 12-month IPCA inflation and Selic to compare nominal, ex-post real, and ex-ante real interest rates."
+    question: "How does the real interest rate offered by Brazilian inflation-linked bonds (NTN-B) compare to the ex-post real Selic rate over time?"
+    sources:
+      - "tesouro-direto-anbima"
+      - "bcb-sgs-olinda"
+    join_keys:
+      - "Date (YYYY-MM-DD, aligned to monthly or business-day observations)"
+    python: |
+      import pandas as pd, requests
+
+      # 1. BCB SGS: Selic target (432) and Monthly IPCA % (433) — note 10-year window limit on daily series
+      def bcb_sgs(code: int, start: str, end: str) -> pd.Series:
+          url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados?formato=json&dataInicial={start}&dataFinal={end}"
+          df = pd.DataFrame(requests.get(url, timeout=30).json())
+          df["data"] = pd.to_datetime(df["data"], dayfirst=True)
+          return df.set_index("data")["valor"].astype(float)
+
+      selic = bcb_sgs(432, "01/01/2019", "31/12/2025").resample("ME").last()
+      ipca_m = bcb_sgs(433, "01/01/2018", "31/12/2025").resample("ME").last()
+      ipca_12m = ((1 + ipca_m / 100).rolling(12).apply(lambda x: x.prod(), raw=True) - 1) * 100
+
+      # 2. Ex-post real Selic via Fisher equation: (1 + Selic) / (1 + IPCA_12m) - 1
+      macro = pd.DataFrame({"selic": selic, "ipca_12m": ipca_12m}).dropna()
+      macro["real_selic_expost"] = ((1 + macro["selic"] / 100) / (1 + macro["ipca_12m"] / 100) - 1) * 100
+      print(macro.tail(12))
+    r: |
+      library(GetBCBData)
+      library(GetTDData)
+      library(dplyr)
+
+      # 1. Fetch Selic (432) and Monthly IPCA (433) from BCB SGS
+      bcb <- gbcbd_get_series(
+        id = c(selic = 432, ipca_m = 433),
+        first.date = "2019-01-01"
+      )
+
+      # 2. Fetch Tesouro IPCA+ (NTN-B) historical yields
+      td <- td_get("NTN-B", first_year = 2020)
+      head(td)
+    agent_prompt: |
+      Using bcb-mcp and tesourodireto-mcp, fetch Brazilian Selic (SGS 432), monthly IPCA
+      (SGS 433), and current Tesouro IPCA+ (NTN-B) yields. Compute the 12-month trailing
+      IPCA and ex-post real Selic via the Fisher equation, and compare against current
+      NTN-B real yields across maturities.
+    pitfalls:
+      - "BCB SGS enforces a 10-year maximum window per request for daily series (like Selic 11/432). Chunk requests by decade."
+      - "Use the Fisher formula (1+i)/(1+pi) - 1 rather than simple subtraction (i - pi) when inflation or rates are high."
+
+  - slug: "us-xbrl-fundamental-panel"
+    title: "US Corporate Fundamental Panel (SEC EDGAR XBRL + FRED Macro)"
+    region: ["US"]
+    difficulty: "Intermediate"
+    summary: "Extract standardized accounting fundamentals directly from SEC EDGAR XBRL CompanyFacts JSON and pair with FRED macro controls (GDP / 10Y Treasury)."
+    question: "How do firm leverage and cash-to-assets ratios evolve across interest-rate cycles?"
+    sources:
+      - "sec-edgar"
+      - "fred"
+    join_keys:
+      - "Fiscal period end date (YYYY-MM-DD) & 10-digit SEC CIK"
+    python: |
+      import requests, pandas as pd
+
+      HEADERS = {"User-Agent": "ResearchProject your.email@university.edu"}
+
+      # 1. Pull Apple (CIK 0000320193) XBRL CompanyFacts from data.sec.gov
+      facts = requests.get(
+          "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+          headers=HEADERS, timeout=30
+      ).json()["facts"]["us-gaap"]
+
+      def annual_series(tag: str) -> pd.Series:
+          rows = [r for r in facts[tag]["units"]["USD"] if r.get("form") == "10-K" and r.get("fp") == "FY"]
+          df = pd.DataFrame(rows).sort_values("filed").drop_duplicates("end", keep="last")
+          return df.set_index(pd.to_datetime(df["end"]))["val"]
+
+      panel = pd.DataFrame({
+          "assets": annual_series("Assets"),
+          "cash": annual_series("CashAndCashEquivalentsAtCarryingValue"),
+      }).dropna()
+      panel["cash_to_assets"] = panel["cash"] / panel["assets"]
+
+      # 2. Zero-auth FRED 10-Year Treasury Yield CSV (DGS10)
+      dgs10 = pd.read_csv(
+          "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
+          parse_dates=["observation_date"], na_values="."
+      ).set_index("observation_date")["DGS10"].resample("YE").mean()
+
+      panel["year"] = panel.index.year
+      panel["dgs10_avg"] = panel["year"].map(dgs10.groupby(dgs10.index.year).mean())
+      print(panel.tail(8))
+    r: |
+      library(httr2)
+      library(dplyr)
+
+      # 1. SEC EDGAR XBRL CompanyFacts (mandatory User-Agent email)
+      resp <- request("https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json") |>
+        req_headers(`User-Agent` = "ResearchProject your.email@university.edu") |>
+        req_perform() |>
+        resp_body_json()
+
+      # 2. FRED 10-Year Treasury CSV (zero-auth)
+      dgs10 <- read.csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10", na.strings = ".")
+      tail(dgs10)
+    agent_prompt: |
+      Build an annual fundamental panel for AAPL (CIK 0000320193) and MSFT (CIK 0000789019)
+      using SEC EDGAR data.sec.gov XBRL CompanyFacts (Assets, Cash, LongTermDebt) joined with
+      FRED DGS10 (10-Year Treasury yield) via its zero-auth CSV endpoint. Always pass a
+      descriptive User-Agent header with an email to SEC EDGAR and deduplicate comparative
+      10-K rows by keeping the latest filing or point-in-time first filing.
+    pitfalls:
+      - "SEC EDGAR returns HTTP 403 without a custom User-Agent header containing your name/email, and rate-limits above 10 req/sec."
+      - "A single 10-K includes 2–3 comparative years; deduplicate by (end, form) using the 'filed' date to avoid double-counting or look-ahead bias."
+
+  - slug: "brazil-cvm-dfp-governance"
+    title: "Brazil Corporate Financials & Governance (CVM DFP + FRE + RFB)"
+    region: ["BR"]
+    difficulty: "Intermediate"
+    summary: "Join CVM annual consolidated financial statements (DFP) with governance/shareholder tables (FRE) and Receita Federal registry attributes using permanent CNPJ / CD_CVM keys."
+    question: "How does ownership concentration or board independence relate to ROA and leverage among B3-listed Brazilian firms?"
+    sources:
+      - "cvm-open-data"
+      - "rfb-cnpj"
+    join_keys:
+      - "CD_CVM & 14-digit CNPJ_CIA (never merge on company name)"
+    python: |
+      import io, zipfile, requests, pandas as pd
+
+      # 1. Download CVM 2024 Consolidated Balance Sheet (BPA) & Income Statement (DRE)
+      url = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2024.zip"
+      z = zipfile.ZipFile(io.BytesIO(requests.get(url, timeout=60).content))
+
+      def read_cvm(name: str) -> pd.DataFrame:
+          return pd.read_csv(z.open(name), sep=";", encoding="latin1", decimal=".", low_memory=False)
+
+      bpa = read_cvm("dfp_cia_aberta_BPA_con_2024.csv")
+      dre = read_cvm("dfp_cia_aberta_DRE_con_2024.csv")
+
+      # Keep only final exercise ("ÚLTIMO") and total assets ("1") / net income ("3.11")
+      assets = bpa[(bpa["ORDEM_EXERC"] == "ÚLTIMO") & (bpa["CD_CONTA"] == "1")][["CD_CVM", "CNPJ_CIA", "DENOM_CIA", "VL_CONTA"]]
+      net_inc = dre[(dre["ORDEM_EXERC"] == "ÚLTIMO") & (dre["CD_CONTA"] == "3.11")][["CD_CVM", "VL_CONTA"]]
+
+      df = assets.merge(net_inc, on="CD_CVM", suffixes=("_assets", "_net_inc"))
+      df["roa"] = df["VL_CONTA_net_inc"] / df["VL_CONTA_assets"]
+      print(df.dropna().sort_values("VL_CONTA_assets", ascending=False).head(10))
+    r: |
+      library(GetDFPData2)
+      library(GetFREData)
+      library(dplyr)
+
+      # 1. Fetch consolidated annual financials (DFP) for Petrobras (CD_CVM = 9512)
+      dfp <- get_dfp_data(
+        companies_cvm_codes = 9512,
+        first_year = 2020,
+        last_year = 2024,
+        type_docs = c("BPA", "DRE")
+      )
+
+      # 2. Fetch governance & shareholder structure (FRE)
+      fre <- get_fre_data(
+        companies_cvm_codes = 9512,
+        fre_to_read = "last",
+        first_year = 2020,
+        last_year = 2024
+      )
+    agent_prompt: |
+      Using cvm-mcp, retrieve the latest 5 years of consolidated Total Assets (CD_CONTA '1')
+      and Net Income (CD_CONTA '3.11') from DFP for Petrobras, Vale, and Itaú, along with
+      their controlling shareholders and board governance summary from FRE. Compute ROA
+      and compare governance scores across the three firms.
+    pitfalls:
+      - "Always filter ORDEM_EXERC == 'ÚLTIMO' in CVM DFP/ITR CSVs; otherwise each file includes both the current and prior comparative year."
+      - "Check ESCALA_MOEDA ('MIL' vs 'UNIDADE') before comparing VL_CONTA across companies."
