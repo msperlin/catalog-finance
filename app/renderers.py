@@ -197,24 +197,9 @@ def render_full_markdown(catalog: Catalog) -> str:
         lines.append(render_concepts_markdown(catalog.concepts).rstrip())
         lines.append("")
 
-    # Crosswalk
-    lines.extend(
-        [
-            "---",
-            "",
-            "## Entity Identifier Crosswalk Guide",
-            "",
-            "| From <-> To | Free Public Method / Endpoint |",
-            "| --- | --- |",
-        ]
-    )
-    for c in catalog.crosswalk:
-        lines.append(f"| **{c.mapping}** | {c.method} |")
-
     # MCP Directory
     lines.extend(
         [
-            "",
             "---",
             "",
             "## 10. Financial MCP Servers Directory",

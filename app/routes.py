@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request
+from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, send_from_directory
 
 from app.loader import filter_sources
 from app.models import Catalog
@@ -121,6 +121,20 @@ def topic_json(slug: str):
     return jsonify(topic.model_dump())
 
 
+@bp.route("/concepts")
+def concepts_page():
+    catalog = _catalog()
+    best = request.accept_mimetypes.best_match(
+        ["text/html", "application/json", "text/markdown", "text/plain"],
+        default="text/html",
+    )
+    if best == "application/json" and request.accept_mimetypes["application/json"] > request.accept_mimetypes["text/html"]:
+        return jsonify(catalog.concepts.model_dump())
+    if best in ("text/markdown", "text/plain") and request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]:
+        return _md_response(render_concepts_markdown(catalog.concepts))
+    return render_template("concepts.html", catalog=catalog)
+
+
 @bp.route("/concepts.md")
 def concepts_md():
     return _md_response(render_concepts_markdown(_catalog().concepts))
@@ -129,6 +143,33 @@ def concepts_md():
 @bp.route("/concepts.json")
 def concepts_json():
     return jsonify(_catalog().concepts.model_dump())
+
+
+@bp.route("/tutorials")
+def tutorials_page():
+    """Serve beginner tutorials for Python, R, and MCP agents."""
+    catalog = _catalog()
+    best = request.accept_mimetypes.best_match(
+        ["text/html", "application/json"],
+        default="text/html",
+    )
+    if best == "application/json" and request.accept_mimetypes["application/json"] > request.accept_mimetypes["text/html"]:
+        return jsonify(catalog.tutorials.model_dump())
+    return render_template("tutorials.html", catalog=catalog)
+
+
+@bp.route("/tutorials.json")
+def tutorials_json():
+    return jsonify(_catalog().tutorials.model_dump())
+
+
+@bp.route("/favicon.ico")
+def favicon():
+    return send_from_directory(
+        current_app.static_folder,
+        "favicon.svg",
+        mimetype="image/svg+xml",
+    )
 
 
 @bp.route("/healthz")

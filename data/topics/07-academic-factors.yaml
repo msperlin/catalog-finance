@@ -65,14 +65,3 @@ sources:
       r: ["readxl"]
       python: ["pandas.read_excel()"]
     tags: ["valuation", "cape", "erp", "academic"]
-
-  - id: "lattes-msperlin-data"
-    name: "CNPq Lattes & Pre-compiled Brazilian Datasets"
-    region: ["BR"]
-    auth: "no-auth"
-    msperlin: true
-    summary: "CNPq Lattes researcher XML parser (GetLattesData) and ready-to-use compiled DFP/FRE/Tesouro Direto archives."
-    portal_url: "https://www.msperlin.com/data"
-    access:
-      r: ["GetLattesData (msperlin)"]
-    tags: ["lattes", "brazil", "academic", "datasets"]

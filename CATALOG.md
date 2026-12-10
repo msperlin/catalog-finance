@@ -1,4 +1,4 @@
-# Public Financial & Economic Data Catalog (`CATALOG.md`)
+# Data Catalog for Finance (`CATALOG.md`)
 
 > **Machine-Readable Reference for AI Agents & Quant Researchers**  
 > **Scope:** Global & Brazil public financial/economic data repositories, REST/bulk endpoints, R packages, Python libraries, and MCP servers.  
@@ -25,6 +25,8 @@
 | B3 official historical quotes & futures | B3 (COTAHIST / Derivatives) | `BR` | `no-auth` | rb3 | b3fileparser, pyield | — |
 | US index composition & weights (S&P 500, Russell 2000) | SEC EDGAR (Form N-PORT via IVV / VOO / IWM) | `US` | `user-agent` | httr2, xml2 | edgartools, pandas | sec-edgar-mcp |
 | US corporate filings & XBRL financials | SEC EDGAR API (data.sec.gov) | `US` | `user-agent` | edgarWebR, httr2 | edgartools, requests | sec-edgar-mcp |
+| US corporate events, governance & ownership (8-K, DEF 14A, 13D/G, Form 4) | SEC EDGAR & DERA Data Sets | `US` | `user-agent` | edgarWebR, httr2 | edgartools, pandas | sec-edgar-mcp |
+| US IPOs, M&A & private placements (S-1, Form D, S-4, Form C) | SEC EDGAR & DERA Data Sets | `US` | `user-agent` | edgarWebR, httr2 | edgartools, pandas | sec-edgar-mcp |
 | Brazil corporate financials (DFP / ITR) | CVM Open Data | `BR` | `no-auth` | GetDFPData2 (msperlin) | pandas / duckdb | cvm-mcp (msperlin) |
 | Brazil corporate governance & reference (FRE) | CVM Open Data | `BR` | `no-auth` | GetFREData (msperlin) | pandas / duckdb | cvm-mcp (msperlin) |
 | Brazil company registry (CNPJ / partners) | Receita Federal (RFB) | `BR` | `no-auth` | — | rfbpy (msperlin) | — |
@@ -41,6 +43,8 @@
 | VIX, SKEW & US futures positioning | CBOE & CFTC COT | `US` | `no-auth` | read.csv() | cot_reports, pandas | — |
 | Crypto OHLCV & DeFi TVL/yields | Binance Vision & DeFiLlama | `GLOBAL` | `no-auth` | httr2 | ccxt, requests | — |
 | Identifier mapping (ISIN/FIGI/LEI/CIK) | OpenFIGI, GLEIF, SEC company_tickers.json | `GLOBAL` | `no-auth / user-agent` | httr2 | requests | — |
+| Earnings call transcripts & audio (paid/freemium) | Quartr / EarningsCall / FMP / S&P Capital IQ | `GLOBAL` | `paid / freemium` | httr2, RPostgres | earningscall, wrds, requests | — |
+| News NLP sentiment & L2/L3 order-book tick data (paid) | RavenPack / Databento | `GLOBAL` | `paid` | httr2, arrow | ravenpackapi, databento, wrds | — |
 | All-in-one multi-asset API + MCP | EODHD / Alpha Vantage / Massive | `GLOBAL` | `freemium` | alphavantager | eodhd, polygon-api-client | EODHD / Alpha Vantage / Massive MCP |
 
 ---
@@ -135,19 +139,38 @@ Equities, ETFs, intraday, FX, crypto, commodities, fundamentals, earnings, news 
 - **Gotchas:**
   - Free tier is strictly capped (~25 requests/day) and some adjusted/intraday endpoints are premium-only.
 
-### EODHD `[GLOBAL]` `[US]` `[BR]` · `freemium`
+### EODHD (All-in-One Global Market, Fundamentals & Alt-Data API) `[GLOBAL]` `[US]` `[BR]` `[EU]` · `freemium`
 
-60+ global exchanges (including B3 .SA), EOD/intraday/tick prices, fundamentals, dividends, splits, US options, ESG, macro, US Treasury rates, and insider/congressional trades.
+Comprehensive multi-asset API across 60+ global exchanges (150,000+ tickers, including B3 .SA): EOD, bulk EOD, intraday, tick, real-time WebSockets, fundamentals, dividends/splits, US options with Greeks, news & tweet sentiment, macro & economic events, calendars, US Treasuries & corporate bonds, insider trades, technicals, and stock screener.
+- **Coverage:** Equities, ETFs, mutual funds, indices, FX, crypto, US options, US corporate/government bonds, and macro series across 60+ global exchanges (30+ years EOD history).
+- **Auth / Rate Limit:** Free tier & public 'demo' token work on AAPL.US, TSLA.US, VTI.US, AMZN.US, BTC-USD.CC, EURUSD.FOREX; paid plans unlock 60+ exchanges and all endpoints.
+- **Portal / Repo:** https://eodhd.com/financial-apis/
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
-| EOD REST API | `https://eodhd.com/api/eod/{TICKER}.{EXCHANGE}?api_token={KEY}&fmt=json` | — |
+| EOD Historical OHLCV | `https://eodhd.com/api/eod/{TICKER}.{EXCHANGE}?api_token={KEY}&fmt=json` | Daily, weekly, or monthly OHLCV + adjusted close (also supports fmt=csv) |
+| Bulk EOD (Whole Exchange) | `https://eodhd.com/api/eod-bulk-last-day/{EXCHANGE}?api_token={KEY}&fmt=json` | Single request for all tickers on an exchange (e.g. US, SA) for a date, plus splits/dividends |
+| Intraday & Tick Data | `https://eodhd.com/api/intraday/{TICKER}.{EXCHANGE}?interval=5m&api_token={KEY}&fmt=json` | 1m, 5m, 1h bars; US tick-by-tick trades via /api/ticks/?s={TICKER}.US |
+| Real-Time Quotes & WebSockets | `https://eodhd.com/api/real-time/{TICKER}.{EXCHANGE}?api_token={KEY}&fmt=json` | Live/delayed snapshot; streaming WebSocket at wss://ws.eodhistoricaldata.com/ws/{us|eu|forex|crypto} |
+| Fundamentals & Bulk Fundamentals | `https://eodhd.com/api/fundamentals/{TICKER}.{EXCHANGE}?api_token={KEY}&fmt=json` | Balance sheet, income, cash flow, ratios, officers, ETF holdings, ESG; bulk via /api/bulk-fundamentals/{EXCHANGE} |
+| Dividends & Splits | `https://eodhd.com/api/div/{TICKER}.{EXCHANGE}?api_token={KEY}&fmt=json` | Historical dividends (/api/div/...) and stock splits (/api/splits/...) |
+| US Options Chains & Greeks | `https://eodhd.com/api/options/{TICKER}.US?api_token={KEY}` | US equity/ETF options contracts with IV, open interest, Delta, Gamma, Theta, Vega, Rho |
+| Financial News & Sentiment | `https://eodhd.com/api/news?s={TICKER}.{EXCHANGE}&api_token={KEY}&fmt=json` | Ticker-tagged news + NLP sentiment (/api/sentiments and /api/sent-tweets for social sentiment) |
+| Macro Indicators & Economic Events | `https://eodhd.com/api/macro-indicator/{COUNTRY_ISO3}?indicator=gdp_current_usd&api_token={KEY}&fmt=json` | 30+ country macro series + economic release calendar at /api/economic-events |
+| Calendars (Earnings, IPOs, Splits, Dividends) | `https://eodhd.com/api/calendar/earnings?api_token={KEY}&fmt=json` | Also /api/calendar/ipos, /api/calendar/splits, and /api/calendar/trends |
+| Bonds & US Treasury Rates | `https://eodhd.com/api/bond-fundamentals/{ISIN}?api_token={KEY}&fmt=json` | US corporate bonds (by ISIN/CUSIP) and US Treasury yields via /api/us-treasury-yield-rates |
+| Insider Transactions (SEC Form 4) | `https://eodhd.com/api/insider-transactions?code={TICKER}.US&api_token={KEY}&fmt=json` | Structured SEC Form 4 executive/director buys and sells |
+| Technical Indicators & Screener | `https://eodhd.com/api/technical/{TICKER}.{EXCHANGE}?function=rsi&api_token={KEY}&fmt=json` | Server-side SMA, EMA, RSI, MACD, ATR; global stock screener at /api/screener |
+| Exchanges, Holidays & Symbol Search | `https://eodhd.com/api/exchanges-list/?api_token={KEY}&fmt=json` | Exchange directory, trading hours/holidays (/api/exchange-details/{EX}), and lookup (/api/search/{QUERY}) |
+| Official MCP Server (v1 API Key & v2 OAuth) | `https://mcp.eodhd.com/v2/mcp` | 72+ AI agent tools; v1 key-based at https://mcp.eodhd.com/v1/mcp?apikey={KEY} |
 
-- **R:** httr2
-- **Python:** eodhd
-- **MCP:** Official EODHD MCP (72+ tools, OAuth 2.1 / API key)
+- **R:** httr2 · read.csv() (supports fmt=csv)
+- **Python:** eodhd (pip install eodhd) · requests · pandas.read_csv()
+- **MCP:** Official EODHD MCP — v2 OAuth: https://mcp.eodhd.com/v2/mcp · v1 Key: https://mcp.eodhd.com/v1/mcp?apikey={KEY}
 - **Gotchas:**
-  - Free tier limited to demo tickers (AAPL.US, TSLA.US, VTI.US, EURUSD.FOREX) and small daily allowance.
+  - Free tier & 'demo' token are limited to demo tickers (AAPL.US, TSLA.US, VTI.US, EURUSD.FOREX, BTC-USD.CC) and a small daily API call budget.
+  - Different endpoints consume different API call weights (e.g., Fundamentals = 10 calls, Bulk EOD = 100 calls).
+  - Brazilian B3 tickers use the .SA exchange suffix (e.g., PETR4.SA, VALE3.SA).
 
 ### Massive (formerly Polygon.io) `[US]` · `freemium`
 
@@ -199,6 +222,50 @@ Gold-standard free public source for US corporate filings (10-K, 10-Q, 8-K, 13F,
   - us-gaap tags vary across companies and years (e.g. Revenues vs RevenueFromContractWithCustomerExcludingAssessedTax).
   - companyfacts includes restated comparative periods; deduplicate by (end, form, fy, fp) keeping latest filed date (or earliest for point-in-time backtests).
   - Balance sheet items in frames require the I (instant) suffix (e.g. CY2024Q4I).
+
+### SEC EDGAR Corporate Events, Governance & Ownership (8-K, DEF 14A, 13D/G, Form 4) `[US]` · `user-agent`
+
+Real-time material corporate events (8-K), executive pay and board governance proxies (DEF 14A), activist/blockholder >5% stakes (SC 13D/13G), and insider trades (Forms 3/4/5).
+- **Coverage:** All US public issuers; 8-K item-tagged events, DEF 14A Pay-vs-Performance XBRL, 13D/13G ownership filings, and quarterly bulk DERA Insider Transactions TSV zips.
+- **Auth / Rate Limit:** No API key. Mandatory custom User-Agent header with app name + email; max 10 req/s.
+- **Portal / Repo:** https://www.sec.gov/data-research/sec-markets-data
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| EFTS Event & Governance Search | `https://efts.sec.gov/LATEST/search-index?q={query}&forms=8-K,DEF%2014A,SC%2013D,SC%2013G` | Full-text search across 8-K events, proxy statements, and activist 13D letters |
+| Entity Submissions (Filter by Form & 8-K Items) | `https://data.sec.gov/submissions/CIK{cik10}.json` | Includes filings.recent.items array for standardized 8-K Item numbers (e.g. 2.02, 5.02, 1.05) |
+| SEC DERA Insider Transactions Data Sets | `https://www.sec.gov/data-research/sec-markets-data` | Quarterly bulk TSV zips extracted from Section 16 Forms 3, 4, and 5 XML |
+
+- **Key Series IDs:** `8-K Items: 1.01/2.01 (M&A), 1.03 (Bankruptcy), 1.05 (Cybersecurity), 2.02 (Earnings), 5.02 (CEO/CFO Turnover)` · `DEF 14A (Executive compensation, Pay-vs-Performance XBRL, board independence)` · `SC 13D (Activist >5% stakes) & SC 13G (Passive >5% stakes)` · `Form 3 / 4 / 5 (Officer & director buys, sells, option grants, Rule 10b5-1 flags)`
+- **R:** edgarWebR · httr2 + xml2 (parse Form 4 / 13D XML and DERA TSV zips)
+- **Python:** edgartools (Company('AAPL').get_filings(form='8-K' | 'DEF 14A' | '4' | 'SC 13D')) · requests + pandas
+- **MCP:** sec-edgar-mcp
+- **Gotchas:**
+  - 8-K Item codes changed in August 2004; map pre-2004 item numbers separately for long event studies.
+  - Form 4 XML separates non-derivative (common stock) and derivative (options/RSUs) tables; filter transactionCode ('P' = open-market purchase, 'S' = sale) to isolate discretionary trades.
+  - 13D/13G filings are indexed under both the target company CIK and the reporting investor CIK.
+
+### SEC EDGAR Capital Raising, IPOs, M&A & Private Markets (S-1, Form D, S-4, Form C) `[US]` · `user-agent`
+
+US IPO and follow-on prospectuses (S-1, F-1, 424B4), private placements & VC/PE/hedge fund raises (Form D), M&A/tender offers (S-4, DEFM14A, SC TO), and crowdfunding/Reg A+ (Form C, 1-A).
+- **Coverage:** Public equity offerings, Regulation D exempt private offerings (quarterly bulk TSV zips since 2008), M&A deal documents, and Reg CF crowdfunding offerings.
+- **Auth / Rate Limit:** No API key. Mandatory custom User-Agent header with app name + email; max 10 req/s.
+- **Portal / Repo:** https://www.sec.gov/data-research/sec-markets-data
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| SEC DERA Form D & Crowdfunding Data Sets | `https://www.sec.gov/data-research/sec-markets-data` | Quarterly bulk TSV zips for Form D (Reg D private placements) and Form C (Reg CF crowdfunding) |
+| EFTS IPO & M&A Filing Search | `https://efts.sec.gov/LATEST/search-index?q={query}&forms=S-1,424B4,S-4,DEFM14A,SC%20TO-T,D` | Search prospectuses, merger proxies, tender offers, and Form D notices |
+| Entity Submissions API | `https://data.sec.gov/submissions/CIK{cik10}.json` | Retrieve S-1/424B4 IPO registration history, S-4 merger filings, or Form D XML documents |
+
+- **Key Series IDs:** `S-1 / F-1 / 424B4 (IPO & follow-on prospectuses, pricing, underwriter syndicates)` · `Form D (Reg D Rule 506(b)/506(c) startup, VC, PE & hedge fund private placements)` · `S-4 / DEFM14A / SC TO (M&A deal terms, fairness opinions, tender offers)` · `Form C (Regulation Crowdfunding) & Form 1-A (Regulation A+ mini-IPOs)`
+- **R:** edgarWebR · httr2 + xml2 (parse Form D XML / DERA TSV zips)
+- **Python:** edgartools (get_filings(form='S-1' | 'D' | 'S-4' | 'C')) · requests + pandas / duckdb
+- **MCP:** sec-edgar-mcp
+- **Gotchas:**
+  - Final IPO offer price and share count appear in the final prospectus (424B4), not the initial S-1 filing.
+  - Form D filings include amendments (D/A) — deduplicate by CIK and offering date to avoid double-counting total capital raised.
+  - Private issuers filing Form D often do not have tickers or stock prices; link them via CIK, entity name, or executive names.
 
 ### CVM Open Data (dados.cvm.gov.br) `[BR]` · `no-auth` · `msperlin`
 
@@ -507,12 +574,6 @@ Shiller CAPE/S&P 500 back to 1871; Damodaran ERP, Country Risk Premiums, and sec
 - **R:** readxl
 - **Python:** pandas.read_excel()
 
-### CNPq Lattes & Pre-compiled Brazilian Datasets `[BR]` · `no-auth` · `msperlin`
-
-CNPq Lattes researcher XML parser (GetLattesData) and ready-to-use compiled DFP/FRE/Tesouro Direto archives.
-- **Portal / Repo:** https://www.msperlin.com/data
-- **R:** GetLattesData (msperlin)
-
 ---
 
 ## 8. Crypto & Digital Assets
@@ -561,7 +622,27 @@ Daily on-chain metrics (active addresses, hash rate, MVRV, realized cap) from Co
 
 ## 9. Reference Identifiers & Alternative Data
 
-Entity identifier crosswalks (OpenFIGI, GLEIF LEI), SEC insider trades (Form 4), and GDELT global news/sentiment.
+Entity identifier crosswalks (OpenFIGI, GLEIF LEI), global news/sentiment (GDELT), and paid/freemium APIs for earnings call transcripts, audio, NLP sentiment, ESG, and order-book alternative data.
+
+### Entity Identifier Crosswalk (Ticker, CIK, ISIN, FIGI, LEI, CNPJ, CVM) `[GLOBAL]` `[US]` `[BR]` · `no-auth`
+
+Free public lookup tables and APIs to map between US, Brazilian, and global security/entity identifiers (Ticker, CIK, ISIN, CUSIP, SEDOL, FIGI, LEI, CNPJ, CD_CVM) when merging multi-source financial panels.
+- **Coverage:** US equities/funds (SEC), Global instruments & legal entities (OpenFIGI, GLEIF), and Brazilian public/private companies (CVM FCA/CAD, Receita Federal).
+- **Auth / Rate Limit:** All crosswalk endpoints are free and public; SEC company_tickers.json requires a User-Agent email header.
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| US Ticker <-> CIK | `https://www.sec.gov/files/company_tickers.json` | Also company_tickers_exchange.json for primary exchange mapping |
+| ISIN / CUSIP / SEDOL / Ticker <-> FIGI | `https://api.openfigi.com/v3/mapping` | POST with JSON body [{"idType":"ID_ISIN","idValue":"US0378331005"}] |
+| Company Name / BIC / ISIN <-> LEI (+ Corporate Tree) | `https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Apple` | Returns LEI record and parent/child ownership hierarchy |
+| Brazil Ticker (B3) <-> CNPJ <-> CVM Code (CD_CVM) | `https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/` | Combine fca_cia_aberta_valor_mobiliario_{YYYY}.csv + cad_cia_aberta.csv (or cvm-mcp / GetDFPData2) |
+| Brazil CNPJ <-> Partners / CNAE / Address | `https://github.com/msperlin/rfbpy` | Receita Federal Open Data (QSA, Estabelecimentos, Empresas) via rfbpy |
+
+- **R:** httr2 · GetDFPData2 (msperlin)
+- **Python:** requests · rfbpy (msperlin)
+- **MCP:** cvm-mcp (msperlin)
+- **Gotchas:**
+  - Never join multi-year financial datasets on ticker symbols or company names alone — tickers change and get reused after mergers or delistings.
 
 ### OpenFIGI API `[GLOBAL]` · `no-auth`
 
@@ -598,6 +679,83 @@ Global news events, article search, and tone/sentiment metrics updated every 15 
 - **Python:** gdeltdoc · Google BigQuery (gdelt-bq.gdeltv2)
 - **Gotchas:**
   - DOC 2.0 API queries are limited to rolling 3-month windows; use BigQuery for multi-year historical news.
+
+### Quartr API (Earnings Call Audio, Transcripts & Slides) `[GLOBAL]` `[US]` `[BR]` · `paid`
+
+Live and historical earnings call audio recordings (MPEG/HLS), synchronized speaker-tagged transcripts (JSON/JSONL), slide decks, and investor event calendars across 10,000+ global public companies.
+- **Coverage:** Global equities (including US, Europe, and Brazilian B3/ADR issuers); ideal for multimodal vocal-tone and NLP earnings research.
+- **Auth / Rate Limit:** Commercial/enterprise API key required via x-api-key header.
+- **Portal / Repo:** https://quartr.com/products/api
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Backlog Audio Recordings | `https://api.quartr.com/public/audio` | Historical earnings call audio CDN URLs (MPEG download & M3U8 stream) |
+| Backlog Transcripts | `https://api.quartr.com/public/transcripts` | Speaker-identified, timestamped JSON transcripts |
+| Live Audio & Transcripts | `https://api.quartr.com/public/live/transcripts` | Real-time word-by-word JSONL streams (/public/live/audio for live M3U8) |
+
+- **R:** httr2
+- **Python:** requests
+- **Gotchas:**
+  - Pricing is enterprise-oriented; academic researchers should ask about university/research licensing.
+
+### EarningsCall API (Transcripts & Audio) `[US]` `[GLOBAL]` · `freemium`
+
+Developer-friendly REST API and Python SDK for structured earnings call transcripts (prepared remarks vs. Q&A, speaker names/titles) and downloadable MP3 audio files.
+- **Coverage:** 5,000+ US and international listed companies with quarterly call history and earnings event calendars.
+- **Auth / Rate Limit:** Free demo key works for AAPL & MSFT; paid plans unlock 5,000+ US/global companies, speaker-level segmentation, and MP3 audio downloads.
+- **Portal / Repo:** https://earningscall.biz
+- **R:** httr2
+- **Python:** earningscall (pip install earningscall · company.get_transcript(level=2) & download_audio_file())
+- **Gotchas:**
+  - Speaker-level segmentation (level=2) and raw MP3 audio downloads require a paid tier beyond the AAPL/MSFT demo.
+
+### Financial Modeling Prep (FMP) — Transcripts & Alternative Data `[US]` `[GLOBAL]` · `freemium`
+
+Affordable developer API providing historical earnings call transcripts, analyst consensus estimates, US Senate/House trading disclosures, insider trades, and ESG ratings.
+- **Auth / Rate Limit:** Free tier offers limited daily calls on basic endpoints; paid plans unlock full historical earnings call transcripts, Congressional trading, and ESG.
+- **Portal / Repo:** https://site.financialmodelingprep.com/developer/docs
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Earnings Call Transcripts | `https://financialmodelingprep.com/stable/earning-call-transcript?symbol=AAPL&year=2025&quarter=1&apikey={KEY}` | Full quarterly earnings transcript text by symbol, year, and quarter |
+
+- **R:** httr2
+- **Python:** requests · fmpsdk
+- **Gotchas:**
+  - Legacy /api/v3/ endpoints are being phased out in favor of /stable/ endpoints on newer accounts.
+
+### RavenPack Analytics (News & Earnings NLP Sentiment) `[GLOBAL]` `[US]` · `paid`
+
+Institutional-grade entity-level NLP analytics over global financial news, press releases, and earnings transcripts — providing event taxonomy, relevance, novelty, and sentiment scores.
+- **Coverage:** Global equities, sovereigns, commodities, and FX back to 2000 (Dow Jones Newswires, Wall Street Journal, Barron's, and web sources).
+- **Auth / Rate Limit:** Commercial license or university subscription (commonly available via WRDS for academic researchers).
+- **Portal / Repo:** https://www.ravenpack.com
+- **R:** httr2 · WRDS PostgreSQL (RPostgres)
+- **Python:** ravenpackapi · wrds
+- **Gotchas:**
+  - Filter by Relevance Score (>= 75–90) and Event Novelty Score (ENS = 100) to avoid counting duplicate wire reprints.
+
+### S&P Capital IQ Transcripts & Trucost ESG (via WRDS / S&P Marketplace) `[GLOBAL]` `[US]` `[BR]` · `paid`
+
+Gold-standard academic dataset for historical earnings call transcripts (tagged by speaker role: CEO, CFO, Analyst Q&A), corporate supply-chain links, and Trucost carbon/ESG emissions.
+- **Coverage:** 10,000+ global firms back to ~2004 with permanent GVKEY/CIQ Company IDs for clean Compustat/CRSP merging.
+- **Auth / Rate Limit:** Institutional / university license (widely accessible to Master's & PhD students through WRDS).
+- **Portal / Repo:** https://www.marketplace.spglobal.com
+- **R:** RPostgres (via WRDS)
+- **Python:** wrds (Python library) · snowflake-connector-python (S&P Marketplace)
+- **Gotchas:**
+  - Always check if your university already has a WRDS license before buying commercial transcript feeds.
+
+### Databento (Institutional Order-Book & Microstructure Data) `[US]` `[GLOBAL]` · `paid`
+
+Direct exchange-normalized market microstructure data: full Level 2 / Level 3 order book (MBO/MBP), tick-by-tick trades, CME futures, Nasdaq ITCH/TotalView, and OPRA US options.
+- **Coverage:** US equities, equity options (OPRA), and CME/ICE futures with nanosecond timestamps in compact DBN/Parquet format.
+- **Auth / Rate Limit:** Usage-based pay-as-you-go pricing (includes free starter credits upon signup; no annual enterprise contract required).
+- **Portal / Repo:** https://databento.com
+- **R:** arrow (read Parquet exports)
+- **Python:** databento (pip install databento · Historical & Live client)
+- **Gotchas:**
+  - Order-book (MBO) datasets can be gigabytes per day — always run metadata.get_cost() before downloading to estimate usage charges.
 
 ---
 
@@ -751,20 +909,8 @@ Empirical finance and economics projects almost always combine more than one typ
 - **Know your data structure (Time Series vs. Cross-Section vs. Panel):** Time series tracks one entity over time (e.g., monthly IPCA); cross-section compares many entities at one point in time; panel data tracks many entities over time (e.g., 400 firms × 15 years). Your structure determines your estimator, standard errors (e.g., clustered vs. Newey-West), and stationarity checks.
 - **Guard against survivorship bias:** If your sample only includes companies or funds that exist today, historical performance is biased upward because failed entities are missing. Document your sample selection and use regulatory/exchange archives (CVM, SEC, B3) whenever possible.
 - **Eliminate look-ahead bias:** Never use information in period t that was not publicly available in period t. Accounting statements for December are typically filed in March–April, and macro series like GDP are revised later.
-- **Merge on permanent IDs, not tickers or names:** Tickers change and get recycled, and company names vary in spelling. Use permanent keys — CIK (US), CD_CVM / CNPJ (Brazil), ISIN, FIGI, or LEI — via the Identifier Crosswalk section.
+- **Merge on permanent IDs, not tickers or names:** Tickers change and get recycled, and company names vary in spelling. Use permanent keys — CIK (US), CD_CVM / CNPJ (Brazil), ISIN, FIGI, or LEI — via the Entity Identifier Crosswalk dataset under Reference Identifiers & Alternative Data.
 - **Make every data pull reproducible:** Fetch data via scripts (R, Python, or APIs) rather than manual spreadsheet downloads, cache raw files locally, record the exact retrieval date, and document any winsorization or outlier filters.
-
----
-
-## Entity Identifier Crosswalk Guide
-
-| From <-> To | Free Public Method / Endpoint |
-| --- | --- |
-| **US Ticker <-> CIK** | https://www.sec.gov/files/company_tickers.json (or company_tickers_exchange.json) |
-| **ISIN / CUSIP / SEDOL / Ticker <-> FIGI** | POST https://api.openfigi.com/v3/mapping with JSON body [{"idType":"ID_ISIN","idValue":"US0378331005"}] |
-| **Company Name / BIC / ISIN <-> LEI (+ Corporate Tree)** | https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Apple |
-| **Brazil Ticker (B3) <-> CNPJ <-> CVM Code (CD_CVM)** | CVM FCA (fca_cia_aberta_valor_mobiliario_{YYYY}.csv) + cad_cia_aberta.csv (or cvm-mcp / GetDFPData2) |
-| **Brazil CNPJ <-> Partners / CNAE / Address** | Receita Federal Open Data via rfbpy (msperlin) |
 
 ---
 
@@ -778,5 +924,5 @@ Empirical finance and economics projects almost always combine more than one typ
 | **sec-edgar-mcp** | `[US]` | `user-agent` | `Docker / uvx (set SEC_EDGAR_USER_AGENT)` | SEC EDGAR filings (10-K, 10-Q, 8-K), XBRL facts, insider trades, 13F. |
 | **mcp-server-yfinance** | `[GLOBAL]` | `no-auth` | `uvx mcp-server-yfinance@latest` | Yahoo Finance quotes, OHLCV, statements, options, news. |
 | [**Alpha Vantage MCP (Official)**](https://mcp.alphavantage.co/mcp) | `[GLOBAL]` | `freemium` | `Remote https://mcp.alphavantage.co/mcp` | Equities, FX, crypto, fundamentals, technical & economic indicators. |
-| [**EODHD MCP (Official)**](https://eodhd.com/api/) | `[GLOBAL]` | `freemium` | `Official MCP (API key or OAuth 2.1)` | 72+ tools: global EOD/intraday/tick, fundamentals, options, macro, US Treasury, news/sentiment, ESG. |
+| [**EODHD MCP (Official)**](https://eodhd.com/financial-apis/) | `[GLOBAL]` `[US]` `[BR]` `[EU]` | `freemium` | `Remote https://mcp.eodhd.com/v2/mcp (OAuth 2.1) or /v1/mcp?apikey={KEY}` | 72+ tools: global EOD/bulk/intraday/tick, fundamentals, dividends/splits, US options & Greeks, macro & economic events, calendars, US Treasury & bonds, insider trades, news/tweet sentiment, technicals, and screener. |
 | **Massive / Polygon MCP (Official)** | `[US]` | `freemium` | `Hosted mcp.massive.com or local` | US equities, options, FX, crypto market data. |

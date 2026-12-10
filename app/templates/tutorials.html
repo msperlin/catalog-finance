@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ catalog.tutorials.title }} · {{ catalog.meta.title }}</title>
+  <meta name="description" content="{{ catalog.tutorials.subtitle or catalog.meta.description }}" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="alternate" type="application/json" href="/tutorials.json" title="Beginner Tutorials (JSON)" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #12192e;
+      --surface-2: #18223d;
+      --border: #263356;
+      --text: #e6ecf8;
+      --muted: #9aa8c7;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --green: #059669;
+        --amber: #d97706;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12em 0.36em;
+      border-radius: 4px;
+    }
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0.7rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .nav-brand {
+      font-weight: 700; font-size: 1rem; letter-spacing: -0.02em;
+      color: var(--text); display: inline-flex; align-items: center; gap: 0.45rem;
+    }
+    .nav-brand:hover { text-decoration: none; color: var(--accent); }
+    .nav-brand-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block;
+    }
+    .nav-links {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem;
+      font-size: 0.87rem;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active-link { color: var(--text); text-decoration: none; }
+    .nav-links a.active-link { font-weight: 600; color: var(--accent); }
+    .nav-links a.nav-pill {
+      font-family: var(--mono); font-size: 0.78rem;
+      padding: 0.2rem 0.55rem; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .nav-links a.nav-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-btn {
+      font-family: var(--sans); font-size: 0.82rem; font-weight: 600;
+      padding: 0.28rem 0.72rem; border-radius: 999px;
+      background: var(--accent); color: #fff !important; border: 1px solid var(--accent);
+      display: inline-flex; align-items: center;
+    }
+    .nav-btn:hover { opacity: 0.9; text-decoration: none; }
+
+    .wrap { max-width: 920px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+    .page-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+      border-bottom: 1px solid var(--border); padding-bottom: 0.55rem; margin-bottom: 1rem;
+    }
+    .page-head h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .topic-links { font-size: 0.82rem; font-family: var(--mono); display: flex; gap: 0.65rem; }
+    .intro-box {
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem;
+      margin: 0 0 1.4rem;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    .intro-box strong { color: var(--text); }
+
+    /* Tutorial selector tabs */
+    .tut-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+    .tut-tab {
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .tut-tab:hover { border-color: var(--accent); color: var(--text); }
+    .tut-tab.active {
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .tut-panel { display: none; }
+    .tut-panel.active { display: block; }
+    .tut-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem 1.4rem;
+    }
+    .tut-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .tut-header h2 { margin: 0; font-size: 1.3rem; }
+    .tut-badge {
+      font-family: var(--mono); font-size: 0.74rem;
+      padding: 0.16rem 0.55rem; border-radius: 999px;
+      color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 55%, var(--border));
+      background: color-mix(in srgb, var(--green) 10%, var(--surface-2));
+    }
+    .tut-summary { margin: 0 0 1.25rem; color: var(--muted); font-size: 0.94rem; }
+
+    .step-list { display: flex; flex-direction: column; gap: 1rem; }
+    .step-item {
+      background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+    .step-item h3 { margin: 0 0 0.35rem; font-size: 1rem; color: var(--text); }
+    .step-item p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .step-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+    .step-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .step-link:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+      text-decoration: none;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin-top: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .code-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.35rem 0.75rem;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+    }
+    .copy-btn {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--green); color: var(--green); }
+    .code-wrap pre {
+      margin: 0;
+      padding: 0.85rem 0.95rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .code-wrap pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .tips-box {
+      margin-top: 1.25rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--green) 8%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--green) 35%, var(--border));
+    }
+    .tips-box h3 { margin: 0 0 0.45rem; font-size: 0.92rem; color: var(--green); }
+    .tips-box ul { margin: 0; padding-left: 1.15rem; font-size: 0.87rem; color: var(--muted); }
+    .tips-box li { margin-bottom: 0.3rem; }
+
+    .next-cta {
+      margin-top: 1.75rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-family: var(--sans); font-size: 0.86rem; font-weight: 600;
+      padding: 0.48rem 1rem; border-radius: 8px;
+      background: var(--accent); color: #fff; border: 1px solid var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.92; text-decoration: none; }
+
+    footer {
+      margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.84rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+    }
+  </style>
+</head>
+<body id="top">
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="/">
+        <span class="nav-brand-dot" aria-hidden="true"></span>
+        {{ catalog.meta.title }}
+      </a>
+      <div class="nav-links">
+        <a class="nav-btn" href="/">Find Data Sources</a>
+        <a href="/?browse=1">Browse data</a>
+        <a href="/concepts">Concepts</a>
+        <a class="active-link" href="/tutorials" aria-current="page">Tutorials</a>
+        <a href="/?browse=1#mcp-servers">MCP Servers</a>
+        <a class="nav-pill" href="/llms.txt">llms.txt</a>
+        <a class="nav-pill" href="/catalog.json">JSON</a>
+        <a class="nav-pill" href="/api/sources">API</a>
+        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap" id="tutorials" aria-labelledby="tutorials-heading">
+    <div class="page-head">
+      <h1 id="tutorials-heading">{{ catalog.tutorials.title }}</h1>
+      <div class="topic-links">
+        <a href="/tutorials.json">.json</a>
+      </div>
+    </div>
+    {% if catalog.tutorials.subtitle %}
+    <div class="intro-box">
+      <strong>Start here:</strong> {{ catalog.tutorials.subtitle }}
+    </div>
+    {% endif %}
+
+    <div class="tut-tabs" role="tablist" aria-label="Choose a tutorial">
+      {% for tut in catalog.tutorials.tutorials %}
+      <button type="button"
+        class="tut-tab {% if loop.first %}active{% endif %}"
+        role="tab"
+        aria-selected="{{ 'true' if loop.first else 'false' }}"
+        data-tut="{{ tut.slug }}">
+        {{ tut.title }}
+      </button>
+      {% endfor %}
+    </div>
+
+    {% for tut in catalog.tutorials.tutorials %}
+    <section class="tut-panel {% if loop.first %}active{% endif %}" id="{{ tut.slug }}" data-tut-panel="{{ tut.slug }}">
+      <article class="tut-card">
+        <div class="tut-header">
+          <h2>{{ tut.title }}</h2>
+          {% if tut.audience %}<span class="tut-badge">{{ tut.audience }}</span>{% endif %}
+        </div>
+        <p class="tut-summary">{{ tut.summary }}</p>
+
+        <div class="step-list">
+          {% for step in tut.steps %}
+          <div class="step-item">
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.explanation }}</p>
+            {% if step.links %}
+            <div class="step-links">
+              {% for link in step.links %}
+              <a class="step-link" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }} &nearr;</a>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% if step.code %}
+            <div class="code-wrap">
+              <div class="code-bar">
+                <span>{{ step.lang or 'example' }}</span>
+                <button type="button" class="copy-btn">Copy</button>
+              </div>
+              <pre><code>{{ step.code.strip() }}</code></pre>
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if tut.tips %}
+        <div class="tips-box">
+          <h3>Helpful beginner tips</h3>
+          <ul>
+            {% for tip in tut.tips %}<li>{{ tip }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </article>
+    </section>
+    {% endfor %}
+
+    <div class="next-cta">
+      <span>Ready to try a specific dataset? Every entry in the catalog includes copy-paste Python, R, and MCP examples.</span>
+      <a class="btn-primary" href="/?browse=1">Browse data sources &rarr;</a>
+    </div>
+
+    <footer>
+      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
+      <span><a href="/">Find Data Sources</a> · <a href="/?browse=1">Browse Catalog</a> · <a href="/concepts">Concepts</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll(".tut-tab"));
+    const panels = Array.from(document.querySelectorAll(".tut-panel"));
+
+    function activateTutorial(slug) {
+      if (!panels.some((p) => p.dataset.tutPanel === slug)) return;
+      tabs.forEach((t) => {
+        const on = t.dataset.tut === slug;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      panels.forEach((p) => p.classList.toggle("active", p.dataset.tutPanel === slug));
+    }
+
+    tabs.forEach((t) => {
+      t.addEventListener("click", () => {
+        activateTutorial(t.dataset.tut);
+        history.replaceState(null, "", "#" + t.dataset.tut);
+      });
+    });
+
+    if (window.location.hash) {
+      activateTutorial(window.location.hash.slice(1));
+    }
+
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".copy-btn");
+      if (!btn) return;
+      const code = btn.closest(".code-wrap")?.querySelector("pre code")?.textContent || "";
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 1600);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>

@@ -16,10 +16,21 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
     root = data_dir or DEFAULT_DATA_DIR
     meta_raw = yaml.safe_load((root / "meta.yaml").read_text(encoding="utf-8"))
 
+    examples_path = root / "examples.yaml"
+    examples_raw: dict[str, Any] = (
+        yaml.safe_load(examples_path.read_text(encoding="utf-8")) or {}
+        if examples_path.exists()
+        else {}
+    )
+
     topics: list[Topic] = []
     topics_dir = root / "topics"
     for path in sorted(topics_dir.glob("*.yaml")):
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for src in raw.get("sources", []):
+            src_id = src.get("id")
+            if src_id and src_id in examples_raw and not src.get("examples"):
+                src["examples"] = examples_raw[src_id]
         topics.append(Topic.model_validate(raw))
     topics.sort(key=lambda t: t.order)
 
@@ -30,13 +41,20 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
         else {}
     )
 
+    tutorials_path = root / "tutorials.yaml"
+    tutorials_raw = (
+        yaml.safe_load(tutorials_path.read_text(encoding="utf-8"))
+        if tutorials_path.exists()
+        else {}
+    )
+
     return Catalog.model_validate(
         {
             "meta": meta_raw["meta"],
             "routing": meta_raw.get("routing", []),
             "topics": [t.model_dump() for t in topics],
             "concepts": concepts_raw or {},
-            "crosswalk": meta_raw.get("crosswalk", []),
+            "tutorials": tutorials_raw or {},
             "mcp_servers": meta_raw.get("mcp_servers", []),
         }
     )

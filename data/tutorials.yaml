@@ -1,0 +1,184 @@
+title: "Beginner Tutorials: Python, R & AI Agents (MCP)"
+subtitle: "New to programming? Follow these short, copy-paste guides to download your first financial dataset in under 5 minutes — no prior coding experience required."
+
+tutorials:
+  - slug: "python"
+    title: "1. Downloading Data with Python"
+    audience: "No coding experience needed · 5 minutes"
+    summary: "Python is the most popular free tool for downloading financial data into spreadsheets (CSV or Excel). You can run it on your computer or directly in your web browser with Google Colab."
+    steps:
+      - title: "Step 1 — Open a place to run Python"
+        explanation: "The easiest way (zero installation): open Google Colab in your browser, sign in with Google, and click 'New Notebook'. To run on your own computer instead, install Python and open VS Code or Positron."
+        links:
+          - label: "Open Google Colab (no install)"
+            url: "https://colab.research.google.com/"
+          - label: "Download Python"
+            url: "https://www.python.org/downloads/"
+          - label: "Download VS Code"
+            url: "https://code.visualstudio.com/"
+          - label: "Download Positron"
+            url: "https://positron.posit.co/"
+        code: ""
+        lang: ""
+      - title: "Step 2 — Install a data package (run once)"
+        explanation: "Packages are free add-ons that know how to talk to financial websites. Type this command into a terminal (or put an exclamation mark ! in front of it in Google Colab) and press Enter:"
+        code: |
+          pip install yfinance pandas openpyxl
+        lang: "bash"
+      - title: "Step 3 — Copy, paste, and run your first download"
+        explanation: "Every line starting with # is a plain-English note that Python ignores. This script downloads 2024 daily prices for Apple (AAPL) and Petrobras (PETR4.SA) and saves them to an Excel file:"
+        code: |
+          import yfinance as yf
+
+          # Download daily prices for Apple and Petrobras
+          data = yf.download(["AAPL", "PETR4.SA"], start="2024-01-01", end="2024-12-31")
+
+          # Preview the first 5 rows on screen
+          print(data["Close"].head())
+
+          # Save to an Excel file (and CSV) you can open in Excel or Google Sheets
+          data["Close"].to_excel("stock_prices.xlsx")
+          data["Close"].to_csv("stock_prices.csv")
+        lang: "python"
+      - title: "Step 4 — Using a free API key safely (when a source asks for one)"
+        explanation: "Some sources (like Alpha Vantage or FRED) ask you to claim a free personal API key. Never share your key publicly — keep it in an environment variable or only in your own local script:"
+        links:
+          - label: "Get a free Alpha Vantage API key"
+            url: "https://www.alphavantage.co/support/#api-key"
+        code: |
+          import os, requests
+
+          # Replace 'demo' with your own free key (IBM works with 'demo' so you can test right now!)
+          api_key = os.getenv("ALPHAVANTAGE_API_KEY", "demo")
+          url = f"https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=IBM&apikey={api_key}"
+          data = requests.get(url).json()
+          print(list(data["Time Series (Daily)"].items())[:3])
+        lang: "python"
+    tips:
+      - "If you see 'ModuleNotFoundError: No module named ...', it just means that package is not installed yet — run `pip install <package-name>`."
+      - "In Google Colab, click the folder icon on the left sidebar to download your saved `.xlsx` or `.csv` files to your computer."
+      - "Each data source in this catalog has a ready-to-paste Python example inside its expandable row."
+
+  - slug: "r"
+    title: "2. Downloading Data with R"
+    audience: "No coding experience needed · 5 minutes"
+    summary: "R is a free statistics language widely used in finance and economics courses. With RStudio, you get a friendly window where you can paste code, click Run, and view tables like a spreadsheet."
+    steps:
+      - title: "Step 1 — Install R and RStudio (free)"
+        explanation: "First install R from CRAN, then install RStudio Desktop (free) or Positron. Open RStudio — you will see a Console panel where you can type commands."
+        links:
+          - label: "Download R (CRAN)"
+            url: "https://cran.r-project.org/"
+          - label: "Download RStudio Desktop"
+            url: "https://posit.co/download/rstudio-desktop/"
+          - label: "Download Positron"
+            url: "https://positron.posit.co/"
+        code: ""
+        lang: ""
+      - title: "Step 2 — Install a package (run once)"
+        explanation: "Just like phone apps, you install an R package once and then load it whenever you need it. Paste this into the RStudio Console and press Enter:"
+        code: |
+          install.packages(c("yfR", "GetBCBData"))
+        lang: "r"
+      - title: "Step 3 — Download your first dataset and view it like Excel"
+        explanation: "In R, the arrow `<-` simply means 'save this result under a name'. Click File → New File → R Script, paste the code below, select all lines, and click Run:"
+        code: |
+          library(yfR)
+
+          # Download 2024 daily prices for Apple and Petrobras
+          prices <- yf_get(
+            tickers = c("AAPL", "PETR4.SA"),
+            first_date = "2024-01-01",
+            last_date = "2024-12-31"
+          )
+
+          # Open an Excel-like table viewer inside RStudio
+          View(prices)
+
+          # Save to a CSV file you can open in Excel
+          write.csv(prices, "stock_prices.csv", row.names = FALSE)
+        lang: "r"
+      - title: "Step 4 — Example: Brazil Selic interest rate from BCB"
+        explanation: "Many Brazilian datasets need zero signup or API keys. Here is how to pull the official Selic rate from Banco Central do Brasil:"
+        code: |
+          library(GetBCBData)
+
+          # Series 432 = Brazil Selic target rate (% per year)
+          selic <- gbcbd_get_series(
+            id = c(selic = 432),
+            first.date = "2020-01-01"
+          )
+          head(selic)
+        lang: "r"
+    tips:
+      - "Not sure where R saved your CSV file? Run `getwd()` in the Console to see the exact folder path."
+      - "If a line starts with `#`, R ignores it — those are just helpful comments for humans."
+      - "In RStudio, press Ctrl+Enter (Windows/Linux) or Cmd+Enter (Mac) to run the current line of code."
+
+  - slug: "mcp"
+    title: "3. Using MCP Servers with AI Agents (No Coding!)"
+    audience: "Zero coding required · Works with Claude Desktop, Cursor & Antigravity"
+    summary: "An MCP (Model Context Protocol) server is like a live data plugin for your AI assistant. Once connected, you simply ask questions in plain English or Portuguese and the AI fetches official data directly from CVM, BCB, Tesouro Direto, or SEC EDGAR."
+    steps:
+      - title: "Step 1 — Install `uv` once (lets your AI run data plugins automatically)"
+        explanation: "Most financial MCP servers launch with `uvx`, which downloads and runs the plugin in an isolated sandbox automatically. Open your terminal (PowerShell on Windows, Terminal on Mac/Linux) and run this one-time installer:"
+        links:
+          - label: "Official uv Installation Guide"
+            url: "https://docs.astral.sh/uv/getting-started/installation/"
+        code: |
+          # macOS / Linux:
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+
+          # Windows (PowerShell):
+          powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+        lang: "bash"
+      - title: "Step 2 — Add financial MCP servers to your AI app"
+        explanation: "Open your AI client's MCP configuration file (for Claude Desktop: Settings → Developer → Edit Config; for Cursor: Settings → MCP; for Antigravity: MCP config) and paste the servers you want:"
+        links:
+          - label: "Download Claude Desktop"
+            url: "https://claude.com/download"
+          - label: "Download Cursor"
+            url: "https://cursor.com/"
+          - label: "cvm-mcp (GitHub)"
+            url: "https://github.com/msperlin/cvm-mcp"
+          - label: "bcb-mcp (GitHub)"
+            url: "https://github.com/msperlin/bcb-mcp"
+          - label: "tesourodireto-mcp (GitHub)"
+            url: "https://github.com/msperlin/tesourodireto-mcp"
+        code: |
+          {
+            "mcpServers": {
+              "cvm-mcp": {
+                "command": "uvx",
+                "args": ["cvm-mcp"]
+              },
+              "bcb-mcp": {
+                "command": "uvx",
+                "args": ["bcb-mcp", "--stdio"]
+              },
+              "tesourodireto-mcp": {
+                "command": "uvx",
+                "args": ["tesourodireto-mcp"]
+              },
+              "sec-edgar-mcp": {
+                "command": "uvx",
+                "args": ["sec-edgar-mcp"],
+                "env": {
+                  "SEC_EDGAR_USER_AGENT": "Your Name your.email@example.com"
+                }
+              }
+            }
+          }
+        lang: "json"
+      - title: "Step 3 — Restart your AI app and ask questions in plain language"
+        explanation: "After restarting, your AI assistant automatically sees the new data tools. Just ask normal research questions like:"
+        code: |
+          • "Using cvm-mcp, get Petrobras's annual net revenue and net income for the last 5 years and export a clean markdown table."
+          • "Using bcb-mcp, compare Brazil's Selic rate and IPCA 12-month inflation from 2020 to today."
+          • "Using tesourodireto-mcp, show the current real yield curve for Tesouro IPCA+ bonds."
+          • "Using sec-edgar-mcp, extract Apple's revenue, net income, and total debt from its last 3 10-K filings."
+        lang: "text"
+    tips:
+      - "Always ask the AI to include the exact source, series code, and filing date so you can verify and cite every number."
+      - "If a tool asks for `SEC_EDGAR_USER_AGENT`, replace the placeholder with your own name and email — the US SEC requires this to identify automated requests (no password or signup needed)."
+      - "You can combine MCP servers with this catalog's `/llms.txt` endpoint so your agent always knows which official dataset to query."

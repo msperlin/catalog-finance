@@ -1,0 +1,895 @@
+# Beginner-friendly quick-start examples for every data source in the catalog.
+# Keyed by DataSource.id; attached automatically by app/loader.py.
+
+# --- 1. Equities ---
+yahoo-finance:
+  python: |
+    # Install once: pip install yfinance
+    import yfinance as yf
+
+    # Download daily prices for Apple (US) and Petrobras (Brazil)
+    df = yf.download(["AAPL", "PETR4.SA"], start="2024-01-01")
+    print(df["Close"].head())
+  r: |
+    # Install once: install.packages("yfR")
+    library(yfR)
+
+    # Download daily prices and adjusted returns
+    df <- yf_get(tickers = c("AAPL", "PETR4.SA"), first_date = "2024-01-01")
+    head(df)
+  mcp: |
+    Ask your AI agent (with mcp-server-yfinance installed):
+    "Download monthly adjusted closing prices for AAPL and PETR4.SA for 2024 and compute their cumulative returns."
+
+stooq:
+  python: |
+    # Install once: pip install pandas
+    import pandas as pd
+
+    # Direct CSV download — no API key and no special library needed
+    url = "https://stooq.com/q/d/l/?s=aapl.us&i=d"
+    df = pd.read_csv(url)
+    print(df.tail())
+  r: |
+    # Uses built-in R — no extra packages required
+    df <- read.csv("https://stooq.com/q/d/l/?s=aapl.us&i=d")
+    tail(df)
+
+b3-market-data:
+  python: |
+    # Install once: pip install b3fileparser pandas
+    # First download the annual COTAHIST ZIP from b3.com.br (Market Data -> Historical Quotes)
+    from b3fileparser import b3parser
+
+    df = b3parser.read_b3_file("COTAHIST_A2024.TXT")
+    print(df[["DATA_DE_PREGAO", "CODIGO_DE_NEGOCIACAO", "PRECO_ULTIMO_NEGOCIO"]].head())
+  r: |
+    # Install once: install.packages("rb3")
+    library(rb3)
+
+    # Download and read B3 official historical quotes (COTAHIST)
+    fetch_marketdata("b3-cotahist-yearly", year = 2024)
+    df <- cotahist_get("yearly") |> head(10) |> dplyr::collect()
+    print(df)
+
+sec-index-composition:
+  python: |
+    # Install once: pip install edgartools
+    from edgar import Company, set_identity
+
+    # Tell the SEC who you are (required, no signup needed)
+    set_identity("Your Name your.email@example.com")
+
+    # iShares Trust (CIK 0001100663) files Form NPORT-P for IVV (S&P 500) and IWB (Russell 1000)
+    filings = Company("0001100663").get_filings(form="NPORT-P")
+    print(filings.head(5))
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # List recent Form NPORT-P filings for iShares Trust (S&P 500 / Russell 1000 ETFs)
+    req <- request("https://data.sec.gov/submissions/CIK0001100663.json") |>
+      req_user_agent("Your Name your.email@example.com")
+    sub <- req_perform(req) |> resp_body_json()
+    head(unlist(sub$filings$recent$form), 15)
+  mcp: |
+    Ask your AI agent (with sec-edgar-mcp):
+    "Find the latest Form NPORT-P filing for iShares Trust (CIK 0001100663) and list the top 10 holdings by portfolio weight."
+
+brapi:
+  python: |
+    # Install once: pip install requests
+    import requests
+
+    # Get a free token at brapi.dev (PETR4, MGLU3, VALE3, ITUB4 work without a token)
+    r = requests.get("https://brapi.dev/api/quote/PETR4")
+    quote = r.json()["results"][0]
+    print(quote["symbol"], quote["regularMarketPrice"])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch a live/delayed quote for Petrobras (PETR4)
+    res <- request("https://brapi.dev/api/quote/PETR4") |>
+      req_perform() |> resp_body_json()
+    res$results[[1]][c("symbol", "regularMarketPrice")]
+
+alpha-vantage:
+  python: |
+    # Install once: pip install requests
+    import requests
+
+    # Replace 'demo' with your free key from alphavantage.co
+    url = "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=IBM&apikey=demo"
+    data = requests.get(url).json()
+    print(list(data["Time Series (Daily)"].items())[:3])
+  r: |
+    # Install once: install.packages("alphavantager")
+    library(alphavantager)
+
+    # Replace 'demo' with your free API key from alphavantage.co
+    av_api_key("demo")
+    df <- av_get(symbol = "IBM", av_fun = "TIME_SERIES_DAILY")
+    head(df)
+  mcp: |
+    Connect the remote MCP server https://mcp.alphavantage.co/mcp and ask:
+    "Fetch daily prices and 50-day moving average for MSFT over the last 3 months."
+
+eodhd:
+  python: |
+    # Install once: pip install pandas requests
+    import pandas as pd, requests
+
+    # 'demo' works out of the box for AAPL.US, TSLA.US, VTI.US, EURUSD.FOREX, BTC-USD.CC
+    token = "demo"
+    prices = pd.read_csv(f"https://eodhd.com/api/eod/AAPL.US?api_token={token}&fmt=csv")
+    fund = requests.get(f"https://eodhd.com/api/fundamentals/AAPL.US?api_token={token}&fmt=json").json()
+    news = requests.get(f"https://eodhd.com/api/news?s=AAPL.US&limit=3&api_token={token}&fmt=json").json()
+    print(prices.tail(3))
+    print("Sector:", fund["General"]["Sector"], "| Latest headline:", news[0]["title"])
+  r: |
+    # Uses built-in R + jsonlite (AAPL.US works with api_token=demo)
+    library(jsonlite)
+    prices <- read.csv("https://eodhd.com/api/eod/AAPL.US?api_token=demo&fmt=csv")
+    news <- fromJSON("https://eodhd.com/api/news?s=AAPL.US&limit=3&api_token=demo&fmt=json")
+    tail(prices, 3)
+    news[, c("date", "title")]
+  mcp: |
+    Connect the official EODHD MCP (https://mcp.eodhd.com/v2/mcp or /v1/mcp?apikey=YOUR_KEY) and ask:
+    "Fetch EOD prices, fundamentals, latest news sentiment, and options IV for AAPL.US (or PETR4.SA)."
+
+massive-polygon:
+  python: |
+    # Install once: pip install requests
+    import os, requests
+
+    # Set your free API key from massive.com (formerly polygon.io)
+    key = os.getenv("POLYGON_API_KEY", "YOUR_API_KEY")
+    url = f"https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2024-01-01/2024-01-31?apiKey={key}"
+    bars = requests.get(url).json().get("results", [])
+    print(bars[:3])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    key <- Sys.getenv("POLYGON_API_KEY", "YOUR_API_KEY")
+    url <- sprintf("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2024-01-01/2024-01-31?apiKey=%s", key)
+    res <- request(url) |> req_perform() |> resp_body_json()
+    head(res$results, 3)
+  mcp: |
+    Ask your AI agent (with mcp.massive.com):
+    "Get daily OHLCV bars and split history for NVDA during 2024."
+
+# --- 2. Corporate Filings ---
+sec-edgar:
+  python: |
+    # Install once: pip install edgartools
+    from edgar import Company, set_identity
+
+    # Tell the SEC your name & email (required, free, no signup)
+    set_identity("Your Name your.email@example.com")
+
+    # Download Apple's latest annual 10-K financials
+    apple = Company("AAPL")
+    print(apple.get_financials().income_statement())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch Apple's official XBRL company facts JSON (CIK 0000320193)
+    req <- request("https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json") |>
+      req_user_agent("Your Name your.email@example.com")
+    facts <- req_perform(req) |> resp_body_json()
+    names(facts$facts$`us-gaap`)[1:10]
+  mcp: |
+    Ask your AI agent (with sec-edgar-mcp):
+    "Pull Apple's (AAPL) revenue, net income, and total assets from its last 3 annual 10-K filings."
+
+sec-events-governance-ownership:
+  python: |
+    # Install once: pip install edgartools
+    from edgar import Company, set_identity
+
+    set_identity("Your Name your.email@example.com")
+
+    # List recent Form 4 insider trades and DEF 14A proxy statements for Apple
+    apple = Company("AAPL")
+    print(apple.get_filings(form="4").head(5))
+    print(apple.get_filings(form="DEF 14A").head(3))
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Filter Apple's recent SEC submissions for 8-K material events and Form 4 insider trades
+    req <- request("https://data.sec.gov/submissions/CIK0000320193.json") |>
+      req_user_agent("Your Name your.email@example.com")
+    sub <- req_perform(req) |> resp_body_json()
+    forms <- unlist(sub$filings$recent$form)
+    head(forms[forms %in% c("8-K", "4", "DEF 14A")], 10)
+  mcp: |
+    Ask your AI agent (with sec-edgar-mcp):
+    "Summarize the most recent Form 8-K material events and Form 4 insider transactions for Microsoft (MSFT)."
+
+sec-capital-raising-private-markets:
+  python: |
+    # Install once: pip install edgartools
+    from edgar import get_filings, set_identity
+
+    set_identity("Your Name your.email@example.com")
+
+    # Browse recent IPO registration statements (Form S-1) and private placements (Form D)
+    s1_filings = get_filings(form="S-1")
+    print(s1_filings.head(5))
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Search recent Form S-1 (IPO) filings via the SEC EDGAR full-text search API
+    req <- request("https://efts.sec.gov/LATEST/search-index?forms=S-1&dateRange=custom&startdt=2024-01-01") |>
+      req_user_agent("Your Name your.email@example.com")
+    res <- req_perform(req) |> resp_body_json()
+    res$hits$total$value
+  mcp: |
+    Ask your AI agent (with sec-edgar-mcp):
+    "Find recent Form S-1 IPO filings and summarize the offering size and main risk factors."
+
+cvm-open-data:
+  python: |
+    # Install once: pip install pandas
+    import io, zipfile, requests, pandas as pd
+
+    # Download official 2024 Brazilian public company annual filings (DFP) directly from CVM
+    url = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2024.zip"
+    zf = zipfile.ZipFile(io.BytesIO(requests.get(url).content))
+    df = pd.read_csv(zf.open("dfp_cia_aberta_DRE_con_2024.csv"), sep=";", encoding="latin1")
+    print(df[["DENOM_CIA", "DS_CONTA", "VL_CONTA"]].head())
+  r: |
+    # Install once: install.packages("GetDFPData2")
+    library(GetDFPData2)
+
+    # Download Petrobras (CD_CVM = 9512) consolidated income statements (DRE)
+    dfp <- get_dfp_data(companies_cvm_codes = 9512, first_year = 2022, last_year = 2024, type_docs = "DRE")
+    head(dfp$`DF Consolidado - Demonstração do Resultado`)
+  mcp: |
+    Ask your AI agent (with cvm-mcp):
+    "Using cvm-mcp, get Petrobras's annual net revenue, EBITDA, and net income from 2020 to 2024."
+
+rfb-cnpj:
+  python: |
+    # Install once: pip install rfbpy
+    import rfbpy
+
+    # Download and query Brazil's official Receita Federal company registry (CNPJ)
+    # See github.com/msperlin/rfbpy for full bulk SQLite/Parquet pipeline options
+    print(dir(rfbpy))
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Look up a single Brazilian company by CNPJ via BrasilAPI (backed by RFB open data)
+    res <- request("https://brasilapi.com.br/api/cnpj/v1/33000167000101") |>
+      req_perform() |> resp_body_json()
+    res[c("razao_social", "uf", "cnae_fiscal_descricao")]
+
+simfin:
+  python: |
+    # Install once: pip install simfin
+    import simfin as sf
+
+    # Replace with your free API key from simfin.com
+    sf.set_api_key("YOUR_SIMFIN_API_KEY")
+    sf.set_data_dir("~/simfin_data/")
+    income = sf.load_income(variant="annual", market="us")
+    print(income[["Revenue", "Net Income"]].head())
+  r: |
+    # Install once: install.packages("simfinapi")
+    library(simfinapi)
+
+    # Set your free API key from simfin.com
+    sfa_set_api_key("YOUR_SIMFIN_API_KEY")
+    df <- sfa_get_statement("AAPL", statement = "pl", period = "fy")
+    head(df)
+
+# --- 3. Fixed Income ---
+tesouro-direto-anbima:
+  python: |
+    # Install once: pip install pyield
+    import pyield as yd
+
+    # Download Brazil's latest sovereign bond yield curve (ANBIMA / Tesouro)
+    df = yd.ntnb.data("2024-12-20")
+    print(df.head())
+  r: |
+    # Install once: install.packages("GetTDData")
+    library(GetTDData)
+
+    # Download Tesouro IPCA+ (NTN-B) historical prices and yields
+    df <- td_get2(asset_codes = "NTN-B", first_year = 2023, last_year = 2024)
+    head(df)
+  mcp: |
+    Ask your AI agent (with tesourodireto-mcp):
+    "Show today's Tesouro IPCA+ and Tesouro Prefixado rates and plot the real yield curve."
+
+us-treasury-fiscal-data:
+  python: |
+    # Install once: pip install requests pandas
+    import requests, pandas as pd
+
+    # Official US Treasury average interest rates — zero signup or API key
+    url = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?page[size]=10"
+    df = pd.DataFrame(requests.get(url).json()["data"])
+    print(df[["record_date", "security_desc", "avg_interest_rate_amt"]].head())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    url <- "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?page[size]=10"
+    res <- request(url) |> req_perform() |> resp_body_json()
+    res$data[[1]][c("record_date", "security_desc", "avg_interest_rate_amt")]
+
+ny-fed-markets:
+  python: |
+    # Install once: pip install requests pandas
+    import requests, pandas as pd
+
+    # Fetch the last 10 days of SOFR (Secured Overnight Financing Rate) from the NY Fed
+    url = "https://markets.newyorkfed.org/api/rates/secured/sofr/last/10.json"
+    df = pd.DataFrame(requests.get(url).json()["refRates"])
+    print(df[["effectiveDate", "percentRate"]].head())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch latest SOFR reference rates from the NY Fed Markets API
+    res <- request("https://markets.newyorkfed.org/api/rates/secured/sofr/last/10.json") |>
+      req_perform() |> resp_body_json()
+    res$refRates[[1]][c("effectiveDate", "percentRate")]
+
+bis-ecb-sdmx:
+  python: |
+    # Install once: pip install pandas
+    import pandas as pd
+
+    # Download Euro-to-USD daily exchange rate directly as CSV from the ECB Data Portal
+    url = "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?lastNObservations=10&format=csvdata"
+    df = pd.read_csv(url)
+    print(df[["TIME_PERIOD", "OBS_VALUE"]])
+  r: |
+    # Uses built-in R — direct CSV from the ECB SDMX API
+    url <- "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?lastNObservations=10&format=csvdata"
+    df <- read.csv(url)
+    df[, c("TIME_PERIOD", "OBS_VALUE")]
+
+# --- 4. Macro & Central Banks ---
+bcb-sgs-olinda:
+  python: |
+    # Install once: pip install python-bcb
+    from bcb import sgs
+
+    # Series 432 = Selic target rate (% p.a.); 433 = monthly IPCA inflation (%)
+    df = sgs.get({"selic": 432, "ipca": 433}, start="2020-01-01")
+    print(df.tail())
+  r: |
+    # Install once: install.packages("GetBCBData")
+    library(GetBCBData)
+
+    # Download Brazil's Selic target rate (432) and IPCA inflation (433)
+    df <- gbcbd_get_series(id = c(selic = 432, ipca = 433), first.date = "2020-01-01")
+    tail(df)
+  mcp: |
+    Ask your AI agent (with bcb-mcp):
+    "Get Brazil's Selic rate, 12-month IPCA inflation, and USD/BRL exchange rate since 2020 and calculate the ex-post real interest rate."
+
+fred:
+  python: |
+    # Install once: pip install pandas
+    import pandas as pd
+
+    # Easiest method: direct CSV URL (no API key needed!)
+    # FEDFUNDS = Federal Funds Rate; CPIAUCSL = US CPI; DGS10 = 10-Year Treasury yield
+    df = pd.read_csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS")
+    print(df.tail())
+  r: |
+    # Easiest method: direct CSV URL (no API key or extra packages needed!)
+    df <- read.csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS")
+    tail(df)
+  mcp: |
+    Ask your AI agent (with FRED MCP):
+    "Fetch US 10-year Treasury yield (DGS10) and 2-year yield (DGS2) since 2019 and check when the yield curve inverted."
+
+ipea-ibge-sidra:
+  python: |
+    # Install once: pip install ipeadatapy
+    import ipeadatapy as ipea
+
+    # Search Brazilian macro series in IPEADATA and download one
+    series = ipea.timeseries("BM12_TJOVER12", yearGreaterThan=2020)
+    print(series.tail())
+  r: |
+    # Install once: install.packages("ipeadatar")
+    library(ipeadatar)
+
+    # Download monthly Selic Over rate from IPEADATA
+    df <- ipeadata("BM12_TJOVER12")
+    tail(df)
+
+world-bank-imf-oecd:
+  python: |
+    # Install once: pip install wbgapi
+    import wbgapi as wb
+
+    # NY.GDP.MKTP.KD.ZG = Annual GDP growth (%) for Brazil and USA
+    df = wb.data.DataFrame("NY.GDP.MKTP.KD.ZG", ["BRA", "USA"], time=range(2018, 2025))
+    print(df)
+  r: |
+    # Install once: install.packages("WDI")
+    library(WDI)
+
+    # Download World Bank annual GDP growth (%) for Brazil and USA
+    df <- WDI(country = c("BR", "US"), indicator = "NY.GDP.MKTP.KD.ZG", start = 2018)
+    head(df)
+
+us-bls:
+  python: |
+    # Install once: pip install requests
+    import requests
+
+    # CUUR0000SA0 = US All-Urban Consumer Price Index (v1 API needs no key)
+    r = requests.post(
+        "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+        json={"seriesid": ["CUUR0000SA0"], "startyear": "2023", "endyear": "2024"},
+    ).json()
+    print(r["Results"]["series"][0]["data"][:3])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Query US CPI (CUUR0000SA0) from the Bureau of Labor Statistics public API
+    res <- request("https://api.bls.gov/publicAPI/v1/timeseries/data/") |>
+      req_body_json(list(seriesid = list("CUUR0000SA0"), startyear = "2023", endyear = "2024")) |>
+      req_perform() |> resp_body_json()
+    res$Results$series[[1]]$data[[1]]
+
+# --- 5. Funds, ETFs & FIIs ---
+cvm-funds-fiis:
+  python: |
+    # Install once: pip install pandas requests
+    import io, zipfile, requests, pandas as pd
+
+    # Download monthly CVM daily fund NAV/quota table (example: Jan 2025)
+    url = "https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_202501.zip"
+    zf = zipfile.ZipFile(io.BytesIO(requests.get(url).content))
+    df = pd.read_csv(zf.open("inf_diario_fi_202501.csv"), sep=";", nrows=10)
+    print(df[["CNPJ_FUNDO_CLASSE", "DT_COMPTC", "VL_QUOTA", "VL_PATRIM_LIQ"]].head())
+  r: |
+    # Install once: install.packages("GetCVMData")
+    library(GetCVMData)
+
+    # Download Brazilian investment fund or FII regulatory reports from CVM
+    # See github.com/msperlin/GetCVMData for available dataset functions
+    help(package = "GetCVMData")
+  mcp: |
+    Ask your AI agent (with cvm-mcp):
+    "Using cvm-mcp, list the largest Brazilian FIIs by net asset value and show their latest monthly dividend yield."
+
+sec-13f-nport:
+  python: |
+    # Install once: pip install edgartools
+    from edgar import Company, set_identity
+
+    set_identity("Your Name your.email@example.com")
+
+    # Download Berkshire Hathaway's latest 13F-HR institutional stock holdings
+    filing = Company("BRK-A").get_filings(form="13F-HR").latest()
+    print(filing.obj().infotable.head(10))
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # List Berkshire Hathaway's (CIK 0001067983) Form 13F-HR filings
+    req <- request("https://data.sec.gov/submissions/CIK0001067983.json") |>
+      req_user_agent("Your Name your.email@example.com")
+    sub <- req_perform(req) |> resp_body_json()
+    forms <- unlist(sub$filings$recent$form)
+    head(forms[forms == "13F-HR"], 5)
+  mcp: |
+    Ask your AI agent (with sec-edgar-mcp):
+    "Retrieve Berkshire Hathaway's latest Form 13F-HR holdings and list its top 10 equity positions."
+
+# --- 6. Derivatives & Commodities ---
+cboe-volatility:
+  python: |
+    # Install once: pip install pandas
+    import pandas as pd
+
+    # Direct official CSV of daily VIX volatility index since 1990 — no signup needed
+    url = "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+    vix = pd.read_csv(url)
+    print(vix.tail())
+  r: |
+    # Uses built-in R — direct official CSV from Cboe
+    vix <- read.csv("https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv")
+    tail(vix)
+  mcp: |
+    Ask your AI agent (with EODHD MCP):
+    "Fetch daily VIX closing levels for the last 12 months and highlight days where VIX exceeded 25."
+
+cftc-cot:
+  python: |
+    # Install once: pip install cot_reports
+    import cot_reports as cot
+
+    # Download CFTC Commitments of Traders (legacy futures) for 2024
+    df = cot.cot_year(year=2024, cot_report_type="legacy_fut")
+    print(df[["Market and Exchange Names", "As of Date in Form YYYY-MM-DD", "Open Interest (All)"]].head())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Query CFTC Commitments of Traders public Socrata JSON API (latest 5 rows)
+    res <- request("https://publicreporting.cftc.gov/resource/6dca-aqww.json?$limit=5") |>
+      req_perform() |> resp_body_json()
+    res[[1]][c("market_and_exchange_names", "report_date_as_yyyy_mm_dd", "open_interest_all")]
+
+b3-futures:
+  python: |
+    # Install once: pip install pyield
+    import pyield as yd
+
+    # Download B3 DI1 interest-rate futures settlement curve
+    df = yd.futures.data(date="2024-12-20", contract_code="DI1")
+    print(df.head())
+  r: |
+    # Install once: install.packages("rb3")
+    library(rb3)
+
+    # Download B3 futures settlement prices (DI1, DOL, IND)
+    df <- futures_get(first_date = "2024-12-16", last_date = "2024-12-20")
+    head(df)
+
+world-bank-pink-sheet-eia:
+  python: |
+    # Install once: pip install pandas openpyxl
+    import pandas as pd
+
+    # Download the World Bank Pink Sheet monthly commodity prices Excel workbook
+    url = "https://thedocs.worldbank.org/en/doc/5d903e848db1d1b83e0ec8f744e55570-0350012021/related/CMO-Historical-Data-Monthly.xlsx"
+    df = pd.read_excel(url, sheet_name="Monthly Prices", skiprows=4)
+    print(df.iloc[:5, :6])
+  r: |
+    # Install once: install.packages("readxl")
+    library(readxl)
+
+    url <- "https://thedocs.worldbank.org/en/doc/5d903e848db1d1b83e0ec8f744e55570-0350012021/related/CMO-Historical-Data-Monthly.xlsx"
+    tmp <- tempfile(fileext = ".xlsx")
+    download.file(url, tmp, mode = "wb")
+    df <- read_excel(tmp, sheet = "Monthly Prices", skip = 4)
+    head(df[, 1:6])
+
+# --- 7. Academic Factors ---
+ken-french:
+  python: |
+    # Install once: pip install pandas-datareader
+    import pandas_datareader.data as web
+
+    # Download Fama-French 5 Research Factors (monthly)
+    ff5 = web.DataReader("F-F_Research_Data_5_Factors_2x3", "famafrench", start="2015-01-01")[0]
+    print(ff5.tail())
+  r: |
+    # Install once: install.packages("frenchdata")
+    library(frenchdata)
+
+    # Download Fama-French 5 Research Factors (monthly)
+    ff5 <- download_french_data("Fama/French 5 Factors (2x3)")
+    head(ff5$subsets$data[[1]])
+
+nefin-usp:
+  python: |
+    # Install once: pip install pandas
+    import pandas as pd
+
+    # Download Brazilian daily risk factors (Market, SMB, HML, WML, IML) from NEFIN-USP
+    df = pd.read_csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv")
+    print(df.tail())
+  r: |
+    # Uses built-in R — direct CSV from NEFIN-USP
+    df <- read.csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv")
+    tail(df)
+
+aqr-datasets:
+  python: |
+    # Install once: pip install pandas openpyxl
+    import pandas as pd
+
+    # Download an AQR factor Excel file (e.g., Betting Against Beta) from aqr.com/Insights/Datasets
+    df = pd.read_excel("Betting_Against_Beta_Equity_Factors_Monthly.xlsx", sheet_name="BAB Factors", skiprows=18)
+    print(df.head())
+  r: |
+    # Install once: install.packages("readxl")
+    library(readxl)
+
+    # Read a downloaded AQR factor workbook from aqr.com/Insights/Datasets
+    df <- read_excel("Betting_Against_Beta_Equity_Factors_Monthly.xlsx", sheet = "BAB Factors", skip = 18)
+    head(df)
+
+open-asset-pricing:
+  python: |
+    # Install once: pip install openassetpricing
+    import openassetpricing as oap
+
+    # Download open-source empirical asset pricing anomaly portfolios
+    client = oap.OpenAP()
+    df = client.dl_port("op", "pandas", ["Size", "BM"])
+    print(df.head())
+  r: |
+    # Install once: install.packages("openassetpricing")
+    library(openassetpricing)
+
+    # List available anomaly predictors from Open Asset Pricing
+    df <- download_oap(dataset = "SignalDoc")
+    head(df)
+
+shiller-damodaran-goyal:
+  python: |
+    # Install once: pip install pandas xlrd
+    import pandas as pd
+
+    # Download Robert Shiller's US stock market & CAPE (P/E 10) dataset back to 1871
+    df = pd.read_excel("https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/ie_data.xls", sheet_name="Data", skiprows=7)
+    print(df.head())
+  r: |
+    # Install once: install.packages("readxl")
+    library(readxl)
+
+    # Download Robert Shiller's long-term US equity & CAPE dataset
+    tmp <- tempfile(fileext = ".xls")
+    download.file("https://img1.wsimg.com/blobby/go/e5e77e0b-59d1-44d9-ab25-4763ac982e53/downloads/ie_data.xls", tmp, mode = "wb")
+    df <- read_excel(tmp, sheet = "Data", skip = 7)
+    head(df)
+
+# --- 8. Crypto ---
+binance-vision:
+  python: |
+    # Install once: pip install pandas
+    import pandas as pd
+
+    # Download a monthly BTC/USDT daily OHLCV archive from data.binance.vision (no API key)
+    url = "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-12.zip"
+    cols = ["open_time", "open", "high", "low", "close", "volume", "close_time", "qav", "trades", "tbbav", "tbqav", "ignore"]
+    df = pd.read_csv(url, names=cols)
+    print(df[["open", "high", "low", "close", "volume"]].head())
+  r: |
+    # Uses built-in R — download a monthly BTC/USDT daily klines ZIP from Binance Vision
+    url <- "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-12.zip"
+    tmp <- tempfile(fileext = ".zip")
+    download.file(url, tmp, mode = "wb")
+    df <- read.csv(unzip(tmp, exdir = tempdir()), header = FALSE)
+    head(df[, 1:6])
+
+defillama:
+  python: |
+    # Install once: pip install requests pandas
+    import requests, pandas as pd
+
+    # Fetch top DeFi protocols by Total Value Locked (TVL) — zero signup
+    protocols = requests.get("https://api.llama.fi/protocols").json()
+    df = pd.DataFrame(protocols)[["name", "category", "tvl"]].head(10)
+    print(df)
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch DeFi protocols TVL from DeFiLlama (no API key required)
+    res <- request("https://api.llama.fi/protocols") |>
+      req_perform() |> resp_body_json()
+    res[[1]][c("name", "category", "tvl")]
+
+coinmetrics-coingecko:
+  python: |
+    # Install once: pip install requests
+    import requests
+
+    # Fetch current Bitcoin & Ethereum USD prices from CoinGecko's public endpoint
+    url = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd"
+    print(requests.get(url).json())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch current Bitcoin & Ethereum USD prices from CoinGecko
+    res <- request("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd") |>
+      req_perform() |> resp_body_json()
+    str(res)
+
+# --- 9. Reference & Alternative ---
+entity-identifier-crosswalk:
+  python: |
+    # Install once: pip install requests pandas
+    import requests, pandas as pd
+
+    # Official SEC Ticker <-> CIK mapping table (requires only a User-Agent email)
+    headers = {"User-Agent": "Your Name your.email@example.com"}
+    data = requests.get("https://www.sec.gov/files/company_tickers.json", headers=headers).json()
+    df = pd.DataFrame.from_dict(data, orient="index")
+    print(df.head())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Download the official SEC Ticker <-> CIK mapping table
+    req <- request("https://www.sec.gov/files/company_tickers.json") |>
+      req_user_agent("Your Name your.email@example.com")
+    res <- req_perform(req) |> resp_body_json()
+    res[[1]]
+  mcp: |
+    Ask your AI agent (with cvm-mcp):
+    "Resolve the CVM code, CNPJ, and B3 tickers for Petrobras and Vale."
+
+openfigi:
+  python: |
+    # Install once: pip install requests
+    import requests
+
+    # Map a US equity ticker to its global OpenFIGI identifier (no key needed for small queries)
+    r = requests.post(
+        "https://api.openfigi.com/v3/mapping",
+        json=[{"idType": "TICKER", "idValue": "AAPL", "exchCode": "US"}],
+    ).json()
+    print(r[0]["data"][0]["figi"], r[0]["data"][0]["name"])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Map ticker AAPL to its OpenFIGI identifier
+    res <- request("https://api.openfigi.com/v3/mapping") |>
+      req_body_json(list(list(idType = "TICKER", idValue = "AAPL", exchCode = "US"))) |>
+      req_perform() |> resp_body_json()
+    res[[1]]$data[[1]][c("figi", "name")]
+
+gleif-lei:
+  python: |
+    # Install once: pip install requests
+    import requests
+
+    # Look up Apple's Legal Entity Identifier (LEI) — free, no signup
+    r = requests.get("https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Apple%20Inc.&page[size]=1").json()
+    rec = r["data"][0]
+    print(rec["id"], rec["attributes"]["entity"]["legalName"]["name"])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Query the GLEIF public API for Apple Inc.'s Legal Entity Identifier (LEI)
+    res <- request("https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Apple%20Inc.&page[size]=1") |>
+      req_perform() |> resp_body_json()
+    res$data[[1]]$id
+
+gdelt:
+  python: |
+    # Install once: pip install requests
+    import requests
+
+    # Search recent global news articles mentioning "inflation" via GDELT DOC 2.0 API (no key)
+    url = "https://api.gdeltproject.org/api/v2/doc/doc?query=inflation&mode=ArtList&maxrecords=5&format=json"
+    articles = requests.get(url).json().get("articles", [])
+    for a in articles:
+        print(a["seendate"], "-", a["title"])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch 5 recent global news articles mentioning "inflation" from GDELT
+    url <- "https://api.gdeltproject.org/api/v2/doc/doc?query=inflation&mode=ArtList&maxrecords=5&format=json"
+    res <- request(url) |> req_perform() |> resp_body_json()
+    res$articles[[1]][c("seendate", "title")]
+
+quartr-api:
+  python: |
+    # Install once: pip install requests
+    import os, requests
+
+    # Requires a Quartr API key (quartr.com/products/api)
+    headers = {"X-Api-Key": os.getenv("QUARTR_API_KEY", "YOUR_API_KEY")}
+    r = requests.get("https://api.quartr.com/public/v1/companies?ticker=AAPL", headers=headers)
+    print(r.json())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Requires a Quartr API key
+    res <- request("https://api.quartr.com/public/v1/companies?ticker=AAPL") |>
+      req_headers("X-Api-Key" = Sys.getenv("QUARTR_API_KEY", "YOUR_API_KEY")) |>
+      req_perform() |> resp_body_json()
+    str(res, max.level = 2)
+
+earningscall-api:
+  python: |
+    # Install once: pip install earningscall
+    from earningscall import get_company
+
+    # Apple (AAPL) and Microsoft (MSFT) work for free without an API key!
+    company = get_company("AAPL")
+    transcript = company.get_transcript(year=2024, quarter=4)
+    print(transcript.text[:400])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch AAPL earnings call transcript metadata via EarningsCall API
+    res <- request("https://v2.api.earningscall.biz/events?exchange=NASDAQ&symbol=AAPL") |>
+      req_perform() |> resp_body_json()
+    head(res, 3)
+
+fmp-transcripts-alt:
+  python: |
+    # Install once: pip install requests
+    import os, requests
+
+    # Replace with your Financial Modeling Prep API key (financialmodelingprep.com)
+    key = os.getenv("FMP_API_KEY", "YOUR_API_KEY")
+    url = f"https://financialmodelingprep.com/api/v3/earning_call_transcript/AAPL?year=2024&quarter=4&apikey={key}"
+    print(requests.get(url).json()[:1])
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    key <- Sys.getenv("FMP_API_KEY", "YOUR_API_KEY")
+    url <- sprintf("https://financialmodelingprep.com/api/v3/earning_call_transcript/AAPL?year=2024&quarter=4&apikey=%s", key)
+    res <- request(url) |> req_perform() |> resp_body_json()
+    substr(res[[1]]$content, 1, 300)
+
+ravenpack-analytics:
+  python: |
+    # Install once: pip install ravenpackapi
+    import os
+    from ravenpackapi import RPApi
+
+    # Requires an institutional RavenPack API key
+    api = RPApi(api_key=os.getenv("RP_API_KEY", "YOUR_API_KEY"))
+    print("Connected to RavenPack Analytics API")
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Query RavenPack Analytics datasets with your institutional API key
+    res <- request("https://api.ravenpack.com/1.0/datasets") |>
+      req_headers("API_KEY" = Sys.getenv("RP_API_KEY", "YOUR_API_KEY")) |>
+      req_perform() |> resp_body_json()
+    str(res, max.level = 1)
+
+sp-capital-iq-transcripts:
+  python: |
+    # Install once: pip install wrds
+    import wrds
+
+    # Connect using your university WRDS account (prompts for username/password)
+    db = wrds.Connection()
+    df = db.raw_sql("SELECT companyname, mostimportantdateutc, headline FROM ciq_transcripts.wrds_transcript_detail LIMIT 5")
+    print(df)
+  r: |
+    # Install once: install.packages(c("DBI", "RPostgres"))
+    library(DBI)
+
+    # Connect to WRDS PostgreSQL with your university credentials
+    wrds <- dbConnect(RPostgres::Postgres(), host = "wrds-pgdata.wharton.upenn.edu", port = 9737, dbname = "wrds", sslmode = "require")
+    df <- dbGetQuery(wrds, "SELECT companyname, mostimportantdateutc, headline FROM ciq_transcripts.wrds_transcript_detail LIMIT 5")
+    print(df)
+
+databento:
+  python: |
+    # Install once: pip install databento
+    import databento as db
+
+    # Uses DATABENTO_API_KEY environment variable (includes free starter credits)
+    client = db.Historical()
+    data = client.timeseries.get_range(
+        dataset="GLBX.MDP3", symbols=["ES.c.0"], schema="ohlcv-1d", start="2024-01-02", end="2024-01-10"
+    )
+    print(data.to_df().head())
+  r: |
+    # Install once: install.packages("arrow")
+    library(arrow)
+
+    # Download a Parquet batch export from databento.com and read it directly in R
+    df <- read_parquet("path/to/databento_export.parquet")
+    head(df)

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-AuthLevel = Literal["no-auth", "user-agent", "free-key", "freemium"]
+AuthLevel = Literal["no-auth", "user-agent", "free-key", "freemium", "paid"]
 
 
 class CatalogMeta(BaseModel):
@@ -42,6 +42,12 @@ class AccessMethods(BaseModel):
     direct: list[str] = Field(default_factory=list)
 
 
+class SourceExamples(BaseModel):
+    python: str = ""
+    r: str = ""
+    mcp: str = ""
+
+
 class DataSource(BaseModel):
     id: str
     name: str
@@ -54,6 +60,7 @@ class DataSource(BaseModel):
     portal_url: str = ""
     endpoints: list[EndpointItem] = Field(default_factory=list)
     access: AccessMethods = Field(default_factory=AccessMethods)
+    examples: SourceExamples = Field(default_factory=SourceExamples)
     key_series: list[str] = Field(default_factory=list)
     gotchas: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
@@ -66,11 +73,6 @@ class Topic(BaseModel):
     description: str
     notes: list[str] = Field(default_factory=list)
     sources: list[DataSource] = Field(default_factory=list)
-
-
-class CrosswalkEntry(BaseModel):
-    mapping: str
-    method: str
 
 
 class McpServerEntry(BaseModel):
@@ -117,10 +119,38 @@ class ConceptsGuide(BaseModel):
     hygiene_rules: list[DataHygieneRule] = Field(default_factory=list)
 
 
+class TutorialLink(BaseModel):
+    label: str
+    url: str
+
+
+class TutorialStep(BaseModel):
+    title: str
+    explanation: str
+    links: list[TutorialLink] = Field(default_factory=list)
+    code: str = ""
+    lang: str = ""
+
+
+class Tutorial(BaseModel):
+    slug: str
+    title: str
+    audience: str = ""
+    summary: str
+    steps: list[TutorialStep] = Field(default_factory=list)
+    tips: list[str] = Field(default_factory=list)
+
+
+class TutorialsGuide(BaseModel):
+    title: str = "Beginner Tutorials: Python, R & AI Agents (MCP)"
+    subtitle: str = ""
+    tutorials: list[Tutorial] = Field(default_factory=list)
+
+
 class Catalog(BaseModel):
     meta: CatalogMeta
     routing: list[RoutingEntry]
     topics: list[Topic]
     concepts: ConceptsGuide = Field(default_factory=ConceptsGuide)
-    crosswalk: list[CrosswalkEntry]
+    tutorials: TutorialsGuide = Field(default_factory=TutorialsGuide)
     mcp_servers: list[McpServerEntry]

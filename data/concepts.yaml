@@ -237,6 +237,6 @@ hygiene_rules:
   - title: "Eliminate look-ahead bias"
     explanation: "Never use information in period t that was not publicly available in period t. Accounting statements for December are typically filed in March–April, and macro series like GDP are revised later."
   - title: "Merge on permanent IDs, not tickers or names"
-    explanation: "Tickers change and get recycled, and company names vary in spelling. Use permanent keys — CIK (US), CD_CVM / CNPJ (Brazil), ISIN, FIGI, or LEI — via the Identifier Crosswalk section."
+    explanation: "Tickers change and get recycled, and company names vary in spelling. Use permanent keys — CIK (US), CD_CVM / CNPJ (Brazil), ISIN, FIGI, or LEI — via the Entity Identifier Crosswalk dataset under Reference Identifiers & Alternative Data."
   - title: "Make every data pull reproducible"
     explanation: "Fetch data via scripts (R, Python, or APIs) rather than manual spreadsheet downloads, cache raw files locally, record the exact retrieval date, and document any winsorization or outlier filters."

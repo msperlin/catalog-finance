@@ -46,10 +46,12 @@ def test_index_includes_needs_finder_wizard(client):
     assert b'id="wizard-browse-btn"' in r.data
     assert b'Browse data' in r.data
     assert b'id="open-wizard-btn"' in r.data
-    assert b"Question 1 of 4 \xc2\xb7 Region" in r.data
-    assert b"Question 2 of 4 \xc2\xb7 Topic" in r.data
+    assert b"Question 1 of 5 \xc2\xb7 Research Goal" in r.data
+    assert b"Question 2 of 5 \xc2\xb7 Region" in r.data
+    assert b"Question 3 of 5 \xc2\xb7 Topic" in r.data
     assert b'data-step="0"' in r.data
-    assert b'data-step="3"' in r.data
+    assert b'data-step="4"' in r.data
+    assert b'data-w-type="goal"' in r.data
     assert b'data-topic="equities"' in r.data
     assert b'data-topic-section="corporate-filings"' in r.data
 
@@ -132,12 +134,20 @@ def test_topic_endpoints(client):
 
 
 def test_concepts_section_and_endpoints(client):
-    r_html = client.get("/")
+    # Concepts should not appear inline on the default catalog page, only linked
+    r_index = client.get("/")
+    assert r_index.status_code == 200
+    assert b'href="/concepts"' in r_index.data
+    assert b'id="concepts"' not in r_index.data
+
+    # Dedicated /concepts HTML page
+    r_html = client.get("/concepts")
     assert r_html.status_code == 200
+    assert "text/html" in r_html.content_type
     assert b'id="concepts"' in r_html.data
-    assert b'href="#concepts"' in r_html.data
     assert b"Common Empirical Research Designs" in r_html.data
     assert b"Data Hygiene Checklist for Graduate Research" in r_html.data
+    assert b'href="/?browse=1#equities"' in r_html.data
 
     r_md = client.get("/concepts.md")
     assert r_md.status_code == 200
@@ -157,6 +167,34 @@ def test_concepts_section_and_endpoints(client):
     topic_slugs = {t["slug"] for t in cat["topics"]}
     for dt in concepts["data_types"]:
         assert dt["topic_slug"] in topic_slugs
+
+
+def test_tutorials_and_source_examples(client):
+    r_index = client.get("/")
+    assert r_index.status_code == 200
+    assert b'href="/tutorials"' in r_index.data
+    assert b'class="example-box"' in r_index.data
+
+    # Dedicated /tutorials HTML page with Python, R, and MCP guides
+    r_html = client.get("/tutorials")
+    assert r_html.status_code == 200
+    assert "text/html" in r_html.content_type
+    assert b'data-tut="python"' in r_html.data
+    assert b'data-tut="r"' in r_html.data
+    assert b'data-tut="mcp"' in r_html.data
+
+    # JSON endpoint
+    r_js = client.get("/tutorials.json")
+    assert r_js.status_code == 200
+    tuts = r_js.get_json()
+    assert [t["slug"] for t in tuts["tutorials"]] == ["python", "r", "mcp"]
+
+    # Every catalog data source must have at least one quick-start example
+    cat = client.get("/catalog.json").get_json()
+    for topic in cat["topics"]:
+        for src in topic["sources"]:
+            ex = src["examples"]
+            assert ex["python"] or ex["r"] or ex["mcp"], f"Missing example for {src['id']}"
 
     # llms.txt should link to concepts endpoints
     r_llms = client.get("/llms.txt")

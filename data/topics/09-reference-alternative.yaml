@@ -1,8 +1,39 @@
 order: 9
 slug: "reference-alternative"
 title: "Reference Identifiers & Alternative Data"
-description: "Entity identifier crosswalks (OpenFIGI, GLEIF LEI), SEC insider trades (Form 4), and GDELT global news/sentiment."
+description: "Entity identifier crosswalks (OpenFIGI, GLEIF LEI), global news/sentiment (GDELT), and paid/freemium APIs for earnings call transcripts, audio, NLP sentiment, ESG, and order-book alternative data."
 sources:
+  - id: "entity-identifier-crosswalk"
+    name: "Entity Identifier Crosswalk (Ticker, CIK, ISIN, FIGI, LEI, CNPJ, CVM)"
+    region: ["GLOBAL", "US", "BR"]
+    auth: "no-auth"
+    auth_note: "All crosswalk endpoints are free and public; SEC company_tickers.json requires a User-Agent email header."
+    summary: "Free public lookup tables and APIs to map between US, Brazilian, and global security/entity identifiers (Ticker, CIK, ISIN, CUSIP, SEDOL, FIGI, LEI, CNPJ, CD_CVM) when merging multi-source financial panels."
+    coverage: "US equities/funds (SEC), Global instruments & legal entities (OpenFIGI, GLEIF), and Brazilian public/private companies (CVM FCA/CAD, Receita Federal)."
+    endpoints:
+      - label: "US Ticker <-> CIK"
+        url: "https://www.sec.gov/files/company_tickers.json"
+        notes: "Also company_tickers_exchange.json for primary exchange mapping"
+      - label: "ISIN / CUSIP / SEDOL / Ticker <-> FIGI"
+        url: "https://api.openfigi.com/v3/mapping"
+        notes: "POST with JSON body [{\"idType\":\"ID_ISIN\",\"idValue\":\"US0378331005\"}]"
+      - label: "Company Name / BIC / ISIN <-> LEI (+ Corporate Tree)"
+        url: "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Apple"
+        notes: "Returns LEI record and parent/child ownership hierarchy"
+      - label: "Brazil Ticker (B3) <-> CNPJ <-> CVM Code (CD_CVM)"
+        url: "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/"
+        notes: "Combine fca_cia_aberta_valor_mobiliario_{YYYY}.csv + cad_cia_aberta.csv (or cvm-mcp / GetDFPData2)"
+      - label: "Brazil CNPJ <-> Partners / CNAE / Address"
+        url: "https://github.com/msperlin/rfbpy"
+        notes: "Receita Federal Open Data (QSA, Estabelecimentos, Empresas) via rfbpy"
+    access:
+      r: ["httr2", "GetDFPData2 (msperlin)"]
+      python: ["requests", "rfbpy (msperlin)"]
+      mcp: ["cvm-mcp (msperlin)"]
+    gotchas:
+      - "Never join multi-year financial datasets on ticker symbols or company names alone — tickers change and get reused after mergers or delistings."
+    tags: ["crosswalk", "identifiers", "cik", "isin", "cusip", "figi", "lei", "cnpj", "cd_cvm", "reference"]
+
   - id: "openfigi"
     name: "OpenFIGI API"
     region: ["GLOBAL"]
@@ -44,3 +75,106 @@ sources:
     gotchas:
       - "DOC 2.0 API queries are limited to rolling 3-month windows; use BigQuery for multi-year historical news."
     tags: ["news", "sentiment", "alternative-data", "global"]
+
+  - id: "quartr-api"
+    name: "Quartr API (Earnings Call Audio, Transcripts & Slides)"
+    region: ["GLOBAL", "US", "BR"]
+    auth: "paid"
+    auth_note: "Commercial/enterprise API key required via x-api-key header."
+    summary: "Live and historical earnings call audio recordings (MPEG/HLS), synchronized speaker-tagged transcripts (JSON/JSONL), slide decks, and investor event calendars across 10,000+ global public companies."
+    coverage: "Global equities (including US, Europe, and Brazilian B3/ADR issuers); ideal for multimodal vocal-tone and NLP earnings research."
+    portal_url: "https://quartr.com/products/api"
+    endpoints:
+      - label: "Backlog Audio Recordings"
+        url: "https://api.quartr.com/public/audio"
+        notes: "Historical earnings call audio CDN URLs (MPEG download & M3U8 stream)"
+      - label: "Backlog Transcripts"
+        url: "https://api.quartr.com/public/transcripts"
+        notes: "Speaker-identified, timestamped JSON transcripts"
+      - label: "Live Audio & Transcripts"
+        url: "https://api.quartr.com/public/live/transcripts"
+        notes: "Real-time word-by-word JSONL streams (/public/live/audio for live M3U8)"
+    access:
+      r: ["httr2"]
+      python: ["requests"]
+    gotchas:
+      - "Pricing is enterprise-oriented; academic researchers should ask about university/research licensing."
+    tags: ["earnings", "transcripts", "audio", "nlp", "multimodal", "alternative-data", "paid", "global"]
+
+  - id: "earningscall-api"
+    name: "EarningsCall API (Transcripts & Audio)"
+    region: ["US", "GLOBAL"]
+    auth: "freemium"
+    auth_note: "Free demo key works for AAPL & MSFT; paid plans unlock 5,000+ US/global companies, speaker-level segmentation, and MP3 audio downloads."
+    summary: "Developer-friendly REST API and Python SDK for structured earnings call transcripts (prepared remarks vs. Q&A, speaker names/titles) and downloadable MP3 audio files."
+    coverage: "5,000+ US and international listed companies with quarterly call history and earnings event calendars."
+    portal_url: "https://earningscall.biz"
+    access:
+      r: ["httr2"]
+      python: ["earningscall (pip install earningscall · company.get_transcript(level=2) & download_audio_file())"]
+    gotchas:
+      - "Speaker-level segmentation (level=2) and raw MP3 audio downloads require a paid tier beyond the AAPL/MSFT demo."
+    tags: ["earnings", "transcripts", "audio", "nlp", "alternative-data", "paid", "us"]
+
+  - id: "fmp-transcripts-alt"
+    name: "Financial Modeling Prep (FMP) — Transcripts & Alternative Data"
+    region: ["US", "GLOBAL"]
+    auth: "freemium"
+    auth_note: "Free tier offers limited daily calls on basic endpoints; paid plans unlock full historical earnings call transcripts, Congressional trading, and ESG."
+    summary: "Affordable developer API providing historical earnings call transcripts, analyst consensus estimates, US Senate/House trading disclosures, insider trades, and ESG ratings."
+    portal_url: "https://site.financialmodelingprep.com/developer/docs"
+    endpoints:
+      - label: "Earnings Call Transcripts"
+        url: "https://financialmodelingprep.com/stable/earning-call-transcript?symbol=AAPL&year=2025&quarter=1&apikey={KEY}"
+        notes: "Full quarterly earnings transcript text by symbol, year, and quarter"
+    access:
+      r: ["httr2"]
+      python: ["requests", "fmpsdk"]
+    gotchas:
+      - "Legacy /api/v3/ endpoints are being phased out in favor of /stable/ endpoints on newer accounts."
+    tags: ["earnings", "transcripts", "congress-trades", "esg", "alternative-data", "paid", "us"]
+
+  - id: "ravenpack-analytics"
+    name: "RavenPack Analytics (News & Earnings NLP Sentiment)"
+    region: ["GLOBAL", "US"]
+    auth: "paid"
+    auth_note: "Commercial license or university subscription (commonly available via WRDS for academic researchers)."
+    summary: "Institutional-grade entity-level NLP analytics over global financial news, press releases, and earnings transcripts — providing event taxonomy, relevance, novelty, and sentiment scores."
+    coverage: "Global equities, sovereigns, commodities, and FX back to 2000 (Dow Jones Newswires, Wall Street Journal, Barron's, and web sources)."
+    portal_url: "https://www.ravenpack.com"
+    access:
+      r: ["httr2", "WRDS PostgreSQL (RPostgres)"]
+      python: ["ravenpackapi", "wrds"]
+    gotchas:
+      - "Filter by Relevance Score (>= 75–90) and Event Novelty Score (ENS = 100) to avoid counting duplicate wire reprints."
+    tags: ["news", "sentiment", "nlp", "alternative-data", "wrds", "paid", "global"]
+
+  - id: "sp-capital-iq-transcripts"
+    name: "S&P Capital IQ Transcripts & Trucost ESG (via WRDS / S&P Marketplace)"
+    region: ["GLOBAL", "US", "BR"]
+    auth: "paid"
+    auth_note: "Institutional / university license (widely accessible to Master's & PhD students through WRDS)."
+    summary: "Gold-standard academic dataset for historical earnings call transcripts (tagged by speaker role: CEO, CFO, Analyst Q&A), corporate supply-chain links, and Trucost carbon/ESG emissions."
+    coverage: "10,000+ global firms back to ~2004 with permanent GVKEY/CIQ Company IDs for clean Compustat/CRSP merging."
+    portal_url: "https://www.marketplace.spglobal.com"
+    access:
+      r: ["RPostgres (via WRDS)"]
+      python: ["wrds (Python library)", "snowflake-connector-python (S&P Marketplace)"]
+    gotchas:
+      - "Always check if your university already has a WRDS license before buying commercial transcript feeds."
+    tags: ["earnings", "transcripts", "esg", "supply-chain", "wrds", "academic", "paid", "global"]
+
+  - id: "databento"
+    name: "Databento (Institutional Order-Book & Microstructure Data)"
+    region: ["US", "GLOBAL"]
+    auth: "paid"
+    auth_note: "Usage-based pay-as-you-go pricing (includes free starter credits upon signup; no annual enterprise contract required)."
+    summary: "Direct exchange-normalized market microstructure data: full Level 2 / Level 3 order book (MBO/MBP), tick-by-tick trades, CME futures, Nasdaq ITCH/TotalView, and OPRA US options."
+    coverage: "US equities, equity options (OPRA), and CME/ICE futures with nanosecond timestamps in compact DBN/Parquet format."
+    portal_url: "https://databento.com"
+    access:
+      python: ["databento (pip install databento · Historical & Live client)"]
+      r: ["arrow (read Parquet exports)"]
+    gotchas:
+      - "Order-book (MBO) datasets can be gigabytes per day — always run metadata.get_cost() before downloading to estimate usage charges."
+    tags: ["microstructure", "order-book", "tick", "options", "futures", "alternative-data", "paid", "us"]

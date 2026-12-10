@@ -59,6 +59,72 @@ sources:
       - "Balance sheet items in frames require the I (instant) suffix (e.g. CY2024Q4I)."
     tags: ["sec", "edgar", "xbrl", "10-k", "10-q", "fundamentals", "us"]
 
+  - id: "sec-events-governance-ownership"
+    name: "SEC EDGAR Corporate Events, Governance & Ownership (8-K, DEF 14A, 13D/G, Form 4)"
+    region: ["US"]
+    auth: "user-agent"
+    auth_note: "No API key. Mandatory custom User-Agent header with app name + email; max 10 req/s."
+    summary: "Real-time material corporate events (8-K), executive pay and board governance proxies (DEF 14A), activist/blockholder >5% stakes (SC 13D/13G), and insider trades (Forms 3/4/5)."
+    coverage: "All US public issuers; 8-K item-tagged events, DEF 14A Pay-vs-Performance XBRL, 13D/13G ownership filings, and quarterly bulk DERA Insider Transactions TSV zips."
+    portal_url: "https://www.sec.gov/data-research/sec-markets-data"
+    endpoints:
+      - label: "EFTS Event & Governance Search"
+        url: "https://efts.sec.gov/LATEST/search-index?q={query}&forms=8-K,DEF%2014A,SC%2013D,SC%2013G"
+        notes: "Full-text search across 8-K events, proxy statements, and activist 13D letters"
+      - label: "Entity Submissions (Filter by Form & 8-K Items)"
+        url: "https://data.sec.gov/submissions/CIK{cik10}.json"
+        notes: "Includes filings.recent.items array for standardized 8-K Item numbers (e.g. 2.02, 5.02, 1.05)"
+      - label: "SEC DERA Insider Transactions Data Sets"
+        url: "https://www.sec.gov/data-research/sec-markets-data"
+        notes: "Quarterly bulk TSV zips extracted from Section 16 Forms 3, 4, and 5 XML"
+    key_series:
+      - "8-K Items: 1.01/2.01 (M&A), 1.03 (Bankruptcy), 1.05 (Cybersecurity), 2.02 (Earnings), 5.02 (CEO/CFO Turnover)"
+      - "DEF 14A (Executive compensation, Pay-vs-Performance XBRL, board independence)"
+      - "SC 13D (Activist >5% stakes) & SC 13G (Passive >5% stakes)"
+      - "Form 3 / 4 / 5 (Officer & director buys, sells, option grants, Rule 10b5-1 flags)"
+    access:
+      r: ["edgarWebR", "httr2 + xml2 (parse Form 4 / 13D XML and DERA TSV zips)"]
+      python: ["edgartools (Company('AAPL').get_filings(form='8-K' | 'DEF 14A' | '4' | 'SC 13D'))", "requests + pandas"]
+      mcp: ["sec-edgar-mcp"]
+    gotchas:
+      - "8-K Item codes changed in August 2004; map pre-2004 item numbers separately for long event studies."
+      - "Form 4 XML separates non-derivative (common stock) and derivative (options/RSUs) tables; filter transactionCode ('P' = open-market purchase, 'S' = sale) to isolate discretionary trades."
+      - "13D/13G filings are indexed under both the target company CIK and the reporting investor CIK."
+    tags: ["sec", "edgar", "8-k", "event-study", "governance", "def-14a", "13d", "13g", "insider-trades", "form-4", "us"]
+
+  - id: "sec-capital-raising-private-markets"
+    name: "SEC EDGAR Capital Raising, IPOs, M&A & Private Markets (S-1, Form D, S-4, Form C)"
+    region: ["US"]
+    auth: "user-agent"
+    auth_note: "No API key. Mandatory custom User-Agent header with app name + email; max 10 req/s."
+    summary: "US IPO and follow-on prospectuses (S-1, F-1, 424B4), private placements & VC/PE/hedge fund raises (Form D), M&A/tender offers (S-4, DEFM14A, SC TO), and crowdfunding/Reg A+ (Form C, 1-A)."
+    coverage: "Public equity offerings, Regulation D exempt private offerings (quarterly bulk TSV zips since 2008), M&A deal documents, and Reg CF crowdfunding offerings."
+    portal_url: "https://www.sec.gov/data-research/sec-markets-data"
+    endpoints:
+      - label: "SEC DERA Form D & Crowdfunding Data Sets"
+        url: "https://www.sec.gov/data-research/sec-markets-data"
+        notes: "Quarterly bulk TSV zips for Form D (Reg D private placements) and Form C (Reg CF crowdfunding)"
+      - label: "EFTS IPO & M&A Filing Search"
+        url: "https://efts.sec.gov/LATEST/search-index?q={query}&forms=S-1,424B4,S-4,DEFM14A,SC%20TO-T,D"
+        notes: "Search prospectuses, merger proxies, tender offers, and Form D notices"
+      - label: "Entity Submissions API"
+        url: "https://data.sec.gov/submissions/CIK{cik10}.json"
+        notes: "Retrieve S-1/424B4 IPO registration history, S-4 merger filings, or Form D XML documents"
+    key_series:
+      - "S-1 / F-1 / 424B4 (IPO & follow-on prospectuses, pricing, underwriter syndicates)"
+      - "Form D (Reg D Rule 506(b)/506(c) startup, VC, PE & hedge fund private placements)"
+      - "S-4 / DEFM14A / SC TO (M&A deal terms, fairness opinions, tender offers)"
+      - "Form C (Regulation Crowdfunding) & Form 1-A (Regulation A+ mini-IPOs)"
+    access:
+      r: ["edgarWebR", "httr2 + xml2 (parse Form D XML / DERA TSV zips)"]
+      python: ["edgartools (get_filings(form='S-1' | 'D' | 'S-4' | 'C'))", "requests + pandas / duckdb"]
+      mcp: ["sec-edgar-mcp"]
+    gotchas:
+      - "Final IPO offer price and share count appear in the final prospectus (424B4), not the initial S-1 filing."
+      - "Form D filings include amendments (D/A) — deduplicate by CIK and offering date to avoid double-counting total capital raised."
+      - "Private issuers filing Form D often do not have tickers or stock prices; link them via CIK, entity name, or executive names."
+    tags: ["sec", "edgar", "ipo", "s-1", "form-d", "private-markets", "vc", "m-and-a", "crowdfunding", "us"]
+
   - id: "cvm-open-data"
     name: "CVM Open Data (dados.cvm.gov.br)"
     region: ["BR"]

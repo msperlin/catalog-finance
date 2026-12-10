@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ catalog.concepts.title }} · {{ catalog.meta.title }}</title>
+  <meta name="description" content="{{ catalog.concepts.subtitle or catalog.meta.description }}" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="alternate" type="application/json" href="/concepts.json" title="Concepts Guide (JSON)" />
+  <link rel="alternate" type="text/markdown" href="/concepts.md" title="Concepts Guide (Markdown)" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #12192e;
+      --surface-2: #18223d;
+      --border: #263356;
+      --text: #e6ecf8;
+      --muted: #9aa8c7;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #c084fc;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #2563eb;
+        --green: #059669;
+        --amber: #d97706;
+        --red: #dc2626;
+        --purple: #7c3aed;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12em 0.36em;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0.7rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .nav-brand {
+      font-weight: 700; font-size: 1rem; letter-spacing: -0.02em;
+      color: var(--text); display: inline-flex; align-items: center; gap: 0.45rem;
+    }
+    .nav-brand:hover { text-decoration: none; color: var(--accent); }
+    .nav-brand-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block;
+    }
+    .nav-links {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem;
+      font-size: 0.87rem;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-links a.active-link { color: var(--accent); font-weight: 600; }
+    .nav-links a.nav-pill {
+      font-family: var(--mono); font-size: 0.78rem;
+      padding: 0.2rem 0.55rem; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .nav-links a.nav-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-btn {
+      display: inline-flex; align-items: center;
+      font-family: var(--sans); font-size: 0.82rem; font-weight: 600;
+      padding: 0.28rem 0.72rem; border-radius: 999px;
+      background: var(--accent); color: #fff; border: 1px solid var(--accent);
+      transition: opacity 0.15s ease;
+    }
+    .nav-btn:hover { opacity: 0.9; text-decoration: none; color: #fff; }
+
+    .page-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; margin-bottom: 1.25rem;
+    }
+    .page-head h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .topic-links { font-size: 0.8rem; font-family: var(--mono); display: flex; gap: 0.6rem; }
+    .topic-desc { color: var(--muted); margin: 0 0 1rem; font-size: 0.93rem; }
+
+    .concepts-intro {
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem;
+      margin: 0 0 1.5rem;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+    .concepts-intro p { margin: 0.35rem 0 0; color: var(--muted); }
+    .concepts-subhead {
+      margin: 2rem 0 0.75rem;
+      font-size: 1.2rem;
+      letter-spacing: -0.01em;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 1rem; }
+    @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem;
+      align-items: flex-start; margin-bottom: 0.35rem;
+    }
+    .concept-card h3 { margin: 0; font-size: 1.02rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .badge {
+      font-family: var(--mono); font-size: 0.72rem; padding: 0.12rem 0.45rem;
+      border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .concept-tagline {
+      margin: 0.15rem 0 0.45rem;
+      font-size: 0.88rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .concept-desc {
+      margin: 0 0 0.6rem;
+      font-size: 0.89rem;
+      color: var(--muted);
+    }
+    .concept-label {
+      font-size: 0.76rem;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin: 0.35rem 0 0.25rem;
+      font-weight: 600;
+    }
+    .meta-list { margin: 0.35rem 0 0; padding-left: 1.1rem; font-size: 0.85rem; }
+    .meta-list li { margin-bottom: 0.25rem; }
+    details { margin-top: 0.55rem; font-size: 0.84rem; }
+    summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+    .concept-card details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    .concept-card details:not([open])::details-content {
+      block-size: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .concept-card details::details-content {
+        transition: block-size 0.24s ease-in-out, content-visibility 0.24s allow-discrete;
+      }
+    }
+    .concept-pitfalls {
+      border-left: 2px solid var(--amber);
+      padding-left: 0.7rem;
+      margin: 0.45rem 0 0.2rem;
+      list-style: disc;
+      list-style-position: inside;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .concept-pitfalls li { margin-bottom: 0.28rem; }
+    .concept-footer {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      font-size: 0.83rem;
+      font-weight: 500;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+
+    .hygiene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .hygiene-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .hygiene-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .hygiene-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--green) 18%, var(--surface-2));
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .hygiene-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.84rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+    }
+  </style>
+</head>
+<body id="top">
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="/">
+        <span class="nav-brand-dot" aria-hidden="true"></span>
+        {{ catalog.meta.title }}
+      </a>
+      <div class="nav-links">
+        <a class="nav-btn" href="/">Find Data Sources</a>
+        <a href="/?browse=1">Browse data</a>
+        <a class="active-link" href="/concepts" aria-current="page">Concepts</a>
+        <a href="/tutorials">Tutorials</a>
+        <a href="/?browse=1#mcp-servers">MCP Servers</a>
+        <a class="nav-pill" href="/llms.txt">llms.txt</a>
+        <a class="nav-pill" href="/catalog.json">JSON</a>
+        <a class="nav-pill" href="/api/sources">API</a>
+        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap" id="concepts" aria-labelledby="concepts-heading">
+    <div class="page-head">
+      <h1 id="concepts-heading">{{ catalog.concepts.title }}</h1>
+      <div class="topic-links">
+        <a href="/concepts.md">.md</a>
+        <a href="/concepts.json">.json</a>
+      </div>
+    </div>
+
+    {% if catalog.concepts.subtitle or catalog.concepts.intro %}
+    <div class="concepts-intro">
+      {% if catalog.concepts.subtitle %}<strong>{{ catalog.concepts.subtitle }}</strong>{% endif %}
+      {% if catalog.concepts.intro %}<p>{{ catalog.concepts.intro }}</p>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if catalog.concepts.data_types %}
+    <h2 class="concepts-subhead">Types of Financial &amp; Economic Data</h2>
+    <div class="grid">
+      {% for dt in catalog.concepts.data_types %}
+      <article class="concept-card" id="concept-{{ dt.slug }}">
+        <div class="card-top">
+          <h3>{{ dt.title }}</h3>
+          <div class="badges">
+            <span class="badge">{{ dt.frequency }}</span>
+          </div>
+        </div>
+        <p class="concept-tagline">{{ dt.tagline }}</p>
+        <p class="concept-desc">{{ dt.what_it_is }}</p>
+        {% if dt.research_uses %}
+        <div class="concept-label">Research it enables</div>
+        <ul class="meta-list">
+          {% for use in dt.research_uses %}<li>{{ use }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if dt.variables %}
+        <details>
+          <summary>Typical variables ({{ dt.variables|length }})</summary>
+          <ul class="meta-list">
+            {% for v in dt.variables %}<li>{{ v }}</li>{% endfor %}
+          </ul>
+        </details>
+        {% endif %}
+        {% if dt.pitfalls %}
+        <details>
+          <summary>Common research pitfalls ({{ dt.pitfalls|length }})</summary>
+          <ul class="concept-pitfalls">
+            {% for p in dt.pitfalls %}<li>{{ p }}</li>{% endfor %}
+          </ul>
+        </details>
+        {% endif %}
+        {% if dt.topic_slug %}
+        <div class="concept-footer">
+          <a href="/?browse=1#{{ dt.topic_slug }}">Browse {{ dt.slug }} data sources &rarr;</a>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if catalog.concepts.research_designs %}
+    <h2 class="concepts-subhead">Common Empirical Research Designs</h2>
+    <p class="topic-desc">How graduate theses and empirical papers combine these data types into standard econometric designs.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Research Design</th>
+            <th>Core Question</th>
+            <th>Typical Methods</th>
+            <th>Data Needed</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rd in catalog.concepts.research_designs %}
+          <tr>
+            <td><strong>{{ rd.name }}</strong></td>
+            <td>{{ rd.core_question }}</td>
+            <td>{{ rd.typical_methods }}</td>
+            <td>{{ rd.data_needed|join('; ') }}</td>
+            <td>{{ rd.example }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if catalog.concepts.hygiene_rules %}
+    <h2 class="concepts-subhead">Data Hygiene Checklist for Graduate Research</h2>
+    <p class="topic-desc">Five methodological checks that thesis advisors and journal referees look for first.</p>
+    <div class="hygiene-grid">
+      {% for rule in catalog.concepts.hygiene_rules %}
+      <article class="hygiene-card">
+        <h3><span class="hygiene-num" aria-hidden="true">{{ loop.index }}</span> {{ rule.title }}</h3>
+        <p>{{ rule.explanation }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <footer>
+      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
+      <span>Also available as <a href="/concepts.md">/concepts.md</a> and <a href="/concepts.json">/concepts.json</a></span>
+    </footer>
+  </main>
+</body>
+</html>
