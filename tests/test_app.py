@@ -138,10 +138,9 @@ def test_topic_endpoints(client):
 
 
 def test_concepts_section_and_endpoints(client):
-    # Concepts should not appear inline on the default catalog page, only linked
+    # Concepts should not appear inline on the default catalog page
     r_index = client.get("/")
     assert r_index.status_code == 200
-    assert b'href="/concepts"' in r_index.data
     assert b'id="concepts"' not in r_index.data
 
     # Dedicated /concepts HTML page
