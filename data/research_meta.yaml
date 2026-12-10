@@ -56,6 +56,10 @@ cvm-open-data:
   frequency: ["quarterly", "annual", "event-driven"]
   survivorship_bias_free: true
   point_in_time: true
+bcb-ifdata:
+  frequency: ["quarterly"]
+  survivorship_bias_free: true
+  point_in_time: false
 rfb-cnpj:
   frequency: ["monthly", "snapshot"]
   survivorship_bias_free: true

@@ -1,7 +1,7 @@
 order: 2
 slug: "corporate-filings"
 title: "Corporate Filings, Fundamentals & Governance"
-description: "US SEC EDGAR XBRL/submissions/bulk/EFTS APIs, Brazil CVM open data (DFP, ITR, FRE, FCA), Receita Federal CNPJ registry, and SimFin."
+description: "US SEC EDGAR XBRL/submissions/bulk/EFTS APIs, Brazil CVM open data (DFP, ITR, FRE, FCA), BCB IF.data (banks & financial institutions), Receita Federal CNPJ registry, and SimFin."
 sources:
   - id: "sec-edgar"
     name: "SEC EDGAR API (data.sec.gov & efts.sec.gov)"
@@ -154,6 +154,45 @@ sources:
       - "Check ESCALA_MOEDA (MIL vs UNIDADE) before comparing VL_CONTA across companies."
       - "Prefer _con_ (consolidated) over _ind_ (individual/parent) statements when available."
     tags: ["cvm", "brazil", "dfp", "itr", "fre", "fundamentals", "mcp"]
+
+  - id: "bcb-ifdata"
+    name: "BCB IF.data — Financial Institutions Data (Banco Central do Brasil)"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Quarterly balance sheets, income statements, Basel/prudential capital ratios, and granular credit portfolios (by risk level, indexer, region, CNAE, and borrower size) for all BCB-regulated Brazilian financial institutions."
+    coverage: "All BCB-authorized banks, credit unions, fintechs, payment institutions, and prudential/financial conglomerates in normal operation; quarterly reports (YYYY03, YYYY06, YYYY09, YYYY12)."
+    portal_url: "https://www3.bcb.gov.br/ifdata/"
+    endpoints:
+      - label: "IF.data Interactive Web Portal & CSV Export"
+        url: "https://www3.bcb.gov.br/ifdata/"
+        notes: "Interactive tables and direct CSV downloads by report, consolidation scope, and quarter"
+      - label: "Olinda OData — List of Reports"
+        url: "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/ListaDeRelatorio()?$format=json"
+        notes: "Returns the 16 report codes (NumeroRelatorio 1–16) and titles"
+      - label: "Olinda OData — Institution Registry (IfDataCadastro)"
+        url: "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/IfDataCadastro(AnoMes=@AnoMes)?@AnoMes={YYYYMM}&$format=json"
+        notes: "Institution metadata: CodInst, CNPJ, conglomerate codes, segment (S1–S5), UF, and activity status"
+      - label: "Olinda OData — Report Values (IfDataValores)"
+        url: "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)?@AnoMes={YYYYMM}&@TipoInstituicao={1-4}&@Relatorio='{1-16}'&$format=json"
+        notes: "All line-item values (Saldo) for a quarter, consolidation type (1–4), and report (1–16); supports $format=text/csv"
+      - label: "Olinda IFDATA API Documentation"
+        url: "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/documentacao"
+        notes: "Official OData schema, parameters, and field definitions"
+    key_series:
+      - "Report 1 (Resumo) & 2–4 (Ativo, Passivo, Demonstração de Resultado — balance sheet & income statement)"
+      - "Report 5 (Informações de Capital — Basel III index, Tier 1, CET1, RWA, leverage ratio)"
+      - "Reports 7–14 & 16 (Carteira de Crédito Ativa — by indexer, risk level, region, PF/PJ maturity, CNAE, borrower size)"
+      - "Report 15 (Movimentação de Câmbio no Trimestre — quarterly FX volume)"
+    access:
+      r: ["httr2 + jsonlite (query Olinda OData directly)"]
+      python: ["requests / httpx + pandas", "python-bcb (OData client)"]
+      direct: ["Interactive web tables & CSV export at https://www3.bcb.gov.br/ifdata/"]
+    gotchas:
+      - "Quarterly publication lag: March, June, and September quarters are released ~60 days after quarter-end; December is released ~90 days after year-end."
+      - "TipoInstituicao controls consolidation scope: 1 = Prudential Conglomerates & Independent Institutions, 2 = Financial Conglomerates & Independent Institutions, 3 = Individual Institutions, 4 = FX-Authorized Institutions."
+      - "In OData URLs, Relatorio is a string parameter and must be single-quoted (e.g. @Relatorio='1'), while AnoMes (YYYYMM) and TipoInstituicao (1–4) are unquoted integers."
+      - "Join IfDataValores with IfDataCadastro on (CodInst, AnoMes/Data) to get institution names, CNPJs, and prudential segments."
+    tags: ["bcb", "ifdata", "banks", "financial-institutions", "basel", "credit-portfolio", "balance-sheet", "brazil", "odata"]
 
   - id: "rfb-cnpj"
     name: "Receita Federal do Brasil (RFB) — Open CNPJ Registry"

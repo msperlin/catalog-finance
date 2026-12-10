@@ -35,6 +35,7 @@ SAMPLE_ENDPOINTS = [
     ("CVM dados CIA_ABERTA", "https://dados.cvm.gov.br/dados/CIA_ABERTA/"),
     ("BCB SGS (Selic 11)", "https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados/ultimos/5?formato=json"),
     ("BCB Olinda PTAX", "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/Moedas?$format=json"),
+    ("BCB Olinda IF.data", "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/ListaDeRelatorio()?$format=json"),
     ("FRED zero-auth CSV (CPIAUCSL)", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"),
     ("US Treasury Fiscal Data", "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?page[size]=1"),
     ("NY Fed SOFR API", "https://markets.newyorkfed.org/api/rates/secured/sofr/last/5.json"),

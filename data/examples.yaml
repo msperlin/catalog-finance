@@ -274,6 +274,32 @@ cvm-open-data:
     Ask your AI agent (with cvm-mcp):
     "Using cvm-mcp, get Petrobras's annual net revenue, EBITDA, and net income from 2020 to 2024."
 
+bcb-ifdata:
+  python: |
+    # Install once: pip install requests pandas
+    import requests, pandas as pd
+
+    # Fetch 2024Q4 Summary (Report 1) for Prudential Conglomerates (TipoInstituicao=1) via BCB Olinda OData
+    url = (
+        "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/"
+        "IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)"
+        "?@AnoMes=202412&@TipoInstituicao=1&@Relatorio='1'&$top=100&$format=json"
+    )
+    df = pd.DataFrame(requests.get(url, timeout=30).json()["value"])
+    print(df[["CodInst", "NomeColuna", "Saldo"]].head())
+  r: |
+    # Install once: install.packages(c("httr2", "jsonlite"))
+    library(httr2)
+
+    # Fetch 2024Q4 Summary (Report 1) for Prudential Conglomerates (TipoInstituicao=1) via BCB Olinda OData
+    url <- paste0(
+      "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/",
+      "IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@TipoInstituicao,Relatorio=@Relatorio)",
+      "?@AnoMes=202412&@TipoInstituicao=1&@Relatorio='1'&$top=100&$format=json"
+    )
+    df <- request(url) |> req_perform() |> resp_body_json(simplifyVector = TRUE)
+    head(df$value[, c("CodInst", "NomeColuna", "Saldo")])
+
 rfb-cnpj:
   python: |
     # Install once: pip install rfbpy
