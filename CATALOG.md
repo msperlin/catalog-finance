@@ -786,7 +786,7 @@ Live and historical earnings call audio recordings (MPEG/HLS), synchronized spea
 - **Coverage:** Global equities (including US, Europe, and Brazilian B3/ADR issuers); ideal for multimodal vocal-tone and NLP earnings research.
 - **Research Metadata:** Frequency: quarterly, event-driven · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** Commercial/enterprise API key required via x-api-key header.
-- **Portal / Repo:** https://quartr.com/products/api
+- **Portal / Repo:** https://quartr.com/docs/api-reference
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -1130,7 +1130,7 @@ ret = px.pct_change().dropna().rename("ret")
 ret.index = pd.to_datetime(ret.index).tz_localize(None)
 
 # 2. NEFIN-USP daily Brazilian factors (zero-auth CSV)
-nefin = pd.read_csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv", parse_dates=["Date"])
+nefin = pd.read_csv("https://nefin.com.br/nefindata/risk-factors/nefin_factors.csv", parse_dates=["Date"])
 nefin = nefin.set_index("Date")[["Rm_minus_Rf", "SMB", "HML", "Risk_Free"]]
 
 # 3. Align by trading date & estimate Market Model in [-120, -11] before event
@@ -1156,7 +1156,7 @@ px <- yf_get("PETR4.SA", first_date = "2023-01-01", last_date = "2024-12-31") |>
   select(Date = ref_date, ret = ret_adjusted_prices)
 
 # 2. NEFIN-USP daily factors
-nefin <- read.csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv") |>
+nefin <- read.csv("https://nefin.com.br/nefindata/risk-factors/nefin_factors.csv") |>
   mutate(Date = as.Date(Date))
 
 # 3. Market model estimation window [-120, -11] and event window [-5, +5]

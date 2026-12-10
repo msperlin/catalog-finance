@@ -71,6 +71,8 @@ SKIP_PREFIXES = (
     "http://dataservices.imf.org/REST/SDMX_JSON.svc/",
     "https://sdmx.oecd.org/public/rest/data/",
     "https://mcp.alphavantage.co/mcp",
+    "https://mcp.eodhd.com/v2/mcp",
+    "https://site.financialmodelingprep.com/developer/docs",
     "https://yields.llama.fi/",
     "https://coins.llama.fi/",
     "https://api.llama.fi/",

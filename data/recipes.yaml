@@ -94,7 +94,7 @@ recipes:
       ret.index = pd.to_datetime(ret.index).tz_localize(None)
 
       # 2. NEFIN-USP daily Brazilian factors (zero-auth CSV)
-      nefin = pd.read_csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv", parse_dates=["Date"])
+      nefin = pd.read_csv("https://nefin.com.br/nefindata/risk-factors/nefin_factors.csv", parse_dates=["Date"])
       nefin = nefin.set_index("Date")[["Rm_minus_Rf", "SMB", "HML", "Risk_Free"]]
 
       # 3. Align by trading date & estimate Market Model in [-120, -11] before event
@@ -118,7 +118,7 @@ recipes:
         select(Date = ref_date, ret = ret_adjusted_prices)
 
       # 2. NEFIN-USP daily factors
-      nefin <- read.csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv") |>
+      nefin <- read.csv("https://nefin.com.br/nefindata/risk-factors/nefin_factors.csv") |>
         mutate(Date = as.Date(Date))
 
       # 3. Market model estimation window [-120, -11] and event window [-5, +5]

@@ -635,11 +635,11 @@ nefin-usp:
     import pandas as pd
 
     # Download Brazilian daily risk factors (Market, SMB, HML, WML, IML) from NEFIN-USP
-    df = pd.read_csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv")
+    df = pd.read_csv("https://nefin.com.br/nefindata/risk-factors/nefin_factors.csv")
     print(df.tail())
   r: |
     # Uses built-in R — direct CSV from NEFIN-USP
-    df <- read.csv("https://nefin.com.br/resources/risk_factors/nefin_factors.csv")
+    df <- read.csv("https://nefin.com.br/nefindata/risk-factors/nefin_factors.csv")
     tail(df)
 
 aqr-datasets:
@@ -851,7 +851,7 @@ quartr-api:
     # Install once: pip install requests
     import os, requests
 
-    # Requires a Quartr API key (quartr.com/products/api)
+    # Requires a Quartr API key (quartr.com/docs/api-reference)
     headers = {"X-Api-Key": os.getenv("QUARTR_API_KEY", "YOUR_API_KEY")}
     r = requests.get("https://api.quartr.com/public/v1/companies?ticker=AAPL", headers=headers)
     print(r.json())

@@ -83,7 +83,7 @@ sources:
     auth_note: "Commercial/enterprise API key required via x-api-key header."
     summary: "Live and historical earnings call audio recordings (MPEG/HLS), synchronized speaker-tagged transcripts (JSON/JSONL), slide decks, and investor event calendars across 10,000+ global public companies."
     coverage: "Global equities (including US, Europe, and Brazilian B3/ADR issuers); ideal for multimodal vocal-tone and NLP earnings research."
-    portal_url: "https://quartr.com/products/api"
+    portal_url: "https://quartr.com/docs/api-reference"
     endpoints:
       - label: "Backlog Audio Recordings"
         url: "https://api.quartr.com/public/audio"
