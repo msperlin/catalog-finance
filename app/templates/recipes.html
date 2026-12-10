@@ -6,179 +6,17 @@
   <title>{{ catalog.recipes.title }} · {{ catalog.meta.title }}</title>
   <meta name="description" content="{{ catalog.recipes.subtitle or catalog.meta.description }}" />
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
   <link rel="alternate" type="application/json" href="/recipes.json" title="Research Recipes (JSON)" />
   <link rel="alternate" type="text/markdown" href="/recipes.md" title="Research Recipes (Markdown)" />
-  <style>
-    :root {
-      --bg: #0b1020;
-      --surface: #12192e;
-      --surface-2: #18223d;
-      --border: #263356;
-      --text: #e6ecf8;
-      --muted: #9aa8c7;
-      --accent: #60a5fa;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --purple: #c084fc;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f8fafc;
-        --surface: #ffffff;
-        --surface-2: #f1f5f9;
-        --border: #e2e8f0;
-        --text: #0f172a;
-        --muted: #475569;
-        --accent: #2563eb;
-        --green: #059669;
-        --amber: #d97706;
-        --purple: #7c3aed;
-      }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: var(--mono); font-size: 0.86em; background: var(--surface-2); padding: 0.12em 0.36em; border-radius: 4px; }
-    .navbar {
-      position: sticky; top: 0; z-index: 50;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .navbar-inner {
-      max-width: 1120px; margin: 0 auto; padding: 0.7rem 1.25rem;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
-    }
-    .nav-brand {
-      font-weight: 700; font-size: 1rem; letter-spacing: -0.02em;
-      color: var(--text); display: inline-flex; align-items: center; gap: 0.45rem;
-    }
-    .nav-brand:hover { text-decoration: none; color: var(--accent); }
-    .nav-brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); display: inline-block; }
-    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.9rem; font-size: 0.87rem; }
-    .nav-links a { color: var(--muted); font-weight: 500; }
-    .nav-links a:hover, .nav-links a.active-link { color: var(--text); text-decoration: none; }
-    .nav-links a.active-link { font-weight: 600; color: var(--accent); }
-    .nav-links a.nav-pill {
-      font-family: var(--mono); font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 6px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-    }
-    .nav-links a.nav-pill:hover { border-color: var(--accent); color: var(--accent); }
-    .nav-btn {
-      font-family: var(--sans); font-size: 0.82rem; font-weight: 600;
-      padding: 0.28rem 0.72rem; border-radius: 999px;
-      background: var(--accent); color: #fff !important; border: 1px solid var(--accent);
-      display: inline-flex; align-items: center;
-    }
-    .nav-btn:hover { opacity: 0.9; text-decoration: none; }
-
-    .wrap { max-width: 980px; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
-    .page-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-      border-bottom: 1px solid var(--border); padding-bottom: 0.55rem; margin-bottom: 1rem;
-    }
-    .page-head h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
-    .topic-links { font-size: 0.82rem; font-family: var(--mono); display: flex; gap: 0.65rem; }
-    .intro-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-left: 3px solid var(--accent); border-radius: 10px;
-      padding: 0.95rem 1.15rem; margin-bottom: 1.5rem; font-size: 0.93rem; color: var(--muted);
-    }
-    .intro-box strong { color: var(--text); }
-
-    .recipe-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 1.2rem 1.3rem; margin-bottom: 1.35rem;
-    }
-    .recipe-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.6rem;
-      margin-bottom: 0.45rem;
-    }
-    .recipe-head h2 { margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-    .badge {
-      font-family: var(--mono); font-size: 0.72rem; padding: 0.14rem 0.48rem;
-      border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2);
-    }
-    .badge-diff { border-color: var(--purple); color: var(--purple); }
-    .recipe-summary { margin: 0 0 0.65rem; font-size: 0.92rem; color: var(--muted); }
-    .recipe-meta {
-      display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem;
-      font-size: 0.84rem; margin-bottom: 0.85rem; color: var(--muted);
-    }
-    .recipe-meta strong { color: var(--text); }
-    .src-chip {
-      display: inline-flex; align-items: center; gap: 0.25rem;
-      font-family: var(--mono); font-size: 0.75rem;
-      padding: 0.12rem 0.5rem; border-radius: 999px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--accent);
-      margin-right: 0.25rem;
-    }
-    .src-chip:hover { border-color: var(--accent); text-decoration: none; }
-
-    .code-box {
-      border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-      background: var(--bg); margin-top: 0.5rem;
-    }
-    .code-tabs {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      padding: 0.35rem 0.6rem; background: var(--surface-2); border-bottom: 1px solid var(--border);
-      gap: 0.4rem;
-    }
-    .tab-group { display: flex; gap: 0.35rem; }
-    .tab-btn {
-      cursor: pointer; font-family: var(--mono); font-size: 0.76rem;
-      padding: 0.22rem 0.6rem; border-radius: 5px;
-      background: transparent; border: 1px solid transparent; color: var(--muted);
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      background: var(--surface); border-color: var(--accent); color: var(--accent); font-weight: 600;
-    }
-    .copy-btn {
-      cursor: pointer; font-family: var(--mono); font-size: 0.73rem;
-      padding: 0.2rem 0.55rem; border-radius: 5px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    }
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .copy-btn.copied { border-color: var(--green); color: var(--green); }
-    .code-panel { display: none; }
-    .code-panel.active { display: block; }
-    .code-panel pre {
-      margin: 0; padding: 0.9rem 1rem; overflow-x: auto;
-      font-family: var(--mono); font-size: 0.81rem; line-height: 1.5; color: var(--text);
-      white-space: pre;
-    }
-    .code-panel.prompt-panel pre { white-space: pre-wrap; font-family: var(--sans); font-size: 0.88rem; }
-
-    .pitfalls {
-      margin-top: 0.8rem; padding: 0.65rem 0.85rem; border-radius: 8px;
-      background: color-mix(in srgb, var(--amber) 8%, var(--surface));
-      border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--border));
-      font-size: 0.84rem;
-    }
-    .pitfalls strong { color: var(--amber); font-size: 0.8rem; font-family: var(--mono); text-transform: uppercase; }
-    .pitfalls ul { margin: 0.3rem 0 0; padding-left: 1.15rem; color: var(--muted); }
-    .pitfalls li { margin-bottom: 0.2rem; }
-
-    footer {
-      margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border);
-      color: var(--muted); font-size: 0.84rem;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
-    }
-  </style>
 </head>
 <body id="top">
   <nav class="navbar" aria-label="Main navigation">
     <div class="navbar-inner">
-      <a class="nav-brand" href="/">
-        <span class="nav-brand-dot" aria-hidden="true"></span>
-        {{ catalog.meta.title }}
-      </a>
+      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
       <div class="nav-links">
         <a class="nav-btn" href="/">Find Data Sources</a>
         <a href="/?browse=1">Browse data</a>
@@ -186,15 +24,16 @@
         <a href="/concepts">Concepts</a>
         <a href="/tutorials">Tutorials</a>
         <a href="/?browse=1#mcp-servers">MCP Servers</a>
-        <a class="nav-pill" href="/llms.txt">llms.txt</a>
-        <a class="nav-pill" href="/catalog.json">JSON</a>
-        <a class="nav-pill" href="/api/sources">API</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/catalog.json">JSON</a>
+        <a href="/api/sources">API</a>
         <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </nav>
 
-  <main class="wrap" id="recipes" aria-labelledby="recipes-heading">
+  <main class="wrap-narrow" id="recipes" aria-labelledby="recipes-heading">
     <div class="page-head">
       <h1 id="recipes-heading">{{ catalog.recipes.title }}</h1>
       <div class="topic-links">
@@ -204,64 +43,62 @@
     </div>
 
     {% if catalog.recipes.subtitle %}
-    <div class="intro-box">
-      <strong>Multi-source starter kits:</strong> {{ catalog.recipes.subtitle }}
-    </div>
+    <p class="intro-copy">{{ catalog.recipes.subtitle }}</p>
     {% endif %}
 
-    {% for r in catalog.recipes.recipes %}
-    <article class="recipe-card" id="recipe-{{ r.slug }}" data-recipe="{{ r.slug }}">
-      <div class="recipe-head">
-        <h2>{{ r.title }}</h2>
-        <div class="badges">
-          {% for reg in r.region %}<span class="badge">{{ reg }}</span>{% endfor %}
-          <span class="badge badge-diff">{{ r.difficulty }}</span>
+    <div class="sheet-list">
+      {% for r in catalog.recipes.recipes %}
+      <article class="sheet" id="recipe-{{ r.slug }}" data-recipe="{{ r.slug }}">
+        <div class="sheet-head">
+          <h2>{{ r.title }}</h2>
+          <span class="sheet-meta">{{ r.region|join(', ') }} &middot; {{ r.difficulty }}</span>
         </div>
-      </div>
-      <p class="recipe-summary">{{ r.summary }}</p>
-      <div class="recipe-meta">
-        {% if r.question %}<div><strong>Research Question:</strong> {{ r.question }}</div>{% endif %}
-        {% if r.join_keys %}<div><strong>Join Keys:</strong> {{ r.join_keys|join(' · ') }}</div>{% endif %}
-        {% if r.sources %}
-        <div>
-          <strong>Sources:</strong>
-          {% for sid in r.sources %}
-          <a class="src-chip" href="/sources/{{ sid }}">{{ source_lookup.get(sid, sid) }}</a>
-          {% endfor %}
-        </div>
-        {% endif %}
-      </div>
+        <p style="margin:0 0 0.9rem;color:var(--muted);max-width:65ch">{{ r.summary }}</p>
 
-      <div class="code-box" data-recipe-box>
-        <div class="code-tabs">
-          <div class="tab-group" role="tablist">
-            {% if r.python %}<button type="button" class="tab-btn active" data-lang="python">Python</button>{% endif %}
-            {% if r.r %}<button type="button" class="tab-btn{% if not r.python %} active{% endif %}" data-lang="r">R</button>{% endif %}
-            {% if r.agent_prompt %}<button type="button" class="tab-btn{% if not r.python and not r.r %} active{% endif %}" data-lang="prompt">AI Agent Prompt</button>{% endif %}
+        <div class="meta-grid" style="margin-bottom:0.9rem">
+          {% if r.question %}<div class="meta-item"><strong>Research question</strong>{{ r.question }}</div>{% endif %}
+          {% if r.join_keys %}<div class="meta-item"><strong>Join keys</strong>{{ r.join_keys|join(', ') }}</div>{% endif %}
+          {% if r.sources %}
+          <div class="meta-item">
+            <strong>Sources combined</strong>
+            {% for sid in r.sources %}
+            <a href="/sources/{{ sid }}">{{ source_lookup.get(sid, sid) }}</a>{% if not loop.last %}, {% endif %}
+            {% endfor %}
           </div>
-          <button type="button" class="copy-btn">Copy</button>
+          {% endif %}
         </div>
-        {% if r.python %}
-        <div class="code-panel active" data-lang="python"><pre>{{ r.python.rstrip() }}</pre></div>
-        {% endif %}
-        {% if r.r %}
-        <div class="code-panel{% if not r.python %} active{% endif %}" data-lang="r"><pre>{{ r.r.rstrip() }}</pre></div>
-        {% endif %}
-        {% if r.agent_prompt %}
-        <div class="code-panel prompt-panel{% if not r.python and not r.r %} active{% endif %}" data-lang="prompt"><pre>{{ r.agent_prompt.strip() }}</pre></div>
-        {% endif %}
-      </div>
 
-      {% if r.pitfalls %}
-      <div class="pitfalls">
-        <strong>Pitfalls to Watch</strong>
-        <ul>
-          {% for p in r.pitfalls %}<li>{{ p }}</li>{% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-    </article>
-    {% endfor %}
+        <div class="code-box" data-recipe-box>
+          <div class="code-tabs">
+            <div class="tab-group" role="tablist">
+              {% if r.python %}<button type="button" class="tab-btn active" data-lang="python">Python</button>{% endif %}
+              {% if r.r %}<button type="button" class="tab-btn{% if not r.python %} active{% endif %}" data-lang="r">R</button>{% endif %}
+              {% if r.agent_prompt %}<button type="button" class="tab-btn{% if not r.python and not r.r %} active{% endif %}" data-lang="prompt">AI Agent Prompt</button>{% endif %}
+            </div>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          {% if r.python %}
+          <div class="code-panel active" data-lang="python"><pre>{{ r.python.rstrip() }}</pre></div>
+          {% endif %}
+          {% if r.r %}
+          <div class="code-panel{% if not r.python %} active{% endif %}" data-lang="r"><pre>{{ r.r.rstrip() }}</pre></div>
+          {% endif %}
+          {% if r.agent_prompt %}
+          <div class="code-panel prompt-panel{% if not r.python and not r.r %} active{% endif %}" data-lang="prompt"><pre>{{ r.agent_prompt.strip() }}</pre></div>
+          {% endif %}
+        </div>
+
+        {% if r.pitfalls %}
+        <div class="callout-warn">
+          <strong>Pitfalls to watch</strong>
+          <ul>
+            {% for p in r.pitfalls %}<li>{{ p }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
 
     <footer>
       <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
@@ -270,28 +107,28 @@
   </main>
 
   <script>
-    document.querySelectorAll('[data-recipe-box]').forEach((box) => {
-      const tabs = box.querySelectorAll('.tab-btn');
-      const panels = box.querySelectorAll('.code-panel');
-      const copyBtn = box.querySelector('.copy-btn');
+    document.querySelectorAll("[data-recipe-box]").forEach((box) => {
+      const tabs = box.querySelectorAll(".tab-btn");
+      const panels = box.querySelectorAll(".code-panel");
+      const copyBtn = box.querySelector(".copy-btn");
       tabs.forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener("click", () => {
           const lang = btn.dataset.lang;
-          tabs.forEach((t) => t.classList.toggle('active', t === btn));
-          panels.forEach((p) => p.classList.toggle('active', p.dataset.lang === lang));
+          tabs.forEach((t) => t.classList.toggle("active", t === btn));
+          panels.forEach((p) => p.classList.toggle("active", p.dataset.lang === lang));
         });
       });
       if (copyBtn) {
-        copyBtn.addEventListener('click', async () => {
-          const active = box.querySelector('.code-panel.active pre');
+        copyBtn.addEventListener("click", async () => {
+          const active = box.querySelector(".code-panel.active pre");
           if (!active) return;
           try {
             await navigator.clipboard.writeText(active.textContent);
-            copyBtn.textContent = 'Copied!';
-            copyBtn.classList.add('copied');
+            copyBtn.textContent = "Copied!";
+            copyBtn.classList.add("copied");
             setTimeout(() => {
-              copyBtn.textContent = 'Copy';
-              copyBtn.classList.remove('copied');
+              copyBtn.textContent = "Copy";
+              copyBtn.classList.remove("copied");
             }, 1400);
           } catch (_) {}
         });

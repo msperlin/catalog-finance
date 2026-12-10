@@ -46,14 +46,16 @@ def test_index_includes_needs_finder_wizard(client):
     assert b'id="wizard-browse-btn"' in r.data
     assert b'Browse data' in r.data
     assert b'id="open-wizard-btn"' in r.data
-    assert b"Question 1 of 6 \xc2\xb7 Research Goal" in r.data
-    assert b"Question 2 of 6 \xc2\xb7 Region" in r.data
-    assert b"Question 3 of 6 \xc2\xb7 Topic" in r.data
-    assert b"Question 4 of 6 \xc2\xb7 Frequency of Data" in r.data
+    assert b"Question 1 of 7 \xc2\xb7 Research Goal" in r.data
+    assert b"Question 2 of 7 \xc2\xb7 Region" in r.data
+    assert b"Question 3 of 7 \xc2\xb7 Topic" in r.data
+    assert b"Question 4 of 7 \xc2\xb7 Frequency of Data" in r.data
+    assert b"Question 6 of 7 \xc2\xb7 Paid or Free" in r.data
     assert b'data-step="0"' in r.data
-    assert b'data-step="5"' in r.data
+    assert b'data-step="6"' in r.data
     assert b'data-w-type="goal"' in r.data
     assert b'data-w-type="freq"' in r.data
+    assert b'data-w-type="price"' in r.data
     assert b'data-topic="equities"' in r.data
     assert b'data-topic-section="corporate-filings"' in r.data
 
