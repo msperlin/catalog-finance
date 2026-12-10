@@ -49,6 +49,28 @@ sources:
       python: ["openassetpricing"]
     tags: ["factors", "anomalies", "academic", "us"]
 
+  - id: "jkp-factors"
+    name: "Global Factor Data (JKP Factors — Jensen, Kelly & Pedersen)"
+    region: ["GLOBAL", "US", "BR"]
+    auth: "no-auth"
+    summary: "153 global asset pricing factors clustered into 13 themes across 93 countries (including US and Brazil), with daily and monthly returns in CSV and Parquet."
+    coverage: "93 countries, 153 firm-level characteristics/factors, 13 economic themes, characteristic-managed portfolios, and industry returns (Jensen, Kelly & Pedersen, JF 2023)."
+    portal_url: "https://jkpfactors.com/"
+    endpoints:
+      - label: "JKP Factors Data Portal"
+        url: "https://jkpfactors.com/"
+        notes: "Download daily/monthly factor, theme, and portfolio returns as CSV (ZIP) or Parquet."
+      - label: "Open-Source Pipeline (GitHub)"
+        url: "https://github.com/bkelly-lab/jkp-data"
+        notes: "Python/Polars/DuckDB codebase to replicate stock-level characteristics from WRDS (CRSP/Compustat)."
+    access:
+      r: ["arrow::read_parquet()", "read.csv()"]
+      python: ["pandas.read_parquet()", "polars.read_parquet()", "duckdb"]
+    gotchas:
+      - "Pre-computed factor, theme, and portfolio returns are free to download from jkpfactors.com without authentication, but regenerating raw stock-level characteristics locally via bkelly-lab/jkp-data requires a WRDS (CRSP/Compustat) subscription."
+      - "Factor returns are available under multiple weighting schemes (capped value-weighted, value-weighted, equal-weighted); check the weighting column before comparing with Fama-French."
+    tags: ["factors", "anomalies", "jkp", "academic", "global", "asset-pricing"]
+
   - id: "shiller-damodaran-goyal"
     name: "Robert Shiller, Aswath Damodaran & Welch-Goyal"
     region: ["GLOBAL", "US"]

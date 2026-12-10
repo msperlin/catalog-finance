@@ -145,6 +145,10 @@ open-asset-pricing:
   frequency: ["monthly"]
   survivorship_bias_free: true
   point_in_time: false
+jkp-factors:
+  frequency: ["daily", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
 shiller-damodaran-goyal:
   frequency: ["monthly", "annual"]
   survivorship_bias_free: true

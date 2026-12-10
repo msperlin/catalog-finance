@@ -2,7 +2,7 @@
 
 > **Machine-Readable Reference for AI Agents & Quant Researchers**  
 > **Scope:** Global & Brazil public financial/economic data repositories, REST/bulk endpoints, R packages, Python libraries, and MCP servers.  
-> **Maintainer:** Marcelo S. Perlin ([github.com/msperlin](https://github.com/msperlin))  
+> **Maintainer:** Marcelo S. Perlin ([www.msperlin.com](https://www.msperlin.com))  
 > **Last Verified:** 2026-12-10
 
 ---
@@ -39,7 +39,7 @@
 | Global macro (GDP, inflation, demographics) | World Bank / IMF / OECD / BIS | `GLOBAL` | `no-auth` | WDI, imfr, rsdmx | wbgapi, sdmx1 | — |
 | Brazil investment funds & FIIs | CVM Open Data (FI / FII) | `BR` | `no-auth` | GetCVMData (msperlin) | pandas / duckdb | cvm-mcp (msperlin) |
 | US institutional holdings (13F) & funds (N-PORT) | SEC EDGAR | `US` | `user-agent` | httr2 | edgartools | sec-edgar-mcp |
-| Asset pricing factors (US & Global) | Ken French / AQR / Open Asset Pricing | `GLOBAL` | `no-auth` | frenchdata | pandas_datareader (famafrench) | — |
+| Asset pricing factors (US & Global) | Ken French / JKP Factors / AQR / Open Asset Pricing | `GLOBAL` | `no-auth` | frenchdata, arrow | pandas_datareader (famafrench), pandas | — |
 | Asset pricing factors (Brazil) | NEFIN-USP | `BR` | `no-auth` | read.csv() | pandas.read_csv() | — |
 | VIX, SKEW & US futures positioning | CBOE & CFTC COT | `US` | `no-auth` | read.csv() | cot_reports, pandas | — |
 | Crypto OHLCV & DeFi TVL/yields | Binance Vision & DeFiLlama | `GLOBAL` | `no-auth` | httr2 | ccxt, requests | — |
@@ -609,6 +609,24 @@ Free, reproducible library of 200+ published cross-sectional US equity anomalies
 - **Portal / Repo:** https://www.openassetpricing.com/
 - **R:** openassetpricing
 - **Python:** openassetpricing
+
+### Global Factor Data (JKP Factors — Jensen, Kelly & Pedersen) `[GLOBAL]` `[US]` `[BR]` · `no-auth`
+
+153 global asset pricing factors clustered into 13 themes across 93 countries (including US and Brazil), with daily and monthly returns in CSV and Parquet.
+- **Coverage:** 93 countries, 153 firm-level characteristics/factors, 13 economic themes, characteristic-managed portfolios, and industry returns (Jensen, Kelly & Pedersen, JF 2023).
+- **Research Metadata:** Frequency: daily, monthly · Survivorship-bias-free: Yes
+- **Portal / Repo:** https://jkpfactors.com/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| JKP Factors Data Portal | `https://jkpfactors.com/` | Download daily/monthly factor, theme, and portfolio returns as CSV (ZIP) or Parquet. |
+| Open-Source Pipeline (GitHub) | `https://github.com/bkelly-lab/jkp-data` | Python/Polars/DuckDB codebase to replicate stock-level characteristics from WRDS (CRSP/Compustat). |
+
+- **R:** arrow::read_parquet() · read.csv()
+- **Python:** pandas.read_parquet() · polars.read_parquet() · duckdb
+- **Gotchas:**
+  - Pre-computed factor, theme, and portfolio returns are free to download from jkpfactors.com without authentication, but regenerating raw stock-level characteristics locally via bkelly-lab/jkp-data requires a WRDS (CRSP/Compustat) subscription.
+  - Factor returns are available under multiple weighting schemes (capped value-weighted, value-weighted, equal-weighted); check the weighting column before comparing with Fama-French.
 
 ### Robert Shiller, Aswath Damodaran & Welch-Goyal `[GLOBAL]` `[US]` · `no-auth`
 
