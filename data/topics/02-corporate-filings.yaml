@@ -1,0 +1,116 @@
+order: 2
+slug: "corporate-filings"
+title: "Corporate Filings, Fundamentals & Governance"
+description: "US SEC EDGAR XBRL/submissions/bulk/EFTS APIs, Brazil CVM open data (DFP, ITR, FRE, FCA), Receita Federal CNPJ registry, and SimFin."
+sources:
+  - id: "sec-edgar"
+    name: "SEC EDGAR API (data.sec.gov & efts.sec.gov)"
+    region: ["US"]
+    auth: "user-agent"
+    auth_note: "No API key. Mandatory custom User-Agent header with app name + email (e.g. 'MyResearchApp researcher@university.edu'). Max 10 req/s."
+    summary: "Gold-standard free public source for US corporate filings (10-K, 10-Q, 8-K, 13F, Form 4) and structured XBRL financial statements."
+    coverage: "All SEC-registered US and foreign-private issuers; full-text search since 2001; master index back to 1993."
+    endpoints:
+      - label: "Ticker -> CIK mapping"
+        url: "https://www.sec.gov/files/company_tickers.json"
+        notes: "Active tickers, titles, and raw integer CIKs"
+      - label: "Ticker + Exchange -> CIK"
+        url: "https://www.sec.gov/files/company_tickers_exchange.json"
+        notes: "Adds primary exchange (NYSE, Nasdaq, OTC)"
+      - label: "Mutual Fund / ETF Tickers"
+        url: "https://www.sec.gov/files/company_tickers_mf.json"
+        notes: "Fund CIK, series ID, class ID, ticker"
+      - label: "Entity Metadata & Filings"
+        url: "https://data.sec.gov/submissions/CIK{cik10}.json"
+        notes: "10-digit zero-padded CIK; SIC, EIN, fiscal year-end, last ~1,000 filings"
+      - label: "All XBRL Facts (1 Company)"
+        url: "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json"
+        notes: "Every us-gaap, ifrs-full, and dei fact ever filed in XBRL"
+      - label: "Single XBRL Concept"
+        url: "https://data.sec.gov/api/xbrl/companyconcept/CIK{cik10}/{taxonomy}/{tag}.json"
+        notes: "e.g. .../CIK0000320193/us-gaap/Revenues.json"
+      - label: "Cross-Sectional XBRL Frame"
+        url: "https://data.sec.gov/api/xbrl/frames/{taxonomy}/{tag}/{unit}/{period}.json"
+        notes: "All companies for one period: CY2024, CY2024Q1, or instant CY2024Q4I"
+      - label: "Bulk Nightly XBRL Facts"
+        url: "https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip"
+        notes: "All companies' companyfacts JSONs (~1.5+ GB), updated ~3 AM ET"
+      - label: "Bulk Nightly Submissions"
+        url: "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip"
+        notes: "All filers' submissions JSONs, updated ~3 AM ET"
+      - label: "Full-Text Filing Search (EFTS)"
+        url: "https://efts.sec.gov/LATEST/search-index?q={query}&forms=10-K&dateRange=custom&startdt=2024-01-01&enddt=2024-12-31"
+        notes: "Searches full text of electronic filings since 2001"
+      - label: "Raw Filing Document"
+        url: "https://www.sec.gov/Archives/edgar/data/{cik_unpadded}/{accession_nodashes}/{primaryDocument}"
+        notes: "Uses unpadded integer CIK"
+      - label: "Quarterly Master Index"
+        url: "https://www.sec.gov/Archives/edgar/full-index/{YYYY}/QTR{1-4}/master.idx"
+        notes: "Pipe-delimited index of every filing in a quarter (back to 1993)"
+    access:
+      r: ["edgarWebR", "httr2 + jsonlite (recommended)"]
+      python: ["edgartools (best high-level XBRL/filings library)", "sec-edgar-downloader", "requests"]
+      mcp: ["sec-edgar-mcp (set SEC_EDGAR_USER_AGENT)"]
+    gotchas:
+      - "Requests without a descriptive User-Agent containing an email receive HTTP 403 Forbidden."
+      - "data.sec.gov requires 10-digit zero-padded CIK (CIK0000320193); Archives/edgar/data uses unpadded integer CIK (320193)."
+      - "us-gaap tags vary across companies and years (e.g. Revenues vs RevenueFromContractWithCustomerExcludingAssessedTax)."
+      - "companyfacts includes restated comparative periods; deduplicate by (end, form, fy, fp) keeping latest filed date (or earliest for point-in-time backtests)."
+      - "Balance sheet items in frames require the I (instant) suffix (e.g. CY2024Q4I)."
+    tags: ["sec", "edgar", "xbrl", "10-k", "10-q", "fundamentals", "us"]
+
+  - id: "cvm-open-data"
+    name: "CVM Open Data (dados.cvm.gov.br)"
+    region: ["BR"]
+    auth: "no-auth"
+    msperlin: true
+    summary: "Brazilian securities regulator open-data repository: DFP (annual), ITR (quarterly), FRE (36 governance tables), FCA (registry), and VLMO (insider trading)."
+    portal_url: "https://dados.cvm.gov.br/dados/"
+    endpoints:
+      - label: "Open Data Root"
+        url: "https://dados.cvm.gov.br/dados/"
+      - label: "Public Companies Portal"
+        url: "https://dados.cvm.gov.br/dados/CIA_ABERTA/"
+        notes: "Subdirs: CAD/DADOS/cad_cia_aberta.csv, DOC/DFP, DOC/ITR, DOC/FRE, DOC/FCA, DOC/VLMO"
+      - label: "Pre-compiled Datasets (msperlin)"
+        url: "https://www.msperlin.com/data"
+        notes: "Ready-to-use compiled DFP, FRE, and Tesouro Direto archives"
+    access:
+      r:
+        - "GetDFPData2 (msperlin — https://github.com/msperlin/GetDFPData2)"
+        - "GetFREData (msperlin — https://github.com/msperlin/GetFREData)"
+        - "GetCVMData (msperlin — https://github.com/msperlin/GetCVMData)"
+      python: ["pandas.read_csv(..., sep=';', encoding='latin1')", "duckdb", "brfinance"]
+      mcp: ["cvm-mcp (msperlin — https://github.com/msperlin/cvm-mcp · uvx cvm-mcp · 15 datasets, 111 tables, 34 tools, DuckDB SQL)"]
+    gotchas:
+      - "Files use ISO-8859-1 / Latin-1 encoding and semicolon (;) delimiters."
+      - "DFP/ITR tables include prior-year comparative rows: always filter ORDEM_EXERC == 'ÚLTIMO' to avoid double-counting."
+      - "Check ESCALA_MOEDA (MIL vs UNIDADE) before comparing VL_CONTA across companies."
+      - "Prefer _con_ (consolidated) over _ind_ (individual/parent) statements when available."
+    tags: ["cvm", "brazil", "dfp", "itr", "fre", "fundamentals", "mcp"]
+
+  - id: "rfb-cnpj"
+    name: "Receita Federal do Brasil (RFB) — Open CNPJ Registry"
+    region: ["BR"]
+    auth: "no-auth"
+    msperlin: true
+    summary: "Complete Brazilian corporate registry (Empresas, Estabelecimentos, Sócios/QSA, Simples Nacional, CNAE, Municípios) — 60M+ entities, updated monthly."
+    portal_url: "https://github.com/msperlin/rfbpy"
+    access:
+      python: ["rfbpy (msperlin — pip install rfbpy · downloads, extracts, and loads into SQLite/Parquet via DuckDB)"]
+    gotchas:
+      - "Raw RFB archives are ~6-8 GB compressed (~30+ GB uncompressed) on a flaky Nextcloud load balancer; rfbpy handles retries and .part resumption."
+    tags: ["cnpj", "rfb", "brazil", "registry", "companies"]
+
+  - id: "simfin"
+    name: "SimFin"
+    region: ["US", "GLOBAL"]
+    auth: "free-key"
+    summary: "Standardized income statements, balance sheets, cash flows, and daily share prices for US and selected international equities."
+    portal_url: "https://github.com/matthiasgomolka/simfinapi"
+    access:
+      r: ["simfinapi (https://github.com/matthiasgomolka/simfinapi)"]
+      python: ["simfin"]
+    gotchas:
+      - "Free tier has a 1-year lag on the most recent filings and daily download caps. Do not use archived simfinR."
+    tags: ["fundamentals", "financial-statements", "us"]

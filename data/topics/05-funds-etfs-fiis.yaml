@@ -1,0 +1,43 @@
+order: 5
+slug: "funds-etfs-fiis"
+title: "Funds, ETFs & FIIs (Real Estate Investment Trusts)"
+description: "Brazilian investment funds (FI), real estate funds (FIIs), credit funds (FIDC), and US SEC 13F / N-PORT institutional holdings."
+sources:
+  - id: "cvm-funds-fiis"
+    name: "CVM Investment Funds & FIIs"
+    region: ["BR"]
+    auth: "no-auth"
+    msperlin: true
+    summary: "Daily NAV (VL_QUOTA), AUM, flows, and shareholder counts for Brazilian investment funds, monthly CDA portfolios, plus FII monthly/quarterly reports (book value VP, vacancy, receivables)."
+    endpoints:
+      - label: "CVM Funds Root (FI)"
+        url: "https://dados.cvm.gov.br/dados/FI/"
+        notes: "DOC/INF_DIARIO (daily NAVs), DOC/CDA (portfolios)"
+      - label: "CVM FIIs Root"
+        url: "https://dados.cvm.gov.br/dados/FII/"
+        notes: "DOC/INF_MENSAL & DOC/INF_TRIMESTRAL"
+    access:
+      r: ["GetCVMData (msperlin — https://github.com/msperlin/GetCVMData)"]
+      python: ["pandas", "duckdb"]
+      mcp: ["cvm-mcp (msperlin — https://github.com/msperlin/cvm-mcp · covers FI daily info, CDA, FII, FIDC via DuckDB SQL)"]
+    gotchas:
+      - "Daily fund files are partitioned by YYYYMM (inf_diario_fi_YYYYMM.zip); join via CNPJ_FUNDO (or CNPJ_FUNDO_CLASSE under CVM 175)."
+      - "For FII market prices & dividends, pair CVM book value (VP) with Yahoo Finance (e.g. HGLG11.SA, MXRF11.SA) via yfR/yfinance to compute P/VP and Dividend Yield."
+    tags: ["fiis", "funds", "cvm", "brazil", "mcp"]
+
+  - id: "sec-13f-nport"
+    name: "SEC 13F (Institutional Holdings) & N-PORT (Mutual Funds / ETFs)"
+    region: ["US"]
+    auth: "user-agent"
+    summary: "Quarterly equity holdings of institutional managers with >$100M AUM (Form 13F) and monthly portfolio holdings of US registered funds/ETFs (Form N-PORT)."
+    endpoints:
+      - label: "SEC Markets Data Sets"
+        url: "https://www.sec.gov/data-research/sec-markets-data/"
+        notes: "Quarterly bulk TSV zips for Form 13F and Form N-PORT"
+    access:
+      r: ["httr2"]
+      python: ["edgartools (Company('BRK-A').get_filings(form='13F-HR'))"]
+      mcp: ["sec-edgar-mcp"]
+    gotchas:
+      - "13F filings have up to a 45-day reporting lag and only cover long US exchange-traded equities/options (no shorts or non-US stocks)."
+    tags: ["13f", "n-port", "etfs", "mutual-funds", "sec", "us"]

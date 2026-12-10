@@ -1,0 +1,78 @@
+order: 7
+slug: "academic-factors"
+title: "Academic & Empirical Finance Datasets"
+description: "Asset pricing factor libraries, equity anomalies, long-run CAPE/valuation datasets, and Brazilian academic data."
+sources:
+  - id: "ken-french"
+    name: "Kenneth R. French Data Library"
+    region: ["US", "GLOBAL"]
+    auth: "no-auth"
+    summary: "Fama-French 3/5 factors, Momentum, and Industry Portfolios for US, Developed, and Emerging markets."
+    portal_url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+    access:
+      r: ["frenchdata"]
+      python: ["pandas_datareader.data.DataReader('F-F_Research_Data_5_Factors_2x3', 'famafrench')", "getfactormodels"]
+    gotchas:
+      - "Returns are in percentage points (1.25 means 1.25%, not 0.0125) and missing values are coded as -99.99 or -999. Divide by 100 and replace -99.99 with NA/NaN."
+    tags: ["factors", "fama-french", "academic", "asset-pricing"]
+
+  - id: "nefin-usp"
+    name: "NEFIN — USP (Brazilian Factor Library)"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Standard academic source for Brazilian asset pricing factors: Market (Rm-Rf), SMB, HML, WML, IML (illiquidity), and Risk-Free."
+    portal_url: "https://nefin.com.br/data/risk_factors.html"
+    access:
+      r: ["read.csv()"]
+      python: ["pandas.read_csv()"]
+    tags: ["factors", "nefin", "brazil", "academic"]
+
+  - id: "aqr-datasets"
+    name: "AQR Data Sets"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Betting Against Beta (BAB), Quality Minus Junk (QMJ), Time-Series Momentum (TSMOM), and Value & Momentum Everywhere (VME)."
+    portal_url: "https://www.aqr.com/Insights/Datasets"
+    access:
+      r: ["readxl"]
+      python: ["pandas.read_excel()"]
+    tags: ["factors", "aqr", "academic", "global"]
+
+  - id: "open-asset-pricing"
+    name: "Open Source Asset Pricing (Chen & Zimmermann)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Free, reproducible library of 200+ published cross-sectional US equity anomalies."
+    portal_url: "https://www.openassetpricing.com/"
+    access:
+      r: ["openassetpricing"]
+      python: ["openassetpricing"]
+    tags: ["factors", "anomalies", "academic", "us"]
+
+  - id: "shiller-damodaran-goyal"
+    name: "Robert Shiller, Aswath Damodaran & Welch-Goyal"
+    region: ["GLOBAL", "US"]
+    auth: "no-auth"
+    summary: "Shiller CAPE/S&P 500 back to 1871; Damodaran ERP, Country Risk Premiums, and sector betas; Welch & Goyal equity premium predictors."
+    endpoints:
+      - label: "Robert Shiller Data"
+        url: "https://shillerdata.com/"
+      - label: "Aswath Damodaran Datasets"
+        url: "https://pages.stern.nyu.edu/~adamodar/"
+      - label: "Welch & Goyal Predictors"
+        url: "https://sites.google.com/view/agoyal145"
+    access:
+      r: ["readxl"]
+      python: ["pandas.read_excel()"]
+    tags: ["valuation", "cape", "erp", "academic"]
+
+  - id: "lattes-msperlin-data"
+    name: "CNPq Lattes & Pre-compiled Brazilian Datasets"
+    region: ["BR"]
+    auth: "no-auth"
+    msperlin: true
+    summary: "CNPq Lattes researcher XML parser (GetLattesData) and ready-to-use compiled DFP/FRE/Tesouro Direto archives."
+    portal_url: "https://www.msperlin.com/data"
+    access:
+      r: ["GetLattesData (msperlin)"]
+    tags: ["lattes", "brazil", "academic", "datasets"]

@@ -1,0 +1,53 @@
+order: 8
+slug: "crypto"
+title: "Crypto & Digital Assets"
+description: "Spot/futures crypto OHLCV archives, DeFi TVL & yields, on-chain metrics, and unified exchange wrappers."
+sources:
+  - id: "binance-vision"
+    name: "Binance Public REST & Vision Bulk Archives"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Deep historical spot & futures klines and trades via bulk daily/monthly zip archives (data.binance.vision) and live REST API."
+    endpoints:
+      - label: "Bulk Historical Archives"
+        url: "https://data.binance.vision/"
+        notes: "Avoids live API rate limits and geo-blocks on api.binance.com"
+      - label: "Live Klines REST"
+        url: "https://api.binance.com/api/v3/klines"
+    access:
+      r: ["httr2"]
+      python: ["ccxt", "requests"]
+    tags: ["crypto", "ohlcv", "binance", "bulk"]
+
+  - id: "defillama"
+    name: "DeFiLlama API"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Protocol TVL, chain TVL, stablecoin supply, DEX volumes, protocol fees/revenue, and DeFi yields."
+    endpoints:
+      - label: "Protocols / TVL API"
+        url: "https://api.llama.fi/protocols"
+      - label: "Yields API"
+        url: "https://yields.llama.fi/"
+      - label: "Coins Prices API"
+        url: "https://coins.llama.fi/"
+    access:
+      r: ["httr2"]
+      python: ["requests"]
+    tags: ["crypto", "defi", "tvl", "yields"]
+
+  - id: "coinmetrics-coingecko"
+    name: "CoinMetrics Community & CoinGecko"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    auth_note: "CoinMetrics Community is no-auth; CoinGecko Demo API requires a free API key."
+    summary: "Daily on-chain metrics (active addresses, hash rate, MVRV, realized cap) from CoinMetrics and broad token prices/market cap from CoinGecko."
+    endpoints:
+      - label: "CoinMetrics Community v4"
+        url: "https://community-api.coinmetrics.io/v4/"
+      - label: "CoinGecko API v3 (free-key)"
+        url: "https://api.coingecko.com/api/v3/"
+    access:
+      r: ["httr2", "geckor"]
+      python: ["coinmetrics-api-client", "pycoingecko"]
+    tags: ["crypto", "on-chain", "market-cap"]

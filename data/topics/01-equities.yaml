@@ -1,0 +1,117 @@
+order: 1
+slug: "equities"
+title: "Equities, Prices & Market Data"
+description: "Global, US, and Brazilian equity prices, dividends, splits, indices, and exchange market data."
+sources:
+  - id: "yahoo-finance"
+    name: "Yahoo Finance"
+    region: ["GLOBAL", "US", "BR"]
+    auth: "no-auth"
+    msperlin: true
+    summary: "Global equities, ETFs, indices, FX, crypto, dividends, splits, basic fundamentals, and US options chains."
+    coverage: "B3 tickers use the .SA suffix (e.g. PETR4.SA, VALE3.SA, ^BVSP)."
+    portal_url: "https://github.com/ropensci/yfR"
+    access:
+      r: ["yfR (msperlin — ropensci/yfR: caching, parallel downloads, returns)", "quantmod", "tidyquant"]
+      python: ["yfinance"]
+      mcp: ["uvx mcp-server-yfinance@latest"]
+    gotchas:
+      - "Unofficial API subject to rate-limiting and occasional cookie/crumb changes."
+      - "Always use yfR or up-to-date yfinance (never pandas-datareader for Yahoo)."
+      - "Adjusted close incorporates splits and dividends."
+    tags: ["prices", "ohlcv", "dividends", "splits", "b3", "global"]
+
+  - id: "stooq"
+    name: "Stooq"
+    region: ["GLOBAL", "US"]
+    auth: "no-auth"
+    summary: "Daily/weekly/monthly OHLCV for US (.US), European, and global indices/equities/FX without Yahoo throttling."
+    endpoints:
+      - label: "Direct CSV download"
+        url: "https://stooq.com/q/d/l/?s=aapl.us&i=d"
+        notes: "Returns clean CSV directly; replace aapl.us with target symbol"
+    access:
+      r: ["read.csv('https://stooq.com/q/d/l/?s=aapl.us&i=d')"]
+      python: ["pandas_datareader.data.DataReader('AAPL.US', 'stooq')", "pandas.read_csv()"]
+    gotchas:
+      - "Daily request quota per IP; returns newest-first ordering in pandas-datareader."
+    tags: ["prices", "ohlcv", "csv"]
+
+  - id: "b3-market-data"
+    name: "B3 Official Market Data (COTAHIST & Market Files)"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Official Brazilian exchange (B3) daily historical quotes (COTAHIST back to 1986), index compositions, futures, options, and yield curves."
+    portal_url: "https://www.b3.com.br"
+    access:
+      r: ["rb3 (https://github.com/wilsonfreitas/rb3)"]
+      python: ["b3fileparser", "pyield"]
+    gotchas:
+      - "COTAHIST prices are unadjusted for splits/dividends (unlike Yahoo Finance adj_close)."
+      - "For total-return series of B3 stocks, combine with corporate actions or use yfR/yfinance."
+    tags: ["b3", "brazil", "cotahist", "prices"]
+
+  - id: "brapi"
+    name: "Brapi"
+    region: ["BR"]
+    auth: "freemium"
+    summary: "Brazilian B3 REST API for equities, FIIs, BDRs, ETFs, dividends, basic fundamentals, and inflation/Selic."
+    endpoints:
+      - label: "Quote endpoint"
+        url: "https://brapi.dev/api/quote/{ticker}?token={KEY}"
+    access:
+      r: ["httr2"]
+      python: ["requests"]
+    gotchas:
+      - "Free tier has rate limits and restricted tickers without a token (PETR4, MGLU3, VALE3, ITUB4 work on demo)."
+    tags: ["b3", "brazil", "fiis", "rest"]
+
+  - id: "alpha-vantage"
+    name: "Alpha Vantage"
+    region: ["GLOBAL", "US"]
+    auth: "freemium"
+    summary: "Equities, ETFs, intraday, FX, crypto, commodities, fundamentals, earnings, news sentiment, and 50+ server-side technical indicators."
+    endpoints:
+      - label: "Query API"
+        url: "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=IBM&apikey={KEY}"
+      - label: "Official Hosted MCP"
+        url: "https://mcp.alphavantage.co/mcp"
+    access:
+      r: ["alphavantager"]
+      python: ["alpha_vantage"]
+      mcp: ["https://mcp.alphavantage.co/mcp"]
+    gotchas:
+      - "Free tier is strictly capped (~25 requests/day) and some adjusted/intraday endpoints are premium-only."
+    tags: ["prices", "technicals", "mcp", "global"]
+
+  - id: "eodhd"
+    name: "EODHD"
+    region: ["GLOBAL", "US", "BR"]
+    auth: "freemium"
+    summary: "60+ global exchanges (including B3 .SA), EOD/intraday/tick prices, fundamentals, dividends, splits, US options, ESG, macro, US Treasury rates, and insider/congressional trades."
+    endpoints:
+      - label: "EOD REST API"
+        url: "https://eodhd.com/api/eod/{TICKER}.{EXCHANGE}?api_token={KEY}&fmt=json"
+    access:
+      r: ["httr2"]
+      python: ["eodhd"]
+      mcp: ["Official EODHD MCP (72+ tools, OAuth 2.1 / API key)"]
+    gotchas:
+      - "Free tier limited to demo tickers (AAPL.US, TSLA.US, VTI.US, EURUSD.FOREX) and small daily allowance."
+    tags: ["prices", "fundamentals", "options", "mcp", "global"]
+
+  - id: "massive-polygon"
+    name: "Massive (formerly Polygon.io)"
+    region: ["US"]
+    auth: "freemium"
+    summary: "US stocks, options, indices, forex, and crypto aggregates, snapshots, and tick/trade data."
+    endpoints:
+      - label: "Aggregates REST API"
+        url: "https://api.polygon.io/v2/aggs/ticker/{ticker}/range/1/day/{from}/{to}?apiKey={KEY}"
+    access:
+      r: ["httr2"]
+      python: ["polygon-api-client"]
+      mcp: ["mcp.massive.com (Official)"]
+    gotchas:
+      - "Free tier provides 5 req/min and 2 years of delayed EOD history."
+    tags: ["prices", "options", "tick", "mcp", "us"]

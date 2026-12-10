@@ -1,0 +1,38 @@
+name: Test & Check Catalog Links
+
+on:
+  schedule:
+    # Run every Monday at 09:00 UTC
+    - cron: "0 9 * * 1"
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -e . pytest
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Verify CATALOG.md is in sync with data/*.yaml
+        run: |
+          python3 scripts/export_markdown.py
+          git diff --exit-code CATALOG.md
+
+      - name: Verify live endpoints and links
+        run: python3 scripts/check_links.py

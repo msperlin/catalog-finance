@@ -1,0 +1,46 @@
+order: 9
+slug: "reference-alternative"
+title: "Reference Identifiers & Alternative Data"
+description: "Entity identifier crosswalks (OpenFIGI, GLEIF LEI), SEC insider trades (Form 4), and GDELT global news/sentiment."
+sources:
+  - id: "openfigi"
+    name: "OpenFIGI API"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    auth_note: "No-auth allows 10 jobs/request (25 req/min); free X-OPENFIGI-APIKEY raises to 100 jobs/request (250 req/min)."
+    summary: "Map ISIN, CUSIP, SEDOL, and tickers to OpenFIGI permanent instrument identifiers."
+    endpoints:
+      - label: "Mapping Endpoint (POST)"
+        url: "https://api.openfigi.com/v3/mapping"
+    access:
+      r: ["httr2"]
+      python: ["requests"]
+    tags: ["identifiers", "isin", "cusip", "figi", "reference"]
+
+  - id: "gleif-lei"
+    name: "GLEIF LEI API"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Global Legal Entity Identifier (LEI) records with parent/child corporate hierarchy, BIC, and ISIN links."
+    endpoints:
+      - label: "LEI Records Search"
+        url: "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Apple"
+    access:
+      r: ["httr2"]
+      python: ["requests"]
+    tags: ["identifiers", "lei", "corporate-tree", "reference"]
+
+  - id: "gdelt"
+    name: "GDELT Project (Global News & Tone)"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Global news events, article search, and tone/sentiment metrics updated every 15 minutes."
+    endpoints:
+      - label: "DOC 2.0 API"
+        url: "https://api.gdeltproject.org/api/v2/doc/doc"
+    access:
+      r: ["gdeltr2"]
+      python: ["gdeltdoc", "Google BigQuery (gdelt-bq.gdeltv2)"]
+    gotchas:
+      - "DOC 2.0 API queries are limited to rolling 3-month windows; use BigQuery for multi-year historical news."
+    tags: ["news", "sentiment", "alternative-data", "global"]

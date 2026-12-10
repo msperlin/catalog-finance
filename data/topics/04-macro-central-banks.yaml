@@ -1,0 +1,111 @@
+order: 4
+slug: "macro-central-banks"
+title: "Macroeconomics, Inflation & Central Banks"
+description: "BCB SGS/Olinda, FRED, IPEA, IBGE SIDRA, World Bank, IMF, OECD, and US BLS macroeconomic time series."
+sources:
+  - id: "bcb-sgs-olinda"
+    name: "BCB SGS & Olinda (Banco Central do Brasil)"
+    region: ["BR"]
+    auth: "no-auth"
+    msperlin: true
+    summary: "18,000+ Brazilian monetary, inflation, credit, fiscal, FX (PTAX), and market-expectations (Focus survey) time series."
+    portal_url: "https://github.com/msperlin/GetBCBData"
+    endpoints:
+      - label: "SGS Time Series JSON"
+        url: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{id}/dados?formato=json&dataInicial=01/01/2020&dataFinal=31/12/2025"
+      - label: "Olinda PTAX FX"
+        url: "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/Moedas?$format=json"
+      - label: "Olinda Focus Expectations"
+        url: "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=5&$format=json"
+    key_series:
+      - "11: Selic daily (%)"
+      - "432: Selic target (% p.a.)"
+      - "12: CDI daily (%)"
+      - "4391: CDI monthly (%)"
+      - "433: IPCA monthly (%)"
+      - "189: IGP-M monthly (%)"
+      - "1: USD/BRL PTAX sell"
+      - "24363: IBC-Br (economic activity)"
+      - "24369: Unemployment rate (PNAD)"
+      - "4513: Net public debt (% GDP)"
+    access:
+      r:
+        - "GetBCBData (msperlin — https://github.com/msperlin/GetBCBData · auto-chunks 10-year limit, caches)"
+        - "rbcb"
+      python: ["python-bcb (from bcb import sgs, Expectativas, currency)"]
+      mcp: ["bcb-mcp (msperlin — https://github.com/msperlin/bcb-mcp · uvx bcb-mcp --stdio · ~150 curated EN/PT series, parquet cache, DuckDB SQL)"]
+    gotchas:
+      - "Raw BCB SGS API rejects queries spanning >10 years for daily series and requires dd/mm/yyyy dates. Use GetBCBData, bcb-mcp, or chunk requests into <=10-year windows."
+    tags: ["bcb", "selic", "ipca", "ptax", "focus", "macro", "brazil", "mcp"]
+
+  - id: "fred"
+    name: "FRED (Federal Reserve Bank of St. Louis)"
+    region: ["US", "GLOBAL"]
+    auth: "no-auth"
+    auth_note: "Zero-auth direct CSV download via fredgraph.csv; free API key needed only for official JSON search/metadata/ALFRED API."
+    summary: "800,000+ US and international macroeconomic, banking, rates, credit-spread, and market series."
+    endpoints:
+      - label: "Zero-Auth Direct CSV"
+        url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL"
+        notes: "Replace CPIAUCSL with any FRED series ID — no API key required"
+      - label: "Official JSON API (free-key)"
+        url: "https://api.stlouisfed.org/fred/series/observations?series_id={ID}&api_key={KEY}&file_type=json"
+    key_series:
+      - "GDP / GDPC1: Nominal & Real US GDP"
+      - "CPIAUCSL / PCEPI: US CPI & PCE inflation"
+      - "UNRATE / PAYEMS: Unemployment & Nonfarm Payrolls"
+      - "FEDFUNDS / EFFR / SOFR: Policy & overnight rates"
+      - "DGS2 / DGS10 / T10Y2Y: Treasury yields & 10Y-2Y spread"
+      - "BAMLH0A0HYM2 / BAMLC0A0CM: US High-Yield & IG credit spreads (OAS)"
+      - "VIXCLS / DTWEXBGS: VIX & Broad US Dollar Index"
+    access:
+      r: ["fredr", "quantmod::getSymbols('CPIAUCSL', src = 'FRED')", "tidyquant"]
+      python: ["fredapi", "pandas_datareader.data.DataReader('CPIAUCSL', 'fred')", "pandas.read_csv('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL')"]
+      mcp: ["Community FRED MCP", "EODHD / Alpha Vantage MCP"]
+    tags: ["fred", "macro", "inflation", "gdp", "rates", "us"]
+
+  - id: "ipea-ibge-sidra"
+    name: "IPEA Data & IBGE SIDRA"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "IPEA macro/regional/EMBI+ series and IBGE official Brazilian census, GDP (Contas Nacionais), IPCA (t/1737), PNAD Contínua, and industrial output."
+    endpoints:
+      - label: "IPEA OData v4"
+        url: "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')"
+      - label: "IBGE SIDRA API"
+        url: "https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/last%2012"
+    access:
+      r: ["ipeadatar", "sidrar"]
+      python: ["ipeadatapy", "sidrapy"]
+    tags: ["ipea", "ibge", "sidra", "ipca", "gdp", "brazil"]
+
+  - id: "world-bank-imf-oecd"
+    name: "World Bank, IMF & OECD"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Cross-country GDP, inflation, trade, governance, poverty (World Bank WDI), balance of payments (IMF), and leading indicators (OECD)."
+    endpoints:
+      - label: "World Bank REST v2"
+        url: "https://api.worldbank.org/v2/country/BRA;USA/indicator/NY.GDP.MKTP.CD?format=json&per_page=1000"
+      - label: "IMF SDMX JSON"
+        url: "http://dataservices.imf.org/REST/SDMX_JSON.svc/"
+      - label: "OECD SDMX REST"
+        url: "https://sdmx.oecd.org/public/rest/data/"
+    access:
+      r: ["WDI", "wbstats", "imfr", "OECD", "rsdmx"]
+      python: ["wbgapi", "sdmx1"]
+    tags: ["world-bank", "imf", "oecd", "macro", "global"]
+
+  - id: "us-bls"
+    name: "US Bureau of Labor Statistics (BLS)"
+    region: ["US"]
+    auth: "free-key"
+    auth_note: "v1 works no-auth with low limits; v2 free key raises daily cap and allows 20-year windows."
+    summary: "Official US CPI, PPI, employment, wages, and productivity series."
+    endpoints:
+      - label: "BLS Public API v2 (POST)"
+        url: "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+    access:
+      r: ["blsR"]
+      python: ["requests (POST JSON)"]
+    tags: ["bls", "cpi", "employment", "us"]

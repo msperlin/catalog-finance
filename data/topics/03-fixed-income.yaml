@@ -1,0 +1,71 @@
+order: 3
+slug: "fixed-income"
+title: "Fixed Income, Yields & Sovereign Debt"
+description: "Brazilian Tesouro Direto and ANBIMA yield curves, US Treasury Fiscal Data, NY Fed reference rates (SOFR/EFFR), BIS, and ECB."
+sources:
+  - id: "tesouro-direto-anbima"
+    name: "Tesouro Direto & ANBIMA Yield Curve"
+    region: ["BR"]
+    auth: "no-auth"
+    msperlin: true
+    summary: "Historical daily buy/sell prices and yields for all Brazilian federal retail bonds (Selic/LFT, Prefixado/LTN & NTN-F, IPCA+/NTN-B, RendA+, Educa+) plus ANBIMA ETTJ yield curves."
+    portal_url: "https://github.com/msperlin/GetTDData"
+    access:
+      r:
+        - "GetTDData (msperlin — https://github.com/msperlin/GetTDData · td_get2())"
+        - "rb3 (B3 DI1 futures & yield curves)"
+        - "fixedincome"
+      python: ["pyield"]
+      mcp: ["tesourodireto-mcp (msperlin — https://github.com/msperlin/tesourodireto-mcp · uvx tesourodireto-mcp)"]
+    gotchas:
+      - "Brazilian fixed-income conventions use 252 business days/year (ANBIMA holiday calendar) and compound annual rates ((1 + r)^(du/252))."
+    tags: ["bonds", "tesouro-direto", "anbima", "yield-curve", "brazil", "mcp"]
+
+  - id: "us-treasury-fiscal-data"
+    name: "US Treasury Fiscal Data API & Yield Curves"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Federal debt, average interest rates on Treasury securities, Treasury auctions, daily statements, and par/real yield curves."
+    endpoints:
+      - label: "Average Interest Rates API"
+        url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates"
+        notes: "Supports filter=record_date:gte:2020-01-01 and page[size]=10000"
+      - label: "10Y Treasury Yield (FRED zero-auth CSV)"
+        url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
+        notes: "Also DGS1MO, DGS3MO, DGS2, DGS5, DGS30, DFII10 (TIPS), T10YIE (breakeven)"
+    access:
+      r: ["httr2", "fredr"]
+      python: ["requests", "pandas.read_csv()"]
+    gotchas:
+      - "Fiscal Data API paginates by default (set page[size]=10000 to reduce requests)."
+    tags: ["treasury", "yield-curve", "sovereign-debt", "us"]
+
+  - id: "ny-fed-markets"
+    name: "NY Fed Markets Data API"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Official US reference rates (SOFR, EFFR, OBFR, BGCR, TGCR), Repo/Reverse Repo operations, SOMA holdings, and Agency MBS operations."
+    endpoints:
+      - label: "Latest 30 SOFR observations"
+        url: "https://markets.newyorkfed.org/api/rates/secured/sofr/last/30.json"
+    access:
+      r: ["httr2"]
+      python: ["requests"]
+    gotchas:
+      - "Clean JSON/CSV responses, no auth needed; dates in YYYY-MM-DD."
+    tags: ["sofr", "effr", "repo", "rates", "us"]
+
+  - id: "bis-ecb-sdmx"
+    name: "BIS & ECB Statistical APIs"
+    region: ["GLOBAL", "EU"]
+    auth: "no-auth"
+    summary: "BIS global central bank policy rates, credit-to-GDP gaps, debt securities, and effective FX; ECB Euro area AAA yield curves, €STR, and HICP."
+    endpoints:
+      - label: "BIS SDMX v2 API"
+        url: "https://stats.bis.org/api/v2/data/dataflow/BIS/{flow}/..."
+      - label: "ECB Data API"
+        url: "https://data-api.ecb.europa.eu/service/data/{flow}/{key}?format=csvdata"
+    access:
+      r: ["rsdmx", "ecb"]
+      python: ["sdmx1"]
+    tags: ["policy-rates", "yield-curve", "sdmx", "eu", "global"]

@@ -1,0 +1,63 @@
+order: 6
+slug: "derivatives-commodities"
+title: "Derivatives, Options & Commodities"
+description: "CBOE volatility indices, CFTC Commitments of Traders, B3 futures, US options chains, World Bank Pink Sheet, and EIA energy data."
+sources:
+  - id: "cboe-volatility"
+    name: "CBOE Volatility & Indices (VIX, SKEW, VVIX)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Direct historical CSV downloads for VIX, VVIX, SKEW, and put/call ratios."
+    endpoints:
+      - label: "VIX History CSV"
+        url: "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+    access:
+      r: ["read.csv()"]
+      python: ["pandas.read_csv()"]
+      mcp: ["EODHD MCP"]
+    gotchas:
+      - "FRED (VIXCLS) is an easy zero-auth mirror for daily VIX close."
+    tags: ["vix", "volatility", "cboe", "derivatives", "us"]
+
+  - id: "cftc-cot"
+    name: "CFTC Commitments of Traders (COT)"
+    region: ["US", "GLOBAL"]
+    auth: "no-auth"
+    summary: "Weekly futures & options positioning (Commercial, Non-Commercial / Managed Money) across financial and commodity contracts."
+    endpoints:
+      - label: "CFTC Socrata API"
+        url: "https://publicreporting.cftc.gov/resource/"
+    access:
+      r: ["httr2"]
+      python: ["cot_reports", "requests"]
+    gotchas:
+      - "Released Fridays at 3:30 PM ET reflecting Tuesday's open interest."
+    tags: ["cftc", "cot", "futures", "positioning"]
+
+  - id: "b3-futures"
+    name: "B3 Futures & Derivatives"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Daily settlement prices for DI1 (interest rates), DOL/WDO (USD/BRL), IND/WIN (Ibovespa), and agricultural commodities (BGI, CCM, ICF)."
+    access:
+      r: ["rb3::futures_get() (https://github.com/wilsonfreitas/rb3)"]
+      python: ["pyield"]
+    tags: ["b3", "futures", "di1", "derivatives", "brazil"]
+
+  - id: "world-bank-pink-sheet-eia"
+    name: "Commodities: World Bank Pink Sheet & US EIA"
+    region: ["GLOBAL", "US"]
+    auth: "no-auth"
+    auth_note: "World Bank Pink Sheet is no-auth; EIA API v2 requires a free API key."
+    summary: "Monthly global commodity prices (energy, metals, agriculture) from World Bank plus granular US energy data from EIA."
+    endpoints:
+      - label: "World Bank Commodity Markets"
+        url: "https://www.worldbank.org/en/research/commodity-markets"
+      - label: "EIA Open Data API v2 (free-key)"
+        url: "https://api.eia.gov/v2/"
+    access:
+      r: ["readxl", "eia"]
+      python: ["pandas.read_excel()", "requests"]
+    gotchas:
+      - "For quick oil/natgas series without an EIA key, use FRED (DCOILWTICO, DCOILBRENTEU, DHHNGSP)."
+    tags: ["commodities", "energy", "oil", "global"]
