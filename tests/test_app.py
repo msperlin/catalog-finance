@@ -305,3 +305,36 @@ def test_research_metadata_filters_openapi_status_and_ui_tools(client):
     assert b'id="copy-share-url-btn"' in r_idx.data
     assert b'id="freq-filter"' in r_idx.data
     assert b'data-filter="sbf"' in r_idx.data
+
+
+def test_google_analytics_tag_injection(monkeypatch):
+    # Without GA_MEASUREMENT_ID, no Google tag should be rendered
+    monkeypatch.delenv("GA_MEASUREMENT_ID", raising=False)
+    app_off = create_app()
+    app_off.config["TESTING"] = True
+    with app_off.test_client() as c:
+        r = c.get("/")
+        assert b"googletagmanager.com" not in r.data
+
+    # With a GA4 ID (G-...), gtag.js should be rendered on HTML pages
+    monkeypatch.setenv("GA_MEASUREMENT_ID", "G-TEST123456")
+    app_on = create_app()
+    app_on.config["TESTING"] = True
+    with app_on.test_client() as c:
+        for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar"):
+            r = c.get(path)
+            assert r.status_code == 200
+            assert b"https://www.googletagmanager.com/gtag/js?id=G-TEST123456" in r.data
+            assert b"gtag('config', 'G-TEST123456');" in r.data
+
+    # With a GTM ID (GTM-...), gtm.js should be rendered on HTML pages
+    monkeypatch.setenv("GA_MEASUREMENT_ID", "GTM-NM7GT3J6")
+    app_gtm = create_app()
+    app_gtm.config["TESTING"] = True
+    with app_gtm.test_client() as c:
+        for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar"):
+            r = c.get(path)
+            assert r.status_code == 200
+            assert b"https://www.googletagmanager.com/gtm.js?id=GTM-NM7GT3J6" in r.data
+            assert b"gtag('js', new Date());" in r.data
+            assert b"gtag('config'" not in r.data

@@ -64,6 +64,31 @@ Tip: Place **Cloudflare** in front of your custom Cloud Run domain to cache `/ca
 
 ---
 
+## Google Analytics / Tag Manager
+
+All HTML pages include an optional Google tag controlled by the `GA_MEASUREMENT_ID` environment variable — supporting both Google Tag Manager (`GTM-...` via `gtm.js`) and Google Analytics 4 (`G-...` via `gtag.js`). When unset (e.g. during local development), no tracking script is rendered.
+
+### Setup
+
+1. Copy your Google Tag / Measurement ID (`GTM-XXXXXXXX` or `G-XXXXXXXXXX`).
+2. Set `GA_MEASUREMENT_ID` on your Cloud Run service:
+
+   ```bash
+   gcloud run services update catalog-finance \
+     --region us-east1 \
+     --update-env-vars GA_MEASUREMENT_ID=GTM-NM7GT3J6
+   ```
+
+   *(Or add it in **Google Cloud Console → Cloud Run → `catalog-finance` → Edit & Deploy New Revision → Variables & Secrets**.)*
+
+3. To test locally:
+
+   ```bash
+   GA_MEASUREMENT_ID=GTM-NM7GT3J6 uv run flask --app app run --debug
+   ```
+
+---
+
 ## Contributing
 
 1. Edit or add a YAML entry under [`data/topics/`](data/topics/) (or [`data/meta.yaml`](data/meta.yaml)).
