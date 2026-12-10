@@ -23,6 +23,7 @@
 | Global/US/BR stock prices & dividends | Yahoo Finance | `GLOBAL` | `no-auth` | yfR (msperlin), quantmod | yfinance | mcp-server-yfinance |
 | Daily historical OHLCV (no Yahoo throttling) | Stooq | `GLOBAL` | `no-auth` | read.csv() | pandas_datareader (stooq) | — |
 | B3 official historical quotes & futures | B3 (COTAHIST / Derivatives) | `BR` | `no-auth` | rb3 | b3fileparser, pyield | — |
+| Brazil survivorship-bias-free equities, fundamentals & funds (academic/paid) | Economatica | `BR` | `paid` | readxl, httr2 | pandas, requests | Economatica MCP |
 | US index composition & weights (S&P 500, Russell 2000) | SEC EDGAR (Form N-PORT via IVV / VOO / IWM) | `US` | `user-agent` | httr2, xml2 | edgartools, pandas | sec-edgar-mcp |
 | US corporate filings & XBRL financials | SEC EDGAR API (data.sec.gov) | `US` | `user-agent` | edgarWebR, httr2 | edgartools, requests | sec-edgar-mcp |
 | US corporate events, governance & ownership (8-K, DEF 14A, 13D/G, Form 4) | SEC EDGAR & DERA Data Sets | `US` | `user-agent` | edgarWebR, httr2 | edgartools, pandas | sec-edgar-mcp |
@@ -123,6 +124,20 @@ Brazilian B3 REST API for equities, FIIs, BDRs, ETFs, dividends, basic fundament
 - **Python:** requests
 - **Gotchas:**
   - Free tier has rate limits and restricted tickers without a token (PETR4, MGLU3, VALE3, ITUB4 work on demo).
+
+### Economatica (Brazil & LatAm Institutional Database) `[BR]` `[GLOBAL]` · `paid`
+
+Flagship institutional and academic platform for Brazil and Latin America (~40 years of history): survivorship-bias-free B3 equities (including delisted firms), dividend/split-adjusted prices, standardized CVM financial statements, investment funds (FI/FII), fixed income, and macro indicators.
+- **Coverage:** Brazil (B3 equities, delisted companies, CVM fundamentals, ANBIMA/CVM funds, FIIs, fixed income), Latin America, and US equities/funds.
+- **Auth / Rate Limit:** Commercial or university/academic license required (widely licensed by Brazilian business schools & finance departments).
+- **Portal / Repo:** https://www.economatica.com
+- **R:** readxl (Excel Add-in exports) · httr2 (Economatica REST API)
+- **Python:** pandas.read_excel() (Excel Add-in exports) · requests (Economatica REST API / Data Feed)
+- **MCP:** Economatica MCP (enterprise/licensed AI integration)
+- **Gotchas:**
+  - Check whether your Brazilian university or business school already provides campus/VPN access before purchasing a license.
+  - Always enable 'include cancelled/delisted companies' (empresas canceladas) in stock screeners to avoid survivorship bias in academic studies.
+  - Verify price adjustment settings (dividend-adjusted vs. inflation-adjusted in BRL/USD) before exporting return panels.
 
 ### Alpha Vantage `[GLOBAL]` `[US]` · `freemium`
 

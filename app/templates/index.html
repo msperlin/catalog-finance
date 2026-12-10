@@ -988,7 +988,10 @@
           <thead><tr><th>MCP Server</th><th>Region</th><th>Auth</th><th>Install / Connection</th><th>Coverage</th></tr></thead>
           <tbody>
             {% for m in catalog.mcp_servers %}
-            <tr>
+            <tr data-mcp-row
+              data-region="{{ m.region|join(',') }}"
+              data-auth="{{ m.auth }}"
+              data-search="{{ (m.name ~ ' ' ~ m.install ~ ' ' ~ m.coverage ~ ' mcp')|lower }}">
               <td>
                 {% if m.url %}<a href="{{ m.url }}" target="_blank" rel="noopener"><strong>{{ m.name }}</strong></a>{% else %}<strong>{{ m.name }}</strong>{% endif %}
               </td>
@@ -1133,6 +1136,29 @@
       for (const section of topicSections) {
         const hasVisible = section.querySelector(".card:not(.hidden)") !== null;
         section.classList.toggle("hidden", anyFilterActive && !hasVisible);
+      }
+
+      const mcpSection = document.getElementById("mcp-servers");
+      if (mcpSection) {
+        const mcpRows = Array.from(mcpSection.querySelectorAll("tr[data-mcp-row]"));
+        const hideForNonMcpEco = Boolean(active.eco && active.eco !== "mcp");
+        const hideForSpecificTopics = active.topics.size > 0 && active.eco !== "mcp";
+        let visibleMcp = 0;
+        for (const row of mcpRows) {
+          let show = !hideForNonMcpEco && !hideForSpecificTopics;
+          if (show && q && !row.dataset.search.includes(q)) show = false;
+          if (show && active.region && !row.dataset.region.split(",").includes(active.region)) show = false;
+          if (show) {
+            if (active.authMode && AUTH_MODES[active.authMode]) {
+              if (!AUTH_MODES[active.authMode].has(row.dataset.auth)) show = false;
+            } else if (active.auth && row.dataset.auth !== active.auth) {
+              show = false;
+            }
+          }
+          row.hidden = !show;
+          if (show) visibleMcp++;
+        }
+        mcpSection.classList.toggle("hidden", anyFilterActive && visibleMcp === 0);
       }
 
       emptyState.classList.toggle("visible", visibleCount === 0);

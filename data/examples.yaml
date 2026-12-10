@@ -94,6 +94,26 @@ brapi:
       req_perform() |> resp_body_json()
     res$results[[1]][c("symbol", "regularMarketPrice")]
 
+economatica:
+  python: |
+    # Install once: pip install pandas openpyxl
+    import pandas as pd
+
+    # Load an Excel export generated via the Economatica Web Platform or Excel Add-in
+    # (Remember to include delisted/cancelled B3 firms to avoid survivorship bias)
+    df = pd.read_excel("economatica_b3_panel.xlsx", skiprows=3, na_values=["-"])
+    print(df.head())
+  r: |
+    # Install once: install.packages("readxl")
+    library(readxl)
+
+    # Read an Economatica Excel export (missing values are typically exported as "-")
+    df <- read_excel("economatica_b3_panel.xlsx", skip = 3, na = "-")
+    head(df)
+  mcp: |
+    With a licensed Economatica MCP connection, ask your AI agent:
+    "Pull 10-year dividend-adjusted monthly returns and ROE for B3 equities including delisted companies."
+
 alpha-vantage:
   python: |
     # Install once: pip install requests

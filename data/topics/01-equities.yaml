@@ -98,6 +98,25 @@ sources:
       - "Free tier has rate limits and restricted tickers without a token (PETR4, MGLU3, VALE3, ITUB4 work on demo)."
     tags: ["b3", "brazil", "fiis", "rest"]
 
+  - id: "economatica"
+    name: "Economatica (Brazil & LatAm Institutional Database)"
+    region: ["BR", "GLOBAL"]
+    auth: "paid"
+    auth_note: "Commercial or university/academic license required (widely licensed by Brazilian business schools & finance departments)."
+    summary: "Flagship institutional and academic platform for Brazil and Latin America (~40 years of history): survivorship-bias-free B3 equities (including delisted firms), dividend/split-adjusted prices, standardized CVM financial statements, investment funds (FI/FII), fixed income, and macro indicators."
+    coverage: "Brazil (B3 equities, delisted companies, CVM fundamentals, ANBIMA/CVM funds, FIIs, fixed income), Latin America, and US equities/funds."
+    portal_url: "https://www.economatica.com"
+    access:
+      r: ["readxl (Excel Add-in exports)", "httr2 (Economatica REST API)"]
+      python: ["pandas.read_excel() (Excel Add-in exports)", "requests (Economatica REST API / Data Feed)"]
+      mcp: ["Economatica MCP (enterprise/licensed AI integration)"]
+      direct: ["Web Platform, Excel Add-in, and REST API / Data Feed"]
+    gotchas:
+      - "Check whether your Brazilian university or business school already provides campus/VPN access before purchasing a license."
+      - "Always enable 'include cancelled/delisted companies' (empresas canceladas) in stock screeners to avoid survivorship bias in academic studies."
+      - "Verify price adjustment settings (dividend-adjusted vs. inflation-adjusted in BRL/USD) before exporting return panels."
+    tags: ["brazil", "b3", "fundamentals", "funds", "fiis", "delisted", "academic", "paid", "latam"]
+
   - id: "alpha-vantage"
     name: "Alpha Vantage"
     region: ["GLOBAL", "US"]
