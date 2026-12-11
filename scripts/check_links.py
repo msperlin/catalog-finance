@@ -136,14 +136,25 @@ def _load_existing_history(status_path: Path) -> list[dict[str, object]]:
     prev_checked = prev.get("checked_at")
     prev_sources = prev.get("sources")
     if prev_checked and isinstance(prev_sources, dict) and prev_sources:
-        compact = {k: bool(v.get("ok")) for k, v in prev_sources.items() if isinstance(v, dict)}
-        healthy = sum(1 for ok in compact.values() if ok)
+        sys.path.insert(0, str(ROOT_DIR))
+        from app.loader import classify_status
+
+        compact: dict[str, str] = {}
+        for k, v in prev_sources.items():
+            if not isinstance(v, dict):
+                continue
+            cls = classify_status(bool(v.get("ok")), str(v.get("detail") or ""), str(v.get("url") or ""))
+            compact[k] = cls["state"]
+        healthy = sum(1 for st in compact.values() if st == "ok")
+        notices = sum(1 for st in compact.values() if st == "notice")
+        errors = sum(1 for st in compact.values() if st == "issue")
         return [
             {
                 "checked_at": prev_checked,
                 "total": len(compact),
                 "healthy": healthy,
-                "issues": len(compact) - healthy,
+                "notices": notices,
+                "issues": errors,
                 "sources": compact,
             }
         ]
@@ -153,7 +164,7 @@ def _load_existing_history(status_path: Path) -> list[dict[str, object]]:
 def write_source_status(url_results: dict[str, tuple[bool, str]]) -> None:
     """Write per-source health status and rolling check history to data/status.json."""
     sys.path.insert(0, str(ROOT_DIR))
-    from app.loader import load_catalog
+    from app.loader import classify_status, load_catalog
 
     catalog = load_catalog()
     sources_status: dict[str, dict[str, object]] = {}
@@ -166,20 +177,30 @@ def write_source_status(url_results: dict[str, tuple[bool, str]]) -> None:
                 ok, msg = url_results[url]
             else:
                 ok, msg = check_url(src.name, url)
+            detail = msg.split("|")[0].strip()
+            classified = classify_status(ok, detail, url)
             sources_status[src.id] = {
                 "ok": ok,
+                "state": classified["state"],
+                "category": classified["category"],
+                "category_label": classified["category_label"],
+                "category_hint": classified["category_hint"],
+                "http_status": classified["http_status"],
                 "url": url,
-                "detail": msg.split("|")[0].strip(),
+                "detail": detail,
             }
 
     checked_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    compact_sources = {k: bool(v["ok"]) for k, v in sources_status.items()}
-    healthy = sum(1 for ok in compact_sources.values() if ok)
+    compact_sources = {k: str(v["state"]) for k, v in sources_status.items()}
+    healthy = sum(1 for st in compact_sources.values() if st == "ok")
+    notices = sum(1 for st in compact_sources.values() if st == "notice")
+    errors = sum(1 for st in compact_sources.values() if st == "issue")
     entry: dict[str, object] = {
         "checked_at": checked_at,
         "total": len(compact_sources),
         "healthy": healthy,
-        "issues": len(compact_sources) - healthy,
+        "notices": notices,
+        "issues": errors,
         "sources": compact_sources,
     }
 

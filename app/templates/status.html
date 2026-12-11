@@ -54,8 +54,12 @@
         <div style="font-size:var(--text-sm);color:var(--muted)">Healthy</div>
         <div style="font-size:1.5rem;font-weight:700;color:var(--green);margin-top:0.15rem">{{ summary.healthy }}</div>
       </div>
-      <div class="sheet" style="padding:0.9rem 1.1rem">
-        <div style="font-size:var(--text-sm);color:var(--muted)">Issues detected</div>
+      <div class="sheet" style="padding:0.9rem 1.1rem" title="Reachable endpoints that require an API key (401), block automated clients (403), rate-limit (429), or require query params / POST body (400/405/415)">
+        <div style="font-size:var(--text-sm);color:var(--muted)">Auth / API notice</div>
+        <div style="font-size:1.5rem;font-weight:700;color:{{ 'var(--amber)' if summary.notices > 0 else 'var(--text)' }};margin-top:0.15rem">{{ summary.notices }}</div>
+      </div>
+      <div class="sheet" style="padding:0.9rem 1.1rem" title="Actual failures: HTTP 404/5xx, timeouts, or network/DNS errors">
+        <div style="font-size:var(--text-sm);color:var(--muted)">Errors</div>
         <div style="font-size:1.5rem;font-weight:700;color:{{ 'var(--red)' if summary.issues > 0 else 'var(--text)' }};margin-top:0.15rem">{{ summary.issues }}</div>
       </div>
       <div class="sheet" style="padding:0.9rem 1.1rem">
@@ -69,10 +73,11 @@
         <select id="status-state-filter" class="filter-select" aria-label="Filter by status">
           <option value="">All statuses</option>
           <option value="ok">Healthy only</option>
-          <option value="issue">Issues only</option>
+          <option value="notice">Auth / API notices (401, 403, 429, params)</option>
+          <option value="issue">Errors only (404, 5xx, timeout, network)</option>
           <option value="unchecked">Unchecked</option>
         </select>
-        <input id="status-search" type="search" placeholder="Filter by source name or topic..." style="padding:0.42rem 0.7rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:var(--sans);font-size:var(--text-sm);min-width:220px" />
+        <input id="status-search" type="search" placeholder="Filter by source, topic, or issue type..." style="padding:0.42rem 0.7rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:var(--sans);font-size:var(--text-sm);min-width:240px" />
       </div>
     </div>
 
@@ -84,7 +89,7 @@
             <th>Source</th>
             <th>Topic</th>
             <th>Region</th>
-            <th>Uptime</th>
+            <th>Reachability</th>
             <th>Detail</th>
             <th>Checked URL</th>
             <th>Action</th>
@@ -92,14 +97,16 @@
         </thead>
         <tbody id="status-tbody">
           {% for row in rows %}
-          <tr data-state="{{ row.state }}" data-hay="{{ (row.name ~ ' ' ~ row.id ~ ' ' ~ row.topic_title ~ ' ' ~ row.region|join(' '))|lower }}">
+          <tr data-state="{{ row.state }}" data-category="{{ row.category }}" data-hay="{{ (row.name ~ ' ' ~ row.id ~ ' ' ~ row.topic_title ~ ' ' ~ row.region|join(' ') ~ ' ' ~ row.category_label ~ ' ' ~ row.detail)|lower }}">
             <td>
               {% if row.state == 'ok' %}
-              <span style="color:var(--green);font-weight:600">&#9679; Healthy</span>
+              <span class="status-pill ok" title="{{ row.category_hint }}">&#9679; {{ row.category_label }}</span>
+              {% elif row.state == 'notice' %}
+              <span class="status-pill notice" title="{{ row.category_hint }}">&#9679; {{ row.category_label }}</span>
               {% elif row.state == 'issue' %}
-              <span style="color:var(--red);font-weight:600">&#9679; Issue</span>
+              <span class="status-pill err" title="{{ row.category_hint }}">&#9679; {{ row.category_label }}</span>
               {% else %}
-              <span style="color:var(--muted)">&#9675; Unchecked</span>
+              <span class="status-pill muted" title="{{ row.category_hint }}">&#9675; {{ row.category_label }}</span>
               {% endif %}
             </td>
             <td><a href="/sources/{{ row.id }}"><strong>{{ row.name }}</strong></a></td>
@@ -107,10 +114,10 @@
             <td>{{ row.region|join(', ') }}</td>
             <td class="uptime-cell">
               {% if row.uptime_pct is not none %}
-              <span class="uptime-pct" title="{{ row.checks_count }} recorded check{{ 's' if row.checks_count != 1 else '' }}">{{ row.uptime_pct }}%</span>
+              <span class="uptime-pct" title="{{ row.checks_count }} recorded check{{ 's' if row.checks_count != 1 else '' }} (counts Healthy and Auth/API notices as reachable)">{{ row.uptime_pct }}%</span>
               <span class="uptime-spark" aria-label="Recent checks">
                 {% for chk in row.recent_checks %}
-                <span class="spark-bar {{ 'ok' if chk.ok else 'err' }}" title="{{ chk.checked_at }}: {{ 'Healthy' if chk.ok else 'Issue' }}"></span>
+                <span class="spark-bar {{ 'ok' if chk.state == 'ok' else ('notice' if chk.state == 'notice' else 'err') }}" title="{{ chk.checked_at }}: {{ 'Healthy' if chk.state == 'ok' else ('Auth / API notice' if chk.state == 'notice' else 'Error') }}"></span>
                 {% endfor %}
               </span>
               {% else %}
@@ -141,8 +148,9 @@
               <th>Checked at (UTC)</th>
               <th>Tracked</th>
               <th>Healthy</th>
-              <th>Issues</th>
-              <th>Pass rate</th>
+              <th>Auth / API notices</th>
+              <th>Errors</th>
+              <th>Reachable</th>
             </tr>
           </thead>
           <tbody>
@@ -151,6 +159,7 @@
               <td><code>{{ run.checked_at }}</code></td>
               <td>{{ run.total }}</td>
               <td style="color:var(--green);font-weight:600">{{ run.healthy }}</td>
+              <td style="color:{{ 'var(--amber)' if run.notices > 0 else 'var(--muted)' }};font-weight:{{ '600' if run.notices > 0 else '400' }}">{{ run.notices }}</td>
               <td style="color:{{ 'var(--red)' if run.issues > 0 else 'var(--muted)' }};font-weight:{{ '600' if run.issues > 0 else '400' }}">{{ run.issues }}</td>
               <td>
                 <div class="pass-rate-wrap">

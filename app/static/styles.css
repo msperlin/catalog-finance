@@ -927,7 +927,18 @@ section.topic.hidden {
 }
 
 .health-dot.ok { background: var(--green); }
+.health-dot.notice { background: var(--amber); }
 .health-dot.err { background: var(--red); }
+
+.status-pill {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill.ok { color: var(--green); }
+.status-pill.notice { color: var(--amber); }
+.status-pill.err { color: var(--red); }
+.status-pill.muted { color: var(--muted); font-weight: 400; }
 
 .uptime-cell {
   white-space: nowrap;
@@ -955,6 +966,7 @@ section.topic.hidden {
 }
 
 .spark-bar.ok { background: var(--green); }
+.spark-bar.notice { background: var(--amber); }
 .spark-bar.err { background: var(--red); }
 
 .pass-rate-wrap {

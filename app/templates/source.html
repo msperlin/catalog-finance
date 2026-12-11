@@ -45,7 +45,7 @@
           {% if source.history_start %} &middot; <span>History from {{ source.history_start }}</span>{% endif %}
           {% if source.survivorship_bias_free is sameas true %} &middot; <span style="color:var(--green)">Survivorship-bias-free</span>{% elif source.survivorship_bias_free is sameas false %} &middot; <span style="color:var(--amber)">Survivorship bias risk</span>{% endif %}
           {% if source.point_in_time is sameas true %} &middot; <span style="color:var(--green)">Point-in-time</span>{% endif %}
-          {% if source_status %} &middot; <a href="/status" style="color:{{ 'var(--green)' if source_status.ok else 'var(--red)' }}">{{ 'Endpoint healthy' if source_status.ok else 'Endpoint issue' }}</a>{% endif %}
+          {% if source_status %} &middot; <a href="/status" title="{{ source_status.category_hint or '' }}" style="color:{{ 'var(--green)' if source_status.state == 'ok' else ('var(--amber)' if source_status.state == 'notice' else 'var(--red)') }}">{{ 'Endpoint healthy' if source_status.state == 'ok' else (source_status.category_label or 'Endpoint issue') }}</a>{% endif %}
         </p>
       </div>
       <div class="topic-links">

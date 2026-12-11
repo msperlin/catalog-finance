@@ -465,9 +465,42 @@ def test_seo_site_url_canonical_and_verification(monkeypatch):
 
 def test_status_history_and_uptime(tmp_path):
     import json
+    from app.loader import classify_status
     from scripts.check_links import _load_existing_history
 
-    # Legacy status.json without history should backfill one entry
+    # Differentiated issue classification
+    assert classify_status(True, "OK   200")["category"] == "healthy"
+    c401 = classify_status(False, "FAIL 401", "https://brapi.dev/api/quote/{ticker}?token={KEY}")
+    assert c401["state"] == "notice"
+    assert c401["category"] == "auth_required"
+    assert c401["category_label"] == "Auth required"
+    assert c401["http_status"] == 401
+
+    c403 = classify_status(False, "FAIL 403", "https://example.com/docs")
+    assert c403["state"] == "notice"
+    assert c403["category"] == "access_restricted"
+
+    c429 = classify_status(False, "FAIL 429", "https://api.example.com")
+    assert c429["state"] == "notice"
+    assert c429["category"] == "rate_limited"
+
+    c405 = classify_status(False, "FAIL 405", "https://api.openfigi.com/v3/mapping")
+    assert c405["state"] == "notice"
+    assert c405["category"] == "params_required"
+
+    c404 = classify_status(False, "FAIL 404", "https://example.com/missing")
+    assert c404["state"] == "issue"
+    assert c404["category"] == "not_found"
+
+    c503 = classify_status(False, "FAIL 503", "https://example.com")
+    assert c503["state"] == "issue"
+    assert c503["category"] == "server_error"
+
+    cto = classify_status(False, "ERR  URLError: <urlopen error timed out>", "https://stooq.com")
+    assert cto["state"] == "issue"
+    assert cto["category"] == "timeout"
+
+    # Legacy status.json without history should backfill one entry with classified states
     legacy_file = tmp_path / "status.json"
     legacy_file.write_text(
         json.dumps(
@@ -475,7 +508,8 @@ def test_status_history_and_uptime(tmp_path):
                 "checked_at": "2026-12-01T09:00:00Z",
                 "sources": {
                     "sec-edgar": {"ok": True, "url": "https://www.sec.gov", "detail": "OK 200"},
-                    "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timeout"},
+                    "brapi": {"ok": False, "url": "https://brapi.dev", "detail": "FAIL 401"},
+                    "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timed out"},
                 },
             }
         ),
@@ -485,32 +519,36 @@ def test_status_history_and_uptime(tmp_path):
     assert len(backfilled) == 1
     assert backfilled[0]["checked_at"] == "2026-12-01T09:00:00Z"
     assert backfilled[0]["healthy"] == 1
+    assert backfilled[0]["notices"] == 1
     assert backfilled[0]["issues"] == 1
-    assert backfilled[0]["sources"] == {"sec-edgar": True, "stooq": False}
+    assert backfilled[0]["sources"] == {"sec-edgar": "ok", "brapi": "notice", "stooq": "issue"}
 
-    # App /status renders history table and per-source uptime
+    # App /status and /sources/<id> render differentiated issue types & history
     app = create_app()
     app.config["TESTING"] = True
     app.config["STATUS"] = {
         "checked_at": "2026-12-11T11:23:24Z",
         "sources": {
             "sec-edgar": {"ok": True, "url": "https://www.sec.gov", "detail": "OK 200"},
-            "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timeout"},
+            "brapi": {"ok": False, "url": "https://brapi.dev/api/quote/{ticker}?token={KEY}", "detail": "FAIL 401"},
+            "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timed out"},
         },
         "history": [
             {
                 "checked_at": "2026-12-04T09:00:00Z",
-                "total": 2,
+                "total": 3,
                 "healthy": 2,
+                "notices": 1,
                 "issues": 0,
-                "sources": {"sec-edgar": True, "stooq": True},
+                "sources": {"sec-edgar": "ok", "brapi": "notice", "stooq": "ok"},
             },
             {
                 "checked_at": "2026-12-11T11:23:24Z",
-                "total": 2,
+                "total": 3,
                 "healthy": 1,
+                "notices": 1,
                 "issues": 1,
-                "sources": {"sec-edgar": True, "stooq": False},
+                "sources": {"sec-edgar": "ok", "brapi": "notice", "stooq": "issue"},
             },
         ],
     }
@@ -523,7 +561,15 @@ def test_status_history_and_uptime(tmp_path):
         assert r_html.status_code == 200
         assert b'id="check-history"' in r_html.data
         assert b"Recent Check History" in r_html.data
+        assert b"Auth / API notice" in r_html.data
+        assert b"Auth required" in r_html.data
+        assert b"Timeout" in r_html.data
         assert b"100%" in r_html.data
         assert b"50%" in r_html.data
         assert b"spark-bar ok" in r_html.data
+        assert b"spark-bar notice" in r_html.data
         assert b"spark-bar err" in r_html.data
+
+        r_brapi = c.get("/sources/brapi")
+        assert r_brapi.status_code == 200
+        assert b"Auth required" in r_brapi.data

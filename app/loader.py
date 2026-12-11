@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,74 @@ import yaml
 from app.models import Catalog, DataSource, Topic
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+_HTTP_CODE_RE = re.compile(r"\b([1-5]\d{2})\b")
+
+# Human-readable metadata for each classified endpoint check category.
+# state is one of: "ok" (green), "notice" (amber, reachable but auth/rate/params), "issue" (red, real error)
+STATUS_CATEGORIES: dict[str, tuple[str, str, str]] = {
+    "healthy": ("ok", "Healthy", "Endpoint responded with HTTP 2xx/3xx."),
+    "auth_required": ("notice", "Auth required", "Endpoint is reachable and requires an API key or credentials (HTTP 401)."),
+    "access_restricted": ("notice", "Access restricted", "Server responded with HTTP 403 (bot protection or restricted access)."),
+    "rate_limited": ("notice", "Rate limited", "Endpoint is reachable but rate-limited the automated check (HTTP 429)."),
+    "params_required": ("notice", "Params / POST required", "API endpoint responded cleanly, requiring query parameters or a POST request."),
+    "not_found": ("issue", "Not found (404)", "Server returned HTTP 404/410 for this URL."),
+    "server_error": ("issue", "Server error (5xx)", "Remote server returned a 5xx error."),
+    "timeout": ("issue", "Timeout", "Request timed out before the server responded."),
+    "network_error": ("issue", "Network error", "Connection, DNS, or TLS error while contacting the host."),
+    "error": ("issue", "Error", "Endpoint check failed."),
+}
+
+
+def classify_status(ok: bool, detail: str = "", url: str = "") -> dict[str, Any]:
+    """Classify a URL check result into structured state, category, label, hint, and http_status."""
+    detail_str = (detail or "").strip()
+    m = _HTTP_CODE_RE.search(detail_str)
+    http_status = int(m.group(1)) if m else None
+
+    if ok:
+        cat = "healthy"
+    elif http_status == 401:
+        cat = "auth_required"
+    elif http_status == 403:
+        cat = "access_restricted"
+    elif http_status == 429:
+        cat = "rate_limited"
+    elif http_status in (400, 405, 415, 422):
+        cat = "params_required"
+    elif http_status in (404, 410):
+        cat = "params_required" if ("{" in url or "..." in url) else "not_found"
+    elif http_status is not None and 500 <= http_status < 600:
+        cat = "server_error"
+    elif "timed out" in detail_str.lower() or "timeout" in detail_str.lower():
+        cat = "timeout"
+    elif any(tok in detail_str for tok in ("URLError", "SSLError", "ConnectionError", "gaierror", "RemoteDisconnected")):
+        cat = "network_error"
+    else:
+        cat = "error"
+
+    state, label, hint = STATUS_CATEGORIES[cat]
+    return {
+        "state": state,
+        "category": cat,
+        "category_label": label,
+        "category_hint": hint,
+        "http_status": http_status,
+    }
+
+
+def enrich_status_entry(info: dict[str, Any]) -> dict[str, Any]:
+    """Ensure a status.json source entry has state/category/label/hint/http_status fields."""
+    enriched = dict(info)
+    classified = classify_status(
+        bool(enriched.get("ok")),
+        str(enriched.get("detail") or ""),
+        str(enriched.get("url") or ""),
+    )
+    for k, v in classified.items():
+        if enriched.get(k) is None:
+            enriched[k] = v
+    return enriched
 
 
 def load_status(data_dir: Path | None = None) -> dict[str, Any]:
@@ -23,7 +92,14 @@ def load_status(data_dir: Path | None = None) -> dict[str, Any]:
         data = json.loads(status_path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             data.setdefault("checked_at", None)
-            data.setdefault("sources", {})
+            raw_sources = data.get("sources")
+            if isinstance(raw_sources, dict):
+                data["sources"] = {
+                    k: enrich_status_entry(v) if isinstance(v, dict) else v
+                    for k, v in raw_sources.items()
+                }
+            else:
+                data["sources"] = {}
             data.setdefault("history", [])
             return data
     except Exception:

@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, send_from_directory
 
-from app.loader import filter_sources, find_source
+from app.loader import enrich_status_entry, filter_sources, find_source
 from app.models import Catalog
 from app.renderers import (
     render_concepts_markdown,
@@ -189,30 +189,52 @@ def status_page():
     history = st.get("history") or []
     rows = []
     healthy = 0
+    notices = 0
     issues = 0
     unchecked = 0
     for t in catalog.topics:
         for s in t.sources:
-            info = status_map.get(s.id)
-            if info is None:
+            raw_info = status_map.get(s.id)
+            if raw_info is None:
+                info = None
                 state = "unchecked"
+                category = "unchecked"
+                category_label = "Unchecked"
+                category_hint = "No concrete portal or sample endpoint URL is configured for automated checks."
                 unchecked += 1
-            elif info.get("ok"):
-                state = "ok"
-                healthy += 1
             else:
-                state = "issue"
-                issues += 1
-            src_history = [
-                {
-                    "checked_at": h.get("checked_at", ""),
-                    "ok": bool((h.get("sources") or {})[s.id]),
-                }
-                for h in history
-                if isinstance(h, dict) and s.id in (h.get("sources") or {})
-            ]
+                info = enrich_status_entry(raw_info)
+                state = info["state"]
+                category = info["category"]
+                category_label = info["category_label"]
+                category_hint = info["category_hint"]
+                if state == "ok":
+                    healthy += 1
+                elif state == "notice":
+                    notices += 1
+                else:
+                    issues += 1
+            src_history = []
+            for h in history:
+                if not isinstance(h, dict):
+                    continue
+                h_sources = h.get("sources") or {}
+                if s.id not in h_sources:
+                    continue
+                val = h_sources[s.id]
+                if isinstance(val, bool):
+                    h_state = "ok" if val else "issue"
+                else:
+                    h_state = str(val)
+                src_history.append(
+                    {
+                        "checked_at": h.get("checked_at", ""),
+                        "state": h_state,
+                        "ok": h_state == "ok",
+                    }
+                )
             uptime_pct = (
-                round(100 * sum(1 for item in src_history if item["ok"]) / len(src_history))
+                round(100 * sum(1 for item in src_history if item["state"] in ("ok", "notice")) / len(src_history))
                 if src_history
                 else None
             )
@@ -225,6 +247,9 @@ def status_page():
                     "region": s.region,
                     "portal_url": s.portal_url,
                     "state": state,
+                    "category": category,
+                    "category_label": category_label,
+                    "category_hint": category_hint,
                     "url": (info or {}).get("url") or s.portal_url or (s.endpoints[0].url if s.endpoints else ""),
                     "detail": (info or {}).get("detail") or "Not yet checked",
                     "uptime_pct": uptime_pct,
@@ -238,13 +263,15 @@ def status_page():
             continue
         h_total = int(h.get("total") or 0)
         h_healthy = int(h.get("healthy") or 0)
-        h_issues = int(h.get("issues") or max(0, h_total - h_healthy))
-        pass_rate = round(100 * h_healthy / h_total) if h_total > 0 else 0
+        h_notices = int(h.get("notices") or 0)
+        h_issues = int(h.get("issues") if h.get("issues") is not None else max(0, h_total - h_healthy - h_notices))
+        pass_rate = round(100 * (h_healthy + h_notices) / h_total) if h_total > 0 else 0
         recent_runs.append(
             {
                 "checked_at": h.get("checked_at", ""),
                 "total": h_total,
                 "healthy": h_healthy,
+                "notices": h_notices,
                 "issues": h_issues,
                 "pass_rate": pass_rate,
             }
@@ -259,6 +286,7 @@ def status_page():
         summary={
             "total": len(rows),
             "healthy": healthy,
+            "notices": notices,
             "issues": issues,
             "unchecked": unchecked,
         },
@@ -305,7 +333,8 @@ def source_page(source_id: str):
 
     catalog = _catalog()
     related_recipes = [r for r in catalog.recipes.recipes if source.id in r.sources]
-    source_status = _status().get("sources", {}).get(source.id)
+    raw_source_status = _status().get("sources", {}).get(source.id)
+    source_status = enrich_status_entry(raw_source_status) if isinstance(raw_source_status, dict) else None
     return render_template(
         "source.html",
         catalog=catalog,

@@ -400,7 +400,7 @@
             <summary class="row-summary">
               <span class="row-name">
                 <span class="row-chevron" aria-hidden="true">&#9656;</span>
-                {% if st %}<span class="health-dot {{ 'ok' if st.ok else 'err' }}" title="{{ 'Endpoint healthy' if st.ok else 'Endpoint issue detected' }}{% if status.checked_at %} ({{ status.checked_at }}){% endif %}"></span>{% endif %}
+                {% if st %}<span class="health-dot {{ 'ok' if st.state == 'ok' else ('notice' if st.state == 'notice' else 'err') }}" title="{{ st.category_label or ('Endpoint healthy' if st.ok else 'Endpoint issue detected') }}{% if st.category_hint %} — {{ st.category_hint }}{% endif %}{% if status.checked_at %} ({{ status.checked_at }}){% endif %}"></span>{% endif %}
                 <span class="row-name-text">
                   {% if s.portal_url %}<a href="{{ s.portal_url }}" target="_blank" rel="noopener">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}
                 </span>
