@@ -693,8 +693,8 @@ Daily on-chain metrics (active addresses, hash rate, MVRV, realized cap) from Co
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
-| CoinMetrics Community v4 | `https://community-api.coinmetrics.io/v4/` | — |
-| CoinGecko API v3 (free-key) | `https://api.coingecko.com/api/v3/` | — |
+| CoinMetrics Community v4 - asset metrics | `https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD&frequency=1d` | — |
+| CoinGecko API v3 (free-key) | `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=5` | — |
 
 - **R:** httr2 · geckor
 - **Python:** coinmetrics-api-client · pycoingecko

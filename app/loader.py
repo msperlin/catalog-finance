@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -14,6 +15,9 @@ from app.models import Catalog, DataSource, Topic
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 _HTTP_CODE_RE = re.compile(r"\b([1-5]\d{2})\b")
+
+# API version roots such as "/", "/v4", "/v4/" or "/api/v3/" that legitimately 404 without params
+_API_VERSION_ROOT_RE = re.compile(r"^/(?:.*/)?v\d+(?:\.\d+)?/?$|^/$")
 
 # Human-readable metadata for each classified endpoint check category.
 # state is one of: "ok" (green), "notice" (amber, reachable but auth/rate/params), "issue" (red, real error)
@@ -29,6 +33,16 @@ STATUS_CATEGORIES: dict[str, tuple[str, str, str]] = {
     "network_error": ("issue", "Network error", "Connection, DNS, or TLS error while contacting the host."),
     "error": ("issue", "Error", "Endpoint check failed."),
 }
+
+
+def _is_bare_root(url: str) -> bool:
+    """True for API base URLs (``/``, ``/v4``, ``/v4/``, ``/api/v3/``) that 404 without a path or params."""
+    if not url:
+        return False
+    parts = urlsplit(url)
+    if parts.query:
+        return False
+    return bool(_API_VERSION_ROOT_RE.match(parts.path or "/"))
 
 
 def classify_status(ok: bool, detail: str = "", url: str = "") -> dict[str, Any]:
@@ -48,7 +62,12 @@ def classify_status(ok: bool, detail: str = "", url: str = "") -> dict[str, Any]
     elif http_status in (400, 405, 415, 422):
         cat = "params_required"
     elif http_status in (404, 410):
-        cat = "params_required" if ("{" in url or "..." in url) else "not_found"
+        # Templated URLs and bare API roots (e.g. https://api.example.com/v4/) are expected
+        # to 404 without parameters; they are not broken links.
+        if "{" in url or "..." in url or _is_bare_root(url):
+            cat = "params_required"
+        else:
+            cat = "not_found"
     elif http_status is not None and 500 <= http_status < 600:
         cat = "server_error"
     elif "timed out" in detail_str.lower() or "timeout" in detail_str.lower():

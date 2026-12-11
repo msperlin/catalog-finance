@@ -492,6 +492,11 @@ def test_status_history_and_uptime(tmp_path):
     assert c404["state"] == "issue"
     assert c404["category"] == "not_found"
 
+    # A bare API root is expected to 404 without parameters, so it is a notice, not an issue
+    c404_root = classify_status(False, "FAIL 404", "https://community-api.coinmetrics.io/v4/")
+    assert c404_root["state"] == "notice"
+    assert c404_root["category"] == "params_required"
+
     c503 = classify_status(False, "FAIL 503", "https://example.com")
     assert c503["state"] == "issue"
     assert c503["category"] == "server_error"

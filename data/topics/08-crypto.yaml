@@ -43,10 +43,10 @@ sources:
     auth_note: "CoinMetrics Community is no-auth; CoinGecko Demo API requires a free API key."
     summary: "Daily on-chain metrics (active addresses, hash rate, MVRV, realized cap) from CoinMetrics and broad token prices/market cap from CoinGecko."
     endpoints:
-      - label: "CoinMetrics Community v4"
-        url: "https://community-api.coinmetrics.io/v4/"
+      - label: "CoinMetrics Community v4 - asset metrics"
+        url: "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD&frequency=1d"
       - label: "CoinGecko API v3 (free-key)"
-        url: "https://api.coingecko.com/api/v3/"
+        url: "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=5"
     access:
       r: ["httr2", "geckor"]
       python: ["coinmetrics-api-client", "pycoingecko"]
