@@ -10,11 +10,6 @@ yahoo-finance:
   survivorship_bias_free: false
   point_in_time: false
   history_start: 1962
-stooq:
-  frequency: ["daily", "weekly", "monthly"]
-  survivorship_bias_free: false
-  point_in_time: false
-  history_start: 1970
 b3-market-data:
   frequency: ["daily"]
   survivorship_bias_free: true

@@ -11,16 +11,6 @@
       "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
       "http_status": 200
     },
-    "stooq": {
-      "ok": false,
-      "url": "https://stooq.com/q/d/l/?s=aapl.us&i=d",
-      "detail": "ERR  URLError: <urlopen error timed out>",
-      "state": "issue",
-      "category": "timeout",
-      "category_label": "Timeout",
-      "category_hint": "Request timed out before the server responded.",
-      "http_status": null
-    },
     "b3-market-data": {
       "ok": true,
       "url": "https://www.b3.com.br",
@@ -495,13 +485,12 @@
   "history": [
     {
       "checked_at": "2026-12-11T11:23:24Z",
-      "total": 49,
+      "total": 48,
       "healthy": 39,
       "notices": 8,
-      "issues": 2,
+      "issues": 1,
       "sources": {
         "yahoo-finance": "ok",
-        "stooq": "issue",
         "b3-market-data": "ok",
         "sec-index-composition": "ok",
         "brapi": "notice",

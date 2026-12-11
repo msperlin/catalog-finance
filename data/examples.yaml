@@ -21,20 +21,6 @@ yahoo-finance:
     Ask your AI agent (with mcp-server-yfinance installed):
     "Download monthly adjusted closing prices for AAPL and PETR4.SA for 2024 and compute their cumulative returns."
 
-stooq:
-  python: |
-    # Install once: pip install pandas
-    import pandas as pd
-
-    # Direct CSV download — no API key and no special library needed
-    url = "https://stooq.com/q/d/l/?s=aapl.us&i=d"
-    df = pd.read_csv(url)
-    print(df.tail())
-  r: |
-    # Uses built-in R — no extra packages required
-    df <- read.csv("https://stooq.com/q/d/l/?s=aapl.us&i=d")
-    tail(df)
-
 b3-market-data:
   python: |
     # Install once: pip install b3fileparser pandas

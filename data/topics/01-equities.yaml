@@ -21,22 +21,6 @@ sources:
       - "Adjusted close incorporates splits and dividends."
     tags: ["prices", "ohlcv", "dividends", "splits", "b3", "global"]
 
-  - id: "stooq"
-    name: "Stooq"
-    region: ["GLOBAL", "US"]
-    auth: "no-auth"
-    summary: "Daily/weekly/monthly OHLCV for US (.US), European, and global indices/equities/FX without Yahoo throttling."
-    endpoints:
-      - label: "Direct CSV download"
-        url: "https://stooq.com/q/d/l/?s=aapl.us&i=d"
-        notes: "Returns clean CSV directly; replace aapl.us with target symbol"
-    access:
-      r: ["read.csv('https://stooq.com/q/d/l/?s=aapl.us&i=d')"]
-      python: ["pandas_datareader.data.DataReader('AAPL.US', 'stooq')", "pandas.read_csv()"]
-    gotchas:
-      - "Daily request quota per IP; returns newest-first ordering in pandas-datareader."
-    tags: ["prices", "ohlcv", "csv"]
-
   - id: "b3-market-data"
     name: "B3 Official Market Data (COTAHIST & Market Files)"
     region: ["BR"]

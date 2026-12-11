@@ -287,7 +287,7 @@ crosswalks:
     bridge_source: "SEC EDGAR Index Composition / OpenFIGI"
     bridge_source_id: "sec-index-composition"
     auth: "user-agent"
-    notes: "13F and N-PORT report CUSIPs; map via OpenFIGI or SEC company_tickers.json to join with Yahoo/Stooq prices."
+    notes: "13F and N-PORT report CUSIPs; map via OpenFIGI or SEC company_tickers.json to join with Yahoo Finance prices."
     example_code: |
       import requests
       # Map a 9-char CUSIP from SEC 13F/N-PORT to Ticker & FIGI via OpenFIGI

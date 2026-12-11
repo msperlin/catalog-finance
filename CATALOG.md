@@ -21,7 +21,6 @@
 | What You Need | Best Public Source | Region | Auth | R | Python | MCP |
 | --- | --- | --- | --- | --- | --- | --- |
 | Global/US/BR stock prices & dividends | Yahoo Finance | `GLOBAL` | `no-auth` | yfR (msperlin), quantmod | yfinance | mcp-server-yfinance |
-| Daily historical OHLCV (no Yahoo throttling) | Stooq | `GLOBAL` | `no-auth` | read.csv() | pandas_datareader (stooq) | — |
 | B3 official historical quotes & futures | B3 (COTAHIST / Derivatives) | `BR` | `no-auth` | rb3 | b3fileparser, pyield | — |
 | Brazil survivorship-bias-free equities, fundamentals & funds (academic/paid) | Economatica | `BR` | `paid` | readxl, httr2 | pandas, requests | Economatica MCP |
 | US index composition & weights (S&P 500, Russell 2000) | SEC EDGAR (Form N-PORT via IVV / VOO / IWM) | `US` | `user-agent` | httr2, xml2 | edgartools, pandas | sec-edgar-mcp |
@@ -68,20 +67,6 @@ Global equities, ETFs, indices, FX, crypto, dividends, splits, basic fundamental
   - Unofficial API subject to rate-limiting and occasional cookie/crumb changes.
   - Always use yfR or up-to-date yfinance (never pandas-datareader for Yahoo).
   - Adjusted close incorporates splits and dividends.
-
-### Stooq `[GLOBAL]` `[US]` · `no-auth`
-
-Daily/weekly/monthly OHLCV for US (.US), European, and global indices/equities/FX without Yahoo throttling.
-- **Research Metadata:** Frequency: daily, weekly, monthly · History from: 1970 · Survivorship-bias-free: No
-
-| Endpoint | URL | Notes |
-| --- | --- | --- |
-| Direct CSV download | `https://stooq.com/q/d/l/?s=aapl.us&i=d` | Returns clean CSV directly; replace aapl.us with target symbol |
-
-- **R:** read.csv('https://stooq.com/q/d/l/?s=aapl.us&i=d')
-- **Python:** pandas_datareader.data.DataReader('AAPL.US', 'stooq') · pandas.read_csv()
-- **Gotchas:**
-  - Daily request quota per IP; returns newest-first ordering in pandas-datareader.
 
 ### B3 Official Market Data (COTAHIST & Market Files) `[BR]` · `no-auth`
 
@@ -1025,7 +1010,7 @@ Empirical finance and economics projects almost always combine more than one typ
 | `US` | Ticker / Exchange | SEC CIK (10-digit) | SEC company_tickers_exchange.json | `user-agent` | Official zero-cost JSON mapping current US tickers to CIKs. Zero-pad CIK to 10 digits for data.sec.gov URLs. |
 | `US` | CUSIP / ISIN / Ticker | FIGI / Composite FIGI | OpenFIGI Mapping API v3 | `no-auth` | Free batch POST endpoint (no key needed for light usage; free key raises rate limits). Bridges market tickers to permanent security IDs. |
 | `GLOBAL` | Legal Name / BIC / ISIN | LEI (20-char Legal Entity ID) | GLEIF LEI API v1 | `no-auth` | Includes parent-subsidiary corporate ownership trees and official ISIN-to-LEI relationship files. |
-| `US` | SEC Form N-PORT / 13F CUSIP | Ticker & Issuer Name | SEC EDGAR Index Composition / OpenFIGI | `user-agent` | 13F and N-PORT report CUSIPs; map via OpenFIGI or SEC company_tickers.json to join with Yahoo/Stooq prices. |
+| `US` | SEC Form N-PORT / 13F CUSIP | Ticker & Issuer Name | SEC EDGAR Index Composition / OpenFIGI | `user-agent` | 13F and N-PORT report CUSIPs; map via OpenFIGI or SEC company_tickers.json to join with Yahoo Finance prices. |
 | `BR` | B3 Ticker (e.g. PETR4) | CD_CVM & CNPJ | CVM cad_cia_aberta.csv + B3 COTAHIST / GetDFPData2 | `no-auth` | Match issuer root (first 4 chars of B3 ticker) or ISIN from B3 COTAHIST against CVM cadastro (CNPJ_CIA, CD_CVM). |
 | `BR` | CNPJ (14-digit) | Partners (QSA), CNAE & Status | Receita Federal Open CNPJ (rfbpy) | `no-auth` | Links listed and private Brazilian firms, subsidiaries, and controlling shareholders by 8-digit CNPJ root. |
 | `BR` | FII / Fund Ticker (e.g. HGLG11) | Fund CNPJ (CVM FI / FII) | CVM Registro de Fundos / cvm-mcp | `no-auth` | All CVM fund tables (INF_DIARIO, CDA, FII mensal) are keyed by CNPJ_FUNDO; use cvm-mcp search_fund() to resolve by ticker or name. |

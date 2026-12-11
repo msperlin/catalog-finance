@@ -496,7 +496,7 @@ def test_status_history_and_uptime(tmp_path):
     assert c503["state"] == "issue"
     assert c503["category"] == "server_error"
 
-    cto = classify_status(False, "ERR  URLError: <urlopen error timed out>", "https://stooq.com")
+    cto = classify_status(False, "ERR  URLError: <urlopen error timed out>", "https://example.com")
     assert cto["state"] == "issue"
     assert cto["category"] == "timeout"
 
@@ -509,7 +509,7 @@ def test_status_history_and_uptime(tmp_path):
                 "sources": {
                     "sec-edgar": {"ok": True, "url": "https://www.sec.gov", "detail": "OK 200"},
                     "brapi": {"ok": False, "url": "https://brapi.dev", "detail": "FAIL 401"},
-                    "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timed out"},
+                    "yahoo-finance": {"ok": False, "url": "https://finance.yahoo.com", "detail": "ERR timed out"},
                 },
             }
         ),
@@ -521,7 +521,7 @@ def test_status_history_and_uptime(tmp_path):
     assert backfilled[0]["healthy"] == 1
     assert backfilled[0]["notices"] == 1
     assert backfilled[0]["issues"] == 1
-    assert backfilled[0]["sources"] == {"sec-edgar": "ok", "brapi": "notice", "stooq": "issue"}
+    assert backfilled[0]["sources"] == {"sec-edgar": "ok", "brapi": "notice", "yahoo-finance": "issue"}
 
     # App /status and /sources/<id> render differentiated issue types & history
     app = create_app()
@@ -531,7 +531,7 @@ def test_status_history_and_uptime(tmp_path):
         "sources": {
             "sec-edgar": {"ok": True, "url": "https://www.sec.gov", "detail": "OK 200"},
             "brapi": {"ok": False, "url": "https://brapi.dev/api/quote/{ticker}?token={KEY}", "detail": "FAIL 401"},
-            "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timed out"},
+            "yahoo-finance": {"ok": False, "url": "https://finance.yahoo.com", "detail": "ERR timed out"},
         },
         "history": [
             {
@@ -540,7 +540,7 @@ def test_status_history_and_uptime(tmp_path):
                 "healthy": 2,
                 "notices": 1,
                 "issues": 0,
-                "sources": {"sec-edgar": "ok", "brapi": "notice", "stooq": "ok"},
+                "sources": {"sec-edgar": "ok", "brapi": "notice", "yahoo-finance": "ok"},
             },
             {
                 "checked_at": "2026-12-11T11:23:24Z",
@@ -548,7 +548,7 @@ def test_status_history_and_uptime(tmp_path):
                 "healthy": 1,
                 "notices": 1,
                 "issues": 1,
-                "sources": {"sec-edgar": "ok", "brapi": "notice", "stooq": "issue"},
+                "sources": {"sec-edgar": "ok", "brapi": "notice", "yahoo-finance": "issue"},
             },
         ],
     }
