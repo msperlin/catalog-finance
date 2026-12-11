@@ -87,8 +87,6 @@
           <tr>
             <th>Status</th>
             <th>Source</th>
-            <th>Topic</th>
-            <th>Region</th>
             <th>Reachability</th>
             <th>Detail</th>
             <th>Checked URL</th>
@@ -110,8 +108,6 @@
               {% endif %}
             </td>
             <td><a href="/sources/{{ row.id }}"><strong>{{ row.name }}</strong></a></td>
-            <td><a href="/?browse=1&topic={{ row.topic_slug }}">{{ row.topic_title }}</a></td>
-            <td>{{ row.region|join(', ') }}</td>
             <td class="uptime-cell">
               {% if row.uptime_pct is not none %}
               <span class="uptime-pct" title="{{ row.checks_count }} recorded check{{ 's' if row.checks_count != 1 else '' }} (counts Healthy and Auth/API notices as reachable)">{{ row.uptime_pct }}%</span>
