@@ -20,6 +20,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 CATALOG_PATH = ROOT_DIR / "CATALOG.md"
 STATUS_PATH = ROOT_DIR / "data" / "status.json"
 USER_AGENT = "CatalogFinanceChecker/1.0 contact@msperlin.com"
+MAX_HISTORY = 52
 
 # Concrete sample endpoints to verify templated APIs in CATALOG.md
 SAMPLE_ENDPOINTS = [
@@ -118,8 +119,39 @@ def check_url(label: str, url: str) -> tuple[bool, str]:
     return False, f"FAIL     | {label} | {url}"
 
 
+def _load_existing_history(status_path: Path) -> list[dict[str, object]]:
+    """Read prior check history from data/status.json if it exists."""
+    if not status_path.exists():
+        return []
+    try:
+        prev = json.loads(status_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if not isinstance(prev, dict):
+        return []
+    history = prev.get("history")
+    if isinstance(history, list) and history:
+        return [h for h in history if isinstance(h, dict) and "checked_at" in h]
+    # Backfill a single entry from legacy status.json without a history list
+    prev_checked = prev.get("checked_at")
+    prev_sources = prev.get("sources")
+    if prev_checked and isinstance(prev_sources, dict) and prev_sources:
+        compact = {k: bool(v.get("ok")) for k, v in prev_sources.items() if isinstance(v, dict)}
+        healthy = sum(1 for ok in compact.values() if ok)
+        return [
+            {
+                "checked_at": prev_checked,
+                "total": len(compact),
+                "healthy": healthy,
+                "issues": len(compact) - healthy,
+                "sources": compact,
+            }
+        ]
+    return []
+
+
 def write_source_status(url_results: dict[str, tuple[bool, str]]) -> None:
-    """Write per-source health status to data/status.json using checked URL results."""
+    """Write per-source health status and rolling check history to data/status.json."""
     sys.path.insert(0, str(ROOT_DIR))
     from app.loader import load_catalog
 
@@ -140,12 +172,31 @@ def write_source_status(url_results: dict[str, tuple[bool, str]]) -> None:
                 "detail": msg.split("|")[0].strip(),
             }
 
+    checked_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    compact_sources = {k: bool(v["ok"]) for k, v in sources_status.items()}
+    healthy = sum(1 for ok in compact_sources.values() if ok)
+    entry: dict[str, object] = {
+        "checked_at": checked_at,
+        "total": len(compact_sources),
+        "healthy": healthy,
+        "issues": len(compact_sources) - healthy,
+        "sources": compact_sources,
+    }
+
+    history = _load_existing_history(STATUS_PATH)
+    if not history or history[-1].get("checked_at") != checked_at:
+        history.append(entry)
+    else:
+        history[-1] = entry
+    history = history[-MAX_HISTORY:]
+
     payload = {
-        "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "checked_at": checked_at,
         "sources": sources_status,
+        "history": history,
     }
     STATUS_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote health status for {len(sources_status)} sources to {STATUS_PATH}")
+    print(f"Wrote health status for {len(sources_status)} sources ({len(history)} historical runs) to {STATUS_PATH}")
 
 
 def main() -> int:

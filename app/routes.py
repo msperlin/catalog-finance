@@ -186,6 +186,7 @@ def status_page():
         return jsonify(st)
     catalog = _catalog()
     status_map = st.get("sources") or {}
+    history = st.get("history") or []
     rows = []
     healthy = 0
     issues = 0
@@ -202,6 +203,19 @@ def status_page():
             else:
                 state = "issue"
                 issues += 1
+            src_history = [
+                {
+                    "checked_at": h.get("checked_at", ""),
+                    "ok": bool((h.get("sources") or {})[s.id]),
+                }
+                for h in history
+                if isinstance(h, dict) and s.id in (h.get("sources") or {})
+            ]
+            uptime_pct = (
+                round(100 * sum(1 for item in src_history if item["ok"]) / len(src_history))
+                if src_history
+                else None
+            )
             rows.append(
                 {
                     "id": s.id,
@@ -213,13 +227,35 @@ def status_page():
                     "state": state,
                     "url": (info or {}).get("url") or s.portal_url or (s.endpoints[0].url if s.endpoints else ""),
                     "detail": (info or {}).get("detail") or "Not yet checked",
+                    "uptime_pct": uptime_pct,
+                    "recent_checks": src_history[-12:],
+                    "checks_count": len(src_history),
                 }
             )
+    recent_runs = []
+    for h in reversed(history[-12:]):
+        if not isinstance(h, dict):
+            continue
+        h_total = int(h.get("total") or 0)
+        h_healthy = int(h.get("healthy") or 0)
+        h_issues = int(h.get("issues") or max(0, h_total - h_healthy))
+        pass_rate = round(100 * h_healthy / h_total) if h_total > 0 else 0
+        recent_runs.append(
+            {
+                "checked_at": h.get("checked_at", ""),
+                "total": h_total,
+                "healthy": h_healthy,
+                "issues": h_issues,
+                "pass_rate": pass_rate,
+            }
+        )
     return render_template(
         "status.html",
         catalog=catalog,
         rows=rows,
         checked_at=st.get("checked_at"),
+        recent_runs=recent_runs,
+        history_count=len(history),
         summary={
             "total": len(rows),
             "healthy": healthy,

@@ -18,16 +18,17 @@ def load_status(data_dir: Path | None = None) -> dict[str, Any]:
     root = data_dir or DEFAULT_DATA_DIR
     status_path = root / "status.json"
     if not status_path.exists():
-        return {"checked_at": None, "sources": {}}
+        return {"checked_at": None, "sources": {}, "history": []}
     try:
         data = json.loads(status_path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             data.setdefault("checked_at", None)
             data.setdefault("sources", {})
+            data.setdefault("history", [])
             return data
     except Exception:
         pass
-    return {"checked_at": None, "sources": {}}
+    return {"checked_at": None, "sources": {}, "history": []}
 
 
 def load_catalog(data_dir: Path | None = None) -> Catalog:

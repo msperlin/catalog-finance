@@ -84,6 +84,7 @@
             <th>Source</th>
             <th>Topic</th>
             <th>Region</th>
+            <th>Uptime</th>
             <th>Detail</th>
             <th>Checked URL</th>
             <th>Action</th>
@@ -104,6 +105,18 @@
             <td><a href="/sources/{{ row.id }}"><strong>{{ row.name }}</strong></a></td>
             <td><a href="/?browse=1&topic={{ row.topic_slug }}">{{ row.topic_title }}</a></td>
             <td>{{ row.region|join(', ') }}</td>
+            <td class="uptime-cell">
+              {% if row.uptime_pct is not none %}
+              <span class="uptime-pct" title="{{ row.checks_count }} recorded check{{ 's' if row.checks_count != 1 else '' }}">{{ row.uptime_pct }}%</span>
+              <span class="uptime-spark" aria-label="Recent checks">
+                {% for chk in row.recent_checks %}
+                <span class="spark-bar {{ 'ok' if chk.ok else 'err' }}" title="{{ chk.checked_at }}: {{ 'Healthy' if chk.ok else 'Issue' }}"></span>
+                {% endfor %}
+              </span>
+              {% else %}
+              <span style="color:var(--muted)">—</span>
+              {% endif %}
+            </td>
             <td><code>{{ row.detail }}</code></td>
             <td>{% if row.url %}<a href="{{ row.url }}" target="_blank" rel="noopener"><code>{{ row.url }}</code></a>{% else %}-{% endif %}</td>
             <td>
@@ -114,6 +127,46 @@
         </tbody>
       </table>
     </div>
+
+    {% if recent_runs %}
+    <section id="check-history" style="margin-top:2rem">
+      <h2 style="font-size:1.1rem;margin:0 0 0.35rem">Recent Check History</h2>
+      <p style="margin:0 0 0.9rem;font-size:var(--text-sm);color:var(--muted)">
+        Rolling log of automated verification runs (showing latest {{ recent_runs|length }} of {{ history_count }} recorded run{{ 's' if history_count != 1 else '' }}; up to 52 weeks retained in <code>data/status.json</code>).
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Checked at (UTC)</th>
+              <th>Tracked</th>
+              <th>Healthy</th>
+              <th>Issues</th>
+              <th>Pass rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for run in recent_runs %}
+            <tr>
+              <td><code>{{ run.checked_at }}</code></td>
+              <td>{{ run.total }}</td>
+              <td style="color:var(--green);font-weight:600">{{ run.healthy }}</td>
+              <td style="color:{{ 'var(--red)' if run.issues > 0 else 'var(--muted)' }};font-weight:{{ '600' if run.issues > 0 else '400' }}">{{ run.issues }}</td>
+              <td>
+                <div class="pass-rate-wrap">
+                  <div class="pass-rate-track" aria-hidden="true">
+                    <div class="pass-rate-fill" style="width:{{ run.pass_rate }}%"></div>
+                  </div>
+                  <span>{{ run.pass_rate }}%</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
 
     {% include "_footer.html" %}
   </main>

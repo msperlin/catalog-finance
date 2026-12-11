@@ -929,6 +929,56 @@ section.topic.hidden {
 .health-dot.ok { background: var(--green); }
 .health-dot.err { background: var(--red); }
 
+.uptime-cell {
+  white-space: nowrap;
+}
+
+.uptime-pct {
+  font-family: var(--mono);
+  font-size: var(--text-xs, 0.78rem);
+  font-weight: 600;
+  margin-right: 0.45rem;
+}
+
+.uptime-spark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.spark-bar {
+  display: inline-block;
+  width: 5px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.spark-bar.ok { background: var(--green); }
+.spark-bar.err { background: var(--red); }
+
+.pass-rate-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: var(--text-xs, 0.78rem);
+}
+
+.pass-rate-track {
+  width: 80px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.pass-rate-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+}
+
 .row-body {
   padding: 0.25rem 1.25rem 1.15rem 2.1rem;
   border-top: 1px solid var(--border);

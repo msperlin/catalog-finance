@@ -461,3 +461,69 @@ def test_seo_site_url_canonical_and_verification(monkeypatch):
             assert expected in r.data
             assert b'<meta name="google-site-verification" content="verify-token-123" />' in r.data
             assert b'<meta property="og:title"' in r.data
+
+
+def test_status_history_and_uptime(tmp_path):
+    import json
+    from scripts.check_links import _load_existing_history
+
+    # Legacy status.json without history should backfill one entry
+    legacy_file = tmp_path / "status.json"
+    legacy_file.write_text(
+        json.dumps(
+            {
+                "checked_at": "2026-12-01T09:00:00Z",
+                "sources": {
+                    "sec-edgar": {"ok": True, "url": "https://www.sec.gov", "detail": "OK 200"},
+                    "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timeout"},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    backfilled = _load_existing_history(legacy_file)
+    assert len(backfilled) == 1
+    assert backfilled[0]["checked_at"] == "2026-12-01T09:00:00Z"
+    assert backfilled[0]["healthy"] == 1
+    assert backfilled[0]["issues"] == 1
+    assert backfilled[0]["sources"] == {"sec-edgar": True, "stooq": False}
+
+    # App /status renders history table and per-source uptime
+    app = create_app()
+    app.config["TESTING"] = True
+    app.config["STATUS"] = {
+        "checked_at": "2026-12-11T11:23:24Z",
+        "sources": {
+            "sec-edgar": {"ok": True, "url": "https://www.sec.gov", "detail": "OK 200"},
+            "stooq": {"ok": False, "url": "https://stooq.com", "detail": "ERR timeout"},
+        },
+        "history": [
+            {
+                "checked_at": "2026-12-04T09:00:00Z",
+                "total": 2,
+                "healthy": 2,
+                "issues": 0,
+                "sources": {"sec-edgar": True, "stooq": True},
+            },
+            {
+                "checked_at": "2026-12-11T11:23:24Z",
+                "total": 2,
+                "healthy": 1,
+                "issues": 1,
+                "sources": {"sec-edgar": True, "stooq": False},
+            },
+        ],
+    }
+    with app.test_client() as c:
+        r_js = c.get("/status.json")
+        assert r_js.status_code == 200
+        assert len(r_js.get_json()["history"]) == 2
+
+        r_html = c.get("/status")
+        assert r_html.status_code == 200
+        assert b'id="check-history"' in r_html.data
+        assert b"Recent Check History" in r_html.data
+        assert b"100%" in r_html.data
+        assert b"50%" in r_html.data
+        assert b"spark-bar ok" in r_html.data
+        assert b"spark-bar err" in r_html.data
