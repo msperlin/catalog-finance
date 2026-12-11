@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ catalog.recipes.title }} · {{ catalog.meta.title }}</title>
   <meta name="description" content="{{ catalog.recipes.subtitle or catalog.meta.description }}" />
+  {% set og_title = catalog.recipes.title ~ ' · ' ~ catalog.meta.title %}
+  {% set og_description = catalog.recipes.subtitle or catalog.meta.description %}
+  {% include "_seo.html" %}
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -95,10 +98,7 @@
       {% endfor %}
     </div>
 
-    <footer>
-      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
-      <span>Also available as <a href="/recipes.md">/recipes.md</a> and <a href="/recipes.json">/recipes.json</a></span>
-    </footer>
+    {% include "_footer.html" %}
   </main>
 
   <script>

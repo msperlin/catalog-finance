@@ -18,6 +18,7 @@ An online, agent-readable catalog and Flask web service of **public financial an
 | `/catalog.schema.json` | `application/json` | JSON Schema generated from Pydantic models |
 | `/api/sources` | `application/json` | Filterable query API (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&msperlin=true&q=sec`) |
 | `/topics/<slug>.md` & `.json` | `text/markdown` / `application/json` | Single-topic slice for context-constrained agents |
+| `/robots.txt` & `/sitemap.xml` | `text/plain` / `application/xml` | Search engine crawl rules and dynamic XML sitemap |
 | `/healthz` | `application/json` | Health check with topic/source counts |
 
 ### Raw GitHub URL (No Server Needed)

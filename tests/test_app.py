@@ -320,7 +320,7 @@ def test_google_analytics_tag_injection(monkeypatch):
     app_on = create_app()
     app_on.config["TESTING"] = True
     with app_on.test_client() as c:
-        for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar"):
+        for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar", "/status", "/crosswalks"):
             r = c.get(path)
             assert r.status_code == 200
             assert b"https://www.googletagmanager.com/gtag/js?id=G-TEST123456" in r.data
@@ -331,9 +331,133 @@ def test_google_analytics_tag_injection(monkeypatch):
     app_gtm = create_app()
     app_gtm.config["TESTING"] = True
     with app_gtm.test_client() as c:
-        for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar"):
+        for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar", "/status", "/crosswalks"):
             r = c.get(path)
             assert r.status_code == 200
             assert b"https://www.googletagmanager.com/gtm.js?id=GTM-NM7GT3J6" in r.data
             assert b"gtag('js', new Date());" in r.data
             assert b"gtag('config'" not in r.data
+
+
+def test_bibtex_and_history_start_metadata(client):
+    # Ken French should expose history_start=1926 and BibTeX citation across HTML, MD, JSON
+    r_js = client.get("/sources/ken-french.json")
+    assert r_js.status_code == 200
+    kf = r_js.get_json()
+    assert kf["history_start"] == 1926
+    assert "@article{fama1993common" in kf["citation_bibtex"]
+
+    r_html = client.get("/sources/ken-french")
+    assert r_html.status_code == 200
+    assert b"History from 1926" in r_html.data
+    assert b'id="bibtex-citation"' in r_html.data
+    assert b"Copy BibTeX" in r_html.data
+    assert b"template=report-source-issue.yml" in r_html.data
+
+    r_md = client.get("/sources/ken-french.md")
+    assert r_md.status_code == 200
+    assert b"History from: 1926" in r_md.data
+    assert b"#### Academic Citation (BibTeX)" in r_md.data
+
+    # API history_before filter
+    r_hist = client.get("/api/sources?history_before=1950")
+    assert r_hist.status_code == 200
+    ids = {s["id"] for s in r_hist.get_json()["sources"]}
+    assert "ken-french" in ids
+    assert "shiller-damodaran-goyal" in ids
+    assert "defillama" not in ids
+
+    # Index has history filter and shareable URL aliases
+    r_idx = client.get("/")
+    assert b'id="history-filter"' in r_idx.data
+    assert b"history_before" in r_idx.data
+    assert b"template=new-source.yml" in r_idx.data
+
+
+def test_crosswalks_finder_and_status_page(client):
+    # Standalone /crosswalks page and /crosswalks.json
+    r_cw = client.get("/crosswalks")
+    assert r_cw.status_code == 200
+    assert "text/html" in r_cw.content_type
+    assert b'id="crosswalk-finder"' in r_cw.data
+    assert b'id="cw-have"' in r_cw.data
+    assert b'id="cw-need"' in r_cw.data
+    assert b"cw-copy-btn" in r_cw.data
+
+    r_cw_js = client.get("/crosswalks.json")
+    assert r_cw_js.status_code == 200
+    cws = r_cw_js.get_json()["crosswalks"]
+    assert len(cws) >= 6
+    assert all(cw["example_code"] for cw in cws)
+
+    # /concepts also includes the interactive finder
+    r_concepts = client.get("/concepts")
+    assert b'id="crosswalk-finder"' in r_concepts.data
+
+    # Public /status HTML page + JSON content negotiation
+    r_st = client.get("/status")
+    assert r_st.status_code == 200
+    assert "text/html" in r_st.content_type
+    assert b"Endpoint Health" in r_st.data
+    assert b'id="status-tbody"' in r_st.data
+
+    r_st_neg = client.get("/status", headers={"Accept": "application/json"})
+    assert r_st_neg.status_code == 200
+    assert "sources" in r_st_neg.get_json()
+
+
+def test_structured_footer_across_pages(client):
+    for path in ("/", "/recipes", "/concepts", "/crosswalks", "/tutorials", "/status", "/sources/sec-edgar"):
+        r = client.get(path)
+        assert r.status_code == 200
+        assert b'class="site-footer"' in r.data
+        assert b"Learn &amp; Research" in r.data
+        assert b"Developers &amp; AI Agents" in r.data
+        assert b"Quality &amp; Contribute" in r.data
+        assert b'href="/concepts"' in r.data
+        assert b'href="/tutorials"' in r.data
+        assert b'href="/crosswalks"' in r.data
+        assert b'href="/status"' in r.data
+
+
+def test_robots_and_sitemap_default(client):
+    r_robots = client.get("/robots.txt")
+    assert r_robots.status_code == 200
+    assert "text/plain" in r_robots.content_type
+    assert b"User-agent: *" in r_robots.data
+    assert b"Allow: /" in r_robots.data
+    assert b"Sitemap: http://localhost/sitemap.xml" in r_robots.data
+
+    r_sm = client.get("/sitemap.xml")
+    assert r_sm.status_code == 200
+    assert "application/xml" in r_sm.content_type
+    assert b"<urlset" in r_sm.data
+    assert b"<loc>http://localhost/</loc>" in r_sm.data
+    assert b"<loc>http://localhost/recipes</loc>" in r_sm.data
+    assert b"<loc>http://localhost/concepts</loc>" in r_sm.data
+    assert b"<loc>http://localhost/tutorials</loc>" in r_sm.data
+    assert b"<loc>http://localhost/crosswalks</loc>" in r_sm.data
+    assert b"<loc>http://localhost/status</loc>" in r_sm.data
+    assert b"<loc>http://localhost/sources/sec-edgar</loc>" in r_sm.data
+
+
+def test_seo_site_url_canonical_and_verification(monkeypatch):
+    monkeypatch.setenv("SITE_URL", "https://catalog.example.com/")
+    monkeypatch.setenv("GOOGLE_SITE_VERIFICATION", "verify-token-123")
+    app = create_app()
+    app.config["TESTING"] = True
+    with app.test_client() as c:
+        r_robots = c.get("/robots.txt")
+        assert b"Sitemap: https://catalog.example.com/sitemap.xml" in r_robots.data
+
+        r_sm = c.get("/sitemap.xml")
+        assert b"<loc>https://catalog.example.com/</loc>" in r_sm.data
+        assert b"<loc>https://catalog.example.com/sources/sec-edgar</loc>" in r_sm.data
+
+        for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar", "/status", "/crosswalks"):
+            r = c.get(f"{path}?browse=1")
+            assert r.status_code == 200
+            expected = f'<link rel="canonical" href="https://catalog.example.com{path}" />'.encode()
+            assert expected in r.data
+            assert b'<meta name="google-site-verification" content="verify-token-123" />' in r.data
+            assert b'<meta property="og:title"' in r.data

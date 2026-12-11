@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Endpoint Status · {{ catalog.meta.title }}</title>
+  <meta name="description" content="Automated endpoint health and freshness status for all curated financial data sources." />
+  {% set og_title = 'Endpoint Status · ' ~ catalog.meta.title %}
+  {% set og_description = 'Automated endpoint health and freshness status for all curated financial data sources.' %}
+  {% include "_seo.html" %}
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="alternate" type="application/json" href="/status.json" title="Endpoint Health Status (JSON)" />
+  {% include "_analytics.html" %}
+</head>
+<body id="top">
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
+      <div class="nav-links">
+        <a class="nav-btn" href="/">Find Data Sources</a>
+        <a href="/?browse=1">Browse data</a>
+        <a href="/recipes">Recipes</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap" id="status-page">
+    <div class="page-head">
+      <div>
+        <h1>Endpoint Health &amp; Freshness</h1>
+        <p style="margin:0.4rem 0 0;font-size:var(--text-sm);color:var(--muted)">
+          Automated weekly verification of catalog portals and sample API endpoints.
+          {% if checked_at %}Last checked: <strong>{{ checked_at }}</strong>{% else %}Last checked: <strong>Not yet recorded in <code>data/status.json</code></strong>{% endif %}
+        </p>
+      </div>
+      <div class="topic-links">
+        <a href="/status.json">.json</a>
+        <a href="{{ catalog.meta.repo_url }}/actions" target="_blank" rel="noopener">CI runs &rarr;</a>
+      </div>
+    </div>
+
+    <div class="meta-grid" style="margin-bottom:1.5rem">
+      <div class="sheet" style="padding:0.9rem 1.1rem">
+        <div style="font-size:var(--text-sm);color:var(--muted)">Tracked sources</div>
+        <div style="font-size:1.5rem;font-weight:700;margin-top:0.15rem">{{ summary.total }}</div>
+      </div>
+      <div class="sheet" style="padding:0.9rem 1.1rem">
+        <div style="font-size:var(--text-sm);color:var(--muted)">Healthy</div>
+        <div style="font-size:1.5rem;font-weight:700;color:var(--green);margin-top:0.15rem">{{ summary.healthy }}</div>
+      </div>
+      <div class="sheet" style="padding:0.9rem 1.1rem">
+        <div style="font-size:var(--text-sm);color:var(--muted)">Issues detected</div>
+        <div style="font-size:1.5rem;font-weight:700;color:{{ 'var(--red)' if summary.issues > 0 else 'var(--text)' }};margin-top:0.15rem">{{ summary.issues }}</div>
+      </div>
+      <div class="sheet" style="padding:0.9rem 1.1rem">
+        <div style="font-size:var(--text-sm);color:var(--muted)">Unchecked</div>
+        <div style="font-size:1.5rem;font-weight:700;color:var(--muted);margin-top:0.15rem">{{ summary.unchecked }}</div>
+      </div>
+    </div>
+
+    <div class="filters-bar" style="margin-bottom:1rem">
+      <div class="filter-group">
+        <select id="status-state-filter" class="filter-select" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="ok">Healthy only</option>
+          <option value="issue">Issues only</option>
+          <option value="unchecked">Unchecked</option>
+        </select>
+        <input id="status-search" type="search" placeholder="Filter by source name or topic..." style="padding:0.42rem 0.7rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:var(--sans);font-size:var(--text-sm);min-width:220px" />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Source</th>
+            <th>Topic</th>
+            <th>Region</th>
+            <th>Detail</th>
+            <th>Checked URL</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="status-tbody">
+          {% for row in rows %}
+          <tr data-state="{{ row.state }}" data-hay="{{ (row.name ~ ' ' ~ row.id ~ ' ' ~ row.topic_title ~ ' ' ~ row.region|join(' '))|lower }}">
+            <td>
+              {% if row.state == 'ok' %}
+              <span style="color:var(--green);font-weight:600">&#9679; Healthy</span>
+              {% elif row.state == 'issue' %}
+              <span style="color:var(--red);font-weight:600">&#9679; Issue</span>
+              {% else %}
+              <span style="color:var(--muted)">&#9675; Unchecked</span>
+              {% endif %}
+            </td>
+            <td><a href="/sources/{{ row.id }}"><strong>{{ row.name }}</strong></a></td>
+            <td><a href="/?browse=1&topic={{ row.topic_slug }}">{{ row.topic_title }}</a></td>
+            <td>{{ row.region|join(', ') }}</td>
+            <td><code>{{ row.detail }}</code></td>
+            <td>{% if row.url %}<a href="{{ row.url }}" target="_blank" rel="noopener"><code>{{ row.url }}</code></a>{% else %}-{% endif %}</td>
+            <td>
+              <a class="mini-btn" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?template=report-source-issue.yml&title={{ ('Update or issue: ' ~ row.name)|urlencode }}&source_id={{ row.id|urlencode }}&source_name={{ row.name|urlencode }}&portal_url={{ (row.portal_url or row.url or 'N/A')|urlencode }}">Report</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "_footer.html" %}
+  </main>
+
+  <script>
+    (function initStatusFilter() {
+      const stateEl = document.getElementById("status-state-filter");
+      const searchEl = document.getElementById("status-search");
+      const rows = Array.from(document.querySelectorAll("#status-tbody tr"));
+      function apply() {
+        const st = stateEl.value;
+        const q = searchEl.value.trim().toLowerCase();
+        for (const tr of rows) {
+          const okSt = !st || tr.dataset.state === st;
+          const okQ = !q || tr.dataset.hay.includes(q);
+          tr.hidden = !(okSt && okQ);
+        }
+      }
+      stateEl.addEventListener("change", apply);
+      searchEl.addEventListener("input", apply);
+    })();
+  </script>
+</body>
+</html>

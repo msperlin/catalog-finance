@@ -58,8 +58,14 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
                 src["examples"] = examples_raw[src_id]
             if src_id and src_id in research_meta_raw:
                 rm = research_meta_raw[src_id]
-                for field in ("frequency", "survivorship_bias_free", "point_in_time"):
-                    if field in rm and src.get(field) is None:
+                for field in (
+                    "frequency",
+                    "survivorship_bias_free",
+                    "point_in_time",
+                    "history_start",
+                    "citation_bibtex",
+                ):
+                    if field in rm and (src.get(field) is None or src.get(field) == ""):
                         src[field] = rm[field]
         topics.append(Topic.model_validate(raw))
     topics.sort(key=lambda t: t.order)
@@ -118,6 +124,7 @@ def filter_sources(
     frequency: str | None = None,
     survivorship_bias_free: bool = False,
     point_in_time: bool = False,
+    history_before: int | None = None,
     msperlin_only: bool = False,
     q: str | None = None,
 ) -> list[dict[str, Any]]:
@@ -142,6 +149,7 @@ def filter_sources(
                 freq_l,
                 survivorship_bias_free,
                 point_in_time,
+                history_before,
                 msperlin_only,
                 q_l,
             ):
@@ -161,6 +169,7 @@ def _matches(
     freq_l: str | None,
     survivorship_bias_free: bool,
     point_in_time: bool,
+    history_before: int | None,
     msperlin_only: bool,
     q_l: str | None,
 ) -> bool:
@@ -173,6 +182,8 @@ def _matches(
     if survivorship_bias_free and s.survivorship_bias_free is not True:
         return False
     if point_in_time and s.point_in_time is not True:
+        return False
+    if history_before is not None and (s.history_start is None or s.history_start > history_before):
         return False
     if freq_l and freq_l not in [f.lower() for f in s.frequency]:
         return False

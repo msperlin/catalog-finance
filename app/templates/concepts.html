@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ catalog.concepts.title }} · {{ catalog.meta.title }}</title>
   <meta name="description" content="{{ catalog.concepts.subtitle or catalog.meta.description }}" />
+  {% set og_title = catalog.concepts.title ~ ' · ' ~ catalog.meta.title %}
+  {% set og_description = catalog.concepts.subtitle or catalog.meta.description %}
+  {% include "_seo.html" %}
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -131,7 +134,8 @@
 
     {% if catalog.concepts.crosswalks %}
     <h2 class="section-subhead" id="crosswalks">Financial Identifier Crosswalks</h2>
-    <p class="topic-desc">Never merge panels on company names or recycled tickers. Use these free public endpoints to bridge permanent identifiers across US, Brazil, and global datasets.</p>
+    <p class="topic-desc">Never merge panels on company names or recycled tickers. Use the interactive finder or reference table below to bridge permanent identifiers across US, Brazil, and global datasets (<a href="/crosswalks">standalone view &rarr;</a>).</p>
+    {% include "_crosswalk_finder.html" %}
     <div class="table-wrap">
       <table>
         <thead>
@@ -166,10 +170,7 @@
     </div>
     {% endif %}
 
-    <footer>
-      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
-      <span>Also available as <a href="/concepts.md">/concepts.md</a> and <a href="/concepts.json">/concepts.json</a></span>
-    </footer>
+    {% include "_footer.html" %}
   </main>
 </body>
 </html>

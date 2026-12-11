@@ -1,0 +1,91 @@
+name: Suggest a New Financial Data Source
+description: Propose a public or academic financial/economic dataset, API, library, or MCP server to add to the catalog.
+title: "[New Source]: "
+labels: ["new-source"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing to **Data Catalog for Finance**! Fill in the fields below (they map directly to `data/topics/*.yaml` and `data/research_meta.yaml`).
+
+  - type: input
+    id: name
+    attributes:
+      label: Source Name
+      placeholder: e.g. BCB IF.data (Financial Institutions Data)
+    validations:
+      required: true
+
+  - type: input
+    id: portal_url
+    attributes:
+      label: Portal / Documentation URL
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: region
+    attributes:
+      label: Region(s)
+      options:
+        - label: US
+        - label: BR
+        - label: EU
+        - label: GLOBAL
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic Category
+      options:
+        - 01-equities
+        - 02-corporate-filings
+        - 03-fixed-income
+        - 04-macro-central-banks
+        - 05-funds-etfs-fiis
+        - 06-derivatives-commodities
+        - 07-academic-factors
+        - 08-crypto
+        - 09-reference-alternative
+    validations:
+      required: true
+
+  - type: dropdown
+    id: auth
+    attributes:
+      label: Authentication / Pricing Level
+      options:
+        - no-auth
+        - user-agent
+        - free-key
+        - freemium
+        - paid
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary & Coverage
+      description: What data does it provide, what frequency (daily/monthly/quarterly), and from what start year?
+      placeholder: e.g. Quarterly balance sheets and Basel ratios for Brazilian banks since 2000.
+    validations:
+      required: true
+
+  - type: textarea
+    id: endpoints
+    attributes:
+      label: Key Endpoints / Packages (Python, R, MCP)
+      description: Direct REST/bulk URLs, Python libraries, R packages, or MCP servers.
+      placeholder: |
+        - Endpoint: https://...
+        - Python: requests / pandas
+        - R: httr2
+        - MCP: none
+
+  - type: textarea
+    id: gotchas
+    attributes:
+      label: Gotchas, Rate Limits & Academic Citation (Optional)
+      description: Survivorship bias notes, rate limits, encoding quirks, or BibTeX citation if applicable.

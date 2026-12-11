@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Browse Live Catalog
+    url: https://github.com/msperlin/catalog-finance
+    about: Check CATALOG.md or open a Pull Request directly against data/topics/*.yaml.

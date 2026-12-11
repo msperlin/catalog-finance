@@ -249,6 +249,13 @@ crosswalks:
     bridge_source_id: "sec-edgar"
     auth: "user-agent"
     notes: "Official zero-cost JSON mapping current US tickers to CIKs. Zero-pad CIK to 10 digits for data.sec.gov URLs."
+    example_code: |
+      import requests, pandas as pd
+      headers = {"User-Agent": "YourName your@email.com"}
+      raw = requests.get("https://www.sec.gov/files/company_tickers_exchange.json", headers=headers).json()
+      df = pd.DataFrame(raw["data"], columns=raw["fields"])
+      df["cik10"] = df["cik"].astype(str).str.zfill(10)
+      print(df[df["ticker"] == "AAPL"][["ticker", "cik10", "exchange", "name"]])
   - region: "US"
     from_id: "CUSIP / ISIN / Ticker"
     to_id: "FIGI / Composite FIGI"
@@ -256,6 +263,11 @@ crosswalks:
     bridge_source_id: "openfigi"
     auth: "no-auth"
     notes: "Free batch POST endpoint (no key needed for light usage; free key raises rate limits). Bridges market tickers to permanent security IDs."
+    example_code: |
+      import requests
+      payload = [{"idType": "ID_ISIN", "idValue": "US0378331005"}]
+      resp = requests.post("https://api.openfigi.com/v3/mapping", json=payload, timeout=15).json()
+      print(resp[0]["data"][0]["compositeFIGI"], resp[0]["data"][0]["ticker"])
   - region: "GLOBAL"
     from_id: "Legal Name / BIC / ISIN"
     to_id: "LEI (20-char Legal Entity ID)"
@@ -263,6 +275,12 @@ crosswalks:
     bridge_source_id: "gleif-lei"
     auth: "no-auth"
     notes: "Includes parent-subsidiary corporate ownership trees and official ISIN-to-LEI relationship files."
+    example_code: |
+      import requests
+      url = "https://api.gleif.org/api/v1/lei-records?filter[entity.legalName]=Apple%20Inc.&page[size]=3"
+      records = requests.get(url, timeout=15).json()["data"]
+      for r in records:
+          print(r["id"], r["attributes"]["entity"]["legalName"]["name"])
   - region: "US"
     from_id: "SEC Form N-PORT / 13F CUSIP"
     to_id: "Ticker & Issuer Name"
@@ -270,6 +288,12 @@ crosswalks:
     bridge_source_id: "sec-index-composition"
     auth: "user-agent"
     notes: "13F and N-PORT report CUSIPs; map via OpenFIGI or SEC company_tickers.json to join with Yahoo/Stooq prices."
+    example_code: |
+      import requests
+      # Map a 9-char CUSIP from SEC 13F/N-PORT to Ticker & FIGI via OpenFIGI
+      payload = [{"idType": "ID_CUSIP", "idValue": "037833100", "exchCode": "US"}]
+      resp = requests.post("https://api.openfigi.com/v3/mapping", json=payload, timeout=15).json()
+      print(resp[0]["data"][0]["ticker"], resp[0]["data"][0]["name"])
   - region: "BR"
     from_id: "B3 Ticker (e.g. PETR4)"
     to_id: "CD_CVM & CNPJ"
@@ -277,6 +301,11 @@ crosswalks:
     bridge_source_id: "cvm-open-data"
     auth: "no-auth"
     notes: "Match issuer root (first 4 chars of B3 ticker) or ISIN from B3 COTAHIST against CVM cadastro (CNPJ_CIA, CD_CVM)."
+    example_code: |
+      import pandas as pd
+      url = "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"
+      cad = pd.read_csv(url, sep=";", encoding="latin1")
+      print(cad[cad["DENOM_SOCIAL"].str.contains("PETROBRAS", na=False)][["CD_CVM", "CNPJ_CIA", "SIT"]])
   - region: "BR"
     from_id: "CNPJ (14-digit)"
     to_id: "Partners (QSA), CNAE & Status"
@@ -284,6 +313,12 @@ crosswalks:
     bridge_source_id: "rfb-cnpj"
     auth: "no-auth"
     notes: "Links listed and private Brazilian firms, subsidiaries, and controlling shareholders by 8-digit CNPJ root."
+    example_code: |
+      # Using rfbpy (or DuckDB over Receita Federal monthly CSV zips)
+      # Match by 8-digit CNPJ root (cnpj_basico = CNPJ[:8]) across Empresas, Estabelecimentos, and Socios
+      cnpj = "33.000.167/0001-01"
+      cnpj_root = "".join(ch for ch in cnpj if ch.isdigit())[:8]
+      print("8-digit CNPJ root:", cnpj_root)
   - region: "BR"
     from_id: "FII / Fund Ticker (e.g. HGLG11)"
     to_id: "Fund CNPJ (CVM FI / FII)"
@@ -291,6 +326,11 @@ crosswalks:
     bridge_source_id: "cvm-funds-fiis"
     auth: "no-auth"
     notes: "All CVM fund tables (INF_DIARIO, CDA, FII mensal) are keyed by CNPJ_FUNDO; use cvm-mcp search_fund() to resolve by ticker or name."
+    example_code: |
+      import pandas as pd
+      url = "https://dados.cvm.gov.br/dados/FI/CAD/DADOS/cad_fi.csv"
+      funds = pd.read_csv(url, sep=";", encoding="latin1", low_memory=False)
+      print(funds[funds["DENOM_SOCIAL"].str.contains("CSHG LOG", na=False)][["CNPJ_FUNDO", "DENOM_SOCIAL", "SIT"]].head())
   - region: "GLOBAL"
     from_id: "Any (Ticker, CIK, ISIN, FIGI, LEI, CNPJ)"
     to_id: "Unified Crosswalk Table"
@@ -298,3 +338,8 @@ crosswalks:
     bridge_source_id: "entity-identifier-crosswalk"
     auth: "no-auth"
     notes: "Reference workflow combining SEC, CVM, OpenFIGI, and GLEIF for survivorship-safe multi-source panel merges."
+    example_code: |
+      # Recommended permanent key hierarchy:
+      # US: CIK (entity) + Composite FIGI / PERMNO (security)
+      # BR: CNPJ / CD_CVM (entity) + ISIN (security)
+      # Global: LEI (entity) + ISIN / FIGI (security)

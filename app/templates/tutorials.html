@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ catalog.tutorials.title }} · {{ catalog.meta.title }}</title>
   <meta name="description" content="{{ catalog.tutorials.subtitle or catalog.meta.description }}" />
+  {% set og_title = catalog.tutorials.title ~ ' · ' ~ catalog.meta.title %}
+  {% set og_description = catalog.tutorials.subtitle or catalog.meta.description %}
+  {% include "_seo.html" %}
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -111,10 +114,7 @@
       <a class="btn-primary" href="/?browse=1">Browse data sources &rarr;</a>
     </div>
 
-    <footer>
-      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
-      <span><a href="/">Find Data Sources</a> · <a href="/?browse=1">Browse Catalog</a> · <a href="/concepts">Concepts</a></span>
-    </footer>
+    {% include "_footer.html" %}
   </main>
 
   <script>

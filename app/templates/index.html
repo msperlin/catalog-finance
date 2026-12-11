@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ catalog.meta.title }}</title>
   <meta name="description" content="{{ catalog.meta.description }}" />
+  {% include "_seo.html" %}
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -284,10 +285,7 @@
       <span>Agent endpoints: <a href="/llms.txt">/llms.txt</a>, <a href="/catalog.json">/catalog.json</a>, <a href="/openapi.json">/openapi.json</a></span>
     </div>
 
-    <footer>
-      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}" target="_blank" rel="noopener">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub Repository</a></span>
-      <span><a href="{{ catalog.meta.maintainer_url }}" target="_blank" rel="noopener">msperlin.com</a></span>
-    </footer>
+    {% include "_footer.html" %}
   </main>
 
   <div class="wrap" id="catalog-view">
@@ -333,6 +331,13 @@
             <option value="quarterly">Quarterly</option>
             <option value="annual">Annual</option>
             <option value="event-driven">Event-driven</option>
+          </select>
+          <select id="history-filter" class="filter-select" aria-label="Filter by historical start year">
+            <option value="">Any history</option>
+            <option value="2010">Since 2010 or earlier</option>
+            <option value="2000">Since 2000 or earlier (25+ yrs)</option>
+            <option value="1990">Since 1990 or earlier (35+ yrs)</option>
+            <option value="1970">Since 1970 or earlier (55+ yrs)</option>
           </select>
         </div>
         <div class="filter-group">
@@ -387,6 +392,7 @@
           data-auth="{{ s.auth }}"
           data-eco="{% if s.access.r %}r,{% endif %}{% if s.access.python %}python,{% endif %}{% if s.access.mcp %}mcp,{% endif %}{% if s.access.direct or s.endpoints %}direct,{% endif %}"
           data-freq="{{ s.frequency|join(',') }}"
+          data-history-start="{{ s.history_start or '' }}"
           data-sbf="{{ 'true' if s.survivorship_bias_free is sameas true else ('false' if s.survivorship_bias_free is sameas false else '') }}"
           data-pit="{{ 'true' if s.point_in_time is sameas true else ('false' if s.point_in_time is sameas false else '') }}"
           data-search="{{ (s.name ~ ' ' ~ s.summary ~ ' ' ~ s.coverage ~ ' ' ~ s.tags|join(' ') ~ ' ' ~ s.frequency|join(' ') ~ ' ' ~ s.access.r|join(' ') ~ ' ' ~ s.access.python|join(' ') ~ ' ' ~ s.access.mcp|join(' '))|lower }}">
@@ -409,7 +415,7 @@
             <div class="row-body">
               <p>{{ s.summary }}</p>
               <ul class="meta-list">
-                {% if s.frequency %}<li><strong>Frequency:</strong> {{ s.frequency|join(', ') }}{% if s.survivorship_bias_free is sameas true %} · <span style="color:var(--green)">Survivorship-bias-free</span>{% elif s.survivorship_bias_free is sameas false %} · <span style="color:var(--amber)">Survivorship bias risk</span>{% endif %}{% if s.point_in_time is sameas true %} · <span style="color:var(--green)">Point-in-time</span>{% endif %}</li>{% endif %}
+                {% if s.frequency %}<li><strong>Frequency:</strong> {{ s.frequency|join(', ') }}{% if s.history_start %} · History from {{ s.history_start }}{% endif %}{% if s.survivorship_bias_free is sameas true %} · <span style="color:var(--green)">Survivorship-bias-free</span>{% elif s.survivorship_bias_free is sameas false %} · <span style="color:var(--amber)">Survivorship bias risk</span>{% endif %}{% if s.point_in_time is sameas true %} · <span style="color:var(--green)">Point-in-time</span>{% endif %}</li>{% endif %}
                 {% if s.auth_note %}<li><strong>Auth &amp; Rate Limits:</strong> {{ s.auth_note }}</li>{% endif %}
                 {% if s.access.r %}<li><strong>R:</strong> {{ s.access.r|join(', ') }}</li>{% endif %}
                 {% if s.access.python %}<li><strong>Python:</strong> {{ s.access.python|join(', ') }}</li>{% endif %}
@@ -469,8 +475,9 @@
               {% endif %}
               <div class="row-footer-actions">
                 <a class="mini-btn" href="/sources/{{ s.id }}">Permalink &rarr;</a>
+                {% if s.citation_bibtex %}<a class="mini-btn" href="/sources/{{ s.id }}#bibtex-citation">BibTeX</a>{% endif %}
                 <button type="button" class="mini-btn compare-toggle-btn" data-compare-id="{{ s.id }}">Compare</button>
-                <a class="mini-btn" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?title={{ ('Broken link or update for ' ~ s.name)|urlencode }}&body={{ ('Source ID: `' ~ s.id ~ '`\nPortal: ' ~ (s.portal_url or 'N/A') ~ '\n\nDescribe the broken link or update:')|urlencode }}">Report broken link</a>
+                <a class="mini-btn" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?template=report-source-issue.yml&title={{ ('Update or issue: ' ~ s.name)|urlencode }}&source_id={{ s.id|urlencode }}&source_name={{ s.name|urlencode }}&portal_url={{ (s.portal_url or 'N/A')|urlencode }}">Report broken link</a>
               </div>
             </div>
           </details>
@@ -505,10 +512,7 @@
       </div>
     </section>
 
-    <footer>
-      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a> · <a target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?title={{ 'Suggest a new financial data source'|urlencode }}&body={{ 'Source name:\nURL:\nRegion (US/BR/EU/GLOBAL):\nAuth level:\nWhy it should be added:'|urlencode }}">Suggest a source</a></span>
-      <span>Agent specs: <a href="/openapi.json">/openapi.json</a>, <a href="/llms.txt">/llms.txt</a>, <a href="/status.json">/status.json</a></span>
-    </footer>
+    {% include "_footer.html" %}
   </div>
 
   <!-- Floating Compare Bar -->
@@ -566,6 +570,7 @@
     const priceSelect = document.getElementById("price-filter");
     const authSelect = document.getElementById("auth-filter");
     const freqSelect = document.getElementById("freq-filter");
+    const historySelect = document.getElementById("history-filter");
     const filterCheckboxes = Array.from(document.querySelectorAll(".filter-toggle input[data-filter]"));
     const cards = Array.from(document.querySelectorAll(".card"));
     const topicSections = Array.from(document.querySelectorAll("section.topic[data-topic-section]"));
@@ -581,6 +586,7 @@
       price: null,
       eco: null,
       freq: null,
+      historyBefore: null,
       sbf: null,
       pit: null,
     };
@@ -611,6 +617,7 @@
       if (active.eco) p.set("eco", active.eco);
       if (active.topics.size > 0) p.set("topic", Array.from(active.topics).join(","));
       if (active.freq) p.set("freq", active.freq);
+      if (active.historyBefore) p.set("history", String(active.historyBefore));
       if (active.sbf) p.set("sbf", "1");
       if (active.pit) p.set("pit", "1");
       const q = searchEl.value.trim();
@@ -623,12 +630,18 @@
       history.replaceState({ view: "browse" }, "", buildBrowseQuery());
     }
 
+    const FILTER_URL_KEYS = [
+      "region", "auth", "price", "eco", "ecosystem", "topic",
+      "freq", "frequency", "history", "history_before",
+      "sbf", "survivorship_bias_free", "pit", "point_in_time", "q"
+    ];
+
     function restoreFiltersFromUrl() {
       const p = new URLSearchParams(window.location.search);
       active.topics.clear();
       const tParam = p.get("topic");
       if (tParam) tParam.split(",").filter(Boolean).forEach((slug) => active.topics.add(slug));
-      active.region = p.get("region") || null;
+      active.region = p.get("region") ? p.get("region").toUpperCase() : null;
       const aParam = p.get("auth");
       if (aParam && AUTH_MODES[aParam]) {
         active.authMode = aParam;
@@ -638,10 +651,14 @@
         active.authMode = null;
       }
       active.price = p.get("price") || null;
-      active.eco = p.get("eco") || null;
-      active.freq = p.get("freq") || null;
-      active.sbf = p.get("sbf") === "1" || p.get("sbf") === "true" ? "true" : null;
-      active.pit = p.get("pit") === "1" || p.get("pit") === "true" ? "true" : null;
+      active.eco = (p.get("eco") || p.get("ecosystem") || "").toLowerCase() || null;
+      active.freq = (p.get("freq") || p.get("frequency") || "").toLowerCase() || null;
+      const hbParam = (p.get("history") || p.get("history_before") || "").trim();
+      active.historyBefore = /^\d{4}$/.test(hbParam) ? Number(hbParam) : null;
+      const sbfParam = (p.get("sbf") || p.get("survivorship_bias_free") || "").toLowerCase();
+      active.sbf = sbfParam === "1" || sbfParam === "true" ? "true" : null;
+      const pitParam = (p.get("pit") || p.get("point_in_time") || "").toLowerCase();
+      active.pit = pitParam === "1" || pitParam === "true" ? "true" : null;
       searchEl.value = p.get("q") || "";
     }
 
@@ -674,9 +691,11 @@
       const matchP = !state.price || !PRICE_MODES[state.price] || PRICE_MODES[state.price].has(card.dataset.auth);
       const matchE = !state.eco || card.dataset.eco.split(",").includes(state.eco);
       const matchF = !state.freq || card.dataset.freq.split(",").includes(state.freq);
+      const cardStart = card.dataset.historyStart ? Number(card.dataset.historyStart) : null;
+      const matchH = !state.historyBefore || (cardStart !== null && cardStart <= state.historyBefore);
       const matchSbf = !state.sbf || card.dataset.sbf === "true";
       const matchPit = !state.pit || card.dataset.pit === "true";
-      return matchQ && matchT && matchR && matchA && matchP && matchE && matchF && matchSbf && matchPit;
+      return matchQ && matchT && matchR && matchA && matchP && matchE && matchF && matchH && matchSbf && matchPit;
     }
 
     function syncControlsFromState() {
@@ -684,6 +703,7 @@
       if (priceSelect) priceSelect.value = active.price || "";
       if (authSelect) authSelect.value = active.authMode || active.auth || "";
       if (freqSelect) freqSelect.value = active.freq || "";
+      if (historySelect) historySelect.value = active.historyBefore ? String(active.historyBefore) : "";
       for (const cb of filterCheckboxes) {
         const k = cb.dataset.filter;
         const v = cb.dataset.value;
@@ -696,6 +716,7 @@
         active.topics.size > 0 ||
         Boolean(active.region) ||
         Boolean(active.freq) ||
+        Boolean(active.historyBefore) ||
         Boolean(active.price) ||
         Boolean(active.eco) ||
         Boolean(active.authMode);
@@ -724,6 +745,7 @@
         addTag(`Topics: ${labels.join(", ")}`);
       }
       if (active.freq) addTag(`Frequency: ${active.freq}`);
+      if (active.historyBefore) addTag(`History: <= ${active.historyBefore}`);
       if (active.price) {
         const priceLabels = { "free": "Free only", "freemium": "Free & freemium", "paid": "Paid / Institutional" };
         addTag(`Pricing: ${priceLabels[active.price] || active.price}`);
@@ -753,6 +775,7 @@
         Boolean(active.price) ||
         Boolean(active.eco) ||
         Boolean(active.freq) ||
+        Boolean(active.historyBefore) ||
         Boolean(active.sbf) ||
         Boolean(active.pit);
 
@@ -801,6 +824,7 @@
       active.price = null;
       active.eco = null;
       active.freq = null;
+      active.historyBefore = null;
       active.sbf = null;
       active.pit = null;
       searchEl.value = "";
@@ -816,6 +840,10 @@
       applyFilters();
     });
     freqSelect.addEventListener("change", () => { active.freq = freqSelect.value || null; applyFilters(); });
+    historySelect.addEventListener("change", () => {
+      active.historyBefore = historySelect.value ? Number(historySelect.value) : null;
+      applyFilters();
+    });
     for (const cb of filterCheckboxes) {
       cb.addEventListener("change", () => {
         active[cb.dataset.filter] = cb.checked ? cb.dataset.value : null;
@@ -971,7 +999,8 @@
 
     window.addEventListener("popstate", () => {
       const params = new URLSearchParams(window.location.search);
-      const shouldBrowse = params.get("browse") === "1" || Boolean(window.location.hash && window.location.hash !== "#top");
+      const hasFilterParam = FILTER_URL_KEYS.some((k) => params.has(k));
+      const shouldBrowse = params.get("browse") === "1" || hasFilterParam || Boolean(window.location.hash && window.location.hash !== "#top");
       if (shouldBrowse) {
         restoreFiltersFromUrl();
         setView("browse", { hash: window.location.hash });
@@ -1074,6 +1103,7 @@
         ["Region", (s) => s.region.join(", ")],
         ["Auth", (s) => s.auth + (s.auth_note ? ` (${s.auth_note})` : "")],
         ["Frequency", (s) => (s.frequency || []).join(", ") || "-"],
+        ["History from", (s) => s.history_start ? String(s.history_start) : "-"],
         ["Survivorship-bias-free", (s) => s.survivorship_bias_free === true ? "Yes" : s.survivorship_bias_free === false ? "No" : "-"],
         ["Point-in-time", (s) => s.point_in_time === true ? "Yes" : s.point_in_time === false ? "No" : "-"],
         ["Python", (s) => (s.access.python || []).join(", ") || "-"],
@@ -1187,7 +1217,8 @@
       ...bootstrap.recipes.map((r) => ({ kind: "Recipe", title: r.title, sub: "Multi-source workflow", href: `/recipes#recipe-${r.slug}`, hay: `${r.title} ${r.summary} recipe`.toLowerCase() })),
       ...bootstrap.topics.map((t) => ({ kind: "Topic", title: t.title, sub: "Topic section", href: `/?browse=1&topic=${t.slug}`, hay: `${t.title} ${t.slug} topic`.toLowerCase() })),
       ...bootstrap.concepts.map((c) => ({ kind: "Concept", title: c.title, sub: "Concepts guide", href: `/concepts#concept-${c.slug}`, hay: `${c.title} concept`.toLowerCase() })),
-      { kind: "Concept", title: "Financial Identifier Crosswalks", sub: "Ticker, CIK, CUSIP, FIGI, LEI, CNPJ", href: "/concepts#crosswalks", hay: "crosswalk identifier ticker cik cusip figi lei cnpj cvm" },
+      { kind: "Tool", title: "Financial Identifier Crosswalks Finder", sub: "Interactive lookup: Ticker, CIK, CUSIP, FIGI, LEI, CNPJ", href: "/crosswalks", hay: "crosswalk identifier ticker cik cusip figi lei cnpj cvm bridge" },
+      { kind: "Status", title: "Endpoint Health & Freshness Status", sub: "Automated link & API verification dashboard", href: "/status", hay: "status health uptime freshness broken links" },
       ...bootstrap.tutorials.map((t) => ({ kind: "Tutorial", title: t.title, sub: "Beginner guide", href: `/tutorials#${t.slug}`, hay: `${t.title} tutorial`.toLowerCase() })),
     ];
 
@@ -1254,7 +1285,7 @@
       renderStep(0);
       const params = new URLSearchParams(window.location.search);
       const hash = window.location.hash;
-      const hasFilterParam = ["region", "auth", "price", "eco", "topic", "freq", "sbf", "pit", "q"].some((k) => params.has(k));
+      const hasFilterParam = FILTER_URL_KEYS.some((k) => params.has(k));
       const shouldBrowse = params.get("browse") === "1" || hasFilterParam || Boolean(hash && hash !== "#top");
       if (shouldBrowse) {
         restoreFiltersFromUrl();

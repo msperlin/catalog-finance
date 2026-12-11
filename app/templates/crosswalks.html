@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Identifier Crosswalks · {{ catalog.meta.title }}</title>
+  <meta name="description" content="Interactive financial identifier crosswalk finder: bridge Ticker, CIK, CUSIP, ISIN, FIGI, LEI, CD_CVM, and CNPJ across US, Brazil, and global datasets." />
+  {% set og_title = 'Identifier Crosswalks · ' ~ catalog.meta.title %}
+  {% set og_description = 'Interactive financial identifier crosswalk finder: bridge Ticker, CIK, CUSIP, ISIN, FIGI, LEI, CD_CVM, and CNPJ across US, Brazil, and global datasets.' %}
+  {% include "_seo.html" %}
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="alternate" type="application/json" href="/crosswalks.json" title="Identifier Crosswalks (JSON)" />
+  {% include "_analytics.html" %}
+</head>
+<body id="top">
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
+      <div class="nav-links">
+        <a class="nav-btn" href="/">Find Data Sources</a>
+        <a href="/?browse=1">Browse data</a>
+        <a href="/recipes">Recipes</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap-narrow" id="crosswalks">
+    <div class="page-head">
+      <div>
+        <h1>Financial Identifier Crosswalks</h1>
+        <p style="margin:0.4rem 0 0;font-size:var(--text-sm);color:var(--muted)">Never merge panels on company names or recycled tickers. Find the free public endpoint that bridges permanent IDs across US, Brazil, and global datasets.</p>
+      </div>
+      <div class="topic-links">
+        <a href="/crosswalks.json">.json</a>
+        <a href="/concepts">Concepts &rarr;</a>
+      </div>
+    </div>
+
+    {% include "_crosswalk_finder.html" %}
+
+    {% include "_footer.html" %}
+  </main>
+</body>
+</html>

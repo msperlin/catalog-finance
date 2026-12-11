@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from xml.sax.saxutils import escape as xml_escape
+
 from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, send_from_directory
 
 from app.loader import filter_sources, find_source
@@ -29,6 +31,11 @@ def _status() -> dict:
 
 def _md_response(content: str) -> Response:
     return Response(content, mimetype="text/markdown; charset=utf-8")
+
+
+def _base_url() -> str:
+    configured = current_app.config.get("SITE_URL", "").strip().rstrip("/")
+    return configured or request.url_root.rstrip("/")
 
 
 @bp.after_app_request
@@ -68,6 +75,8 @@ def index():
                 "frequency": s.frequency,
                 "survivorship_bias_free": s.survivorship_bias_free,
                 "point_in_time": s.point_in_time,
+                "history_start": s.history_start,
+                "citation_bibtex": s.citation_bibtex,
                 "portal_url": s.portal_url,
                 "access": s.access.model_dump(),
                 "endpoints": [e.model_dump() for e in s.endpoints],
@@ -120,6 +129,8 @@ def api_sources():
     msperlin_param = request.args.get("msperlin", "").lower() in ("1", "true", "yes")
     sbf_param = request.args.get("survivorship_bias_free", "").lower() in ("1", "true", "yes")
     pit_param = request.args.get("point_in_time", "").lower() in ("1", "true", "yes")
+    hb_raw = request.args.get("history_before", "").strip()
+    history_before: int | None = int(hb_raw) if hb_raw.isdigit() else None
     items = filter_sources(
         catalog,
         region=request.args.get("region"),
@@ -129,6 +140,7 @@ def api_sources():
         frequency=request.args.get("frequency"),
         survivorship_bias_free=sbf_param,
         point_in_time=pit_param,
+        history_before=history_before,
         msperlin_only=msperlin_param,
         q=request.args.get("q"),
     )
@@ -145,6 +157,7 @@ def api_sources():
                     "frequency": request.args.get("frequency"),
                     "survivorship_bias_free": sbf_param or None,
                     "point_in_time": pit_param or None,
+                    "history_before": history_before,
                     "msperlin": msperlin_param or None,
                     "q": request.args.get("q"),
                 }.items()
@@ -161,9 +174,82 @@ def openapi_json():
     return jsonify(render_openapi_spec(_catalog(), base_url=base_url))
 
 
+@bp.route("/status")
+def status_page():
+    """Serve public endpoint health & freshness page (or JSON via content negotiation)."""
+    st = _status()
+    best = request.accept_mimetypes.best_match(
+        ["text/html", "application/json"],
+        default="text/html",
+    )
+    if best == "application/json" and request.accept_mimetypes["application/json"] > request.accept_mimetypes["text/html"]:
+        return jsonify(st)
+    catalog = _catalog()
+    status_map = st.get("sources") or {}
+    rows = []
+    healthy = 0
+    issues = 0
+    unchecked = 0
+    for t in catalog.topics:
+        for s in t.sources:
+            info = status_map.get(s.id)
+            if info is None:
+                state = "unchecked"
+                unchecked += 1
+            elif info.get("ok"):
+                state = "ok"
+                healthy += 1
+            else:
+                state = "issue"
+                issues += 1
+            rows.append(
+                {
+                    "id": s.id,
+                    "name": s.name,
+                    "topic_title": t.title,
+                    "topic_slug": t.slug,
+                    "region": s.region,
+                    "portal_url": s.portal_url,
+                    "state": state,
+                    "url": (info or {}).get("url") or s.portal_url or (s.endpoints[0].url if s.endpoints else ""),
+                    "detail": (info or {}).get("detail") or "Not yet checked",
+                }
+            )
+    return render_template(
+        "status.html",
+        catalog=catalog,
+        rows=rows,
+        checked_at=st.get("checked_at"),
+        summary={
+            "total": len(rows),
+            "healthy": healthy,
+            "issues": issues,
+            "unchecked": unchecked,
+        },
+    )
+
+
 @bp.route("/status.json")
 def status_json():
     return jsonify(_status())
+
+
+@bp.route("/crosswalks")
+def crosswalks_page():
+    """Serve standalone interactive identifier crosswalk finder (or JSON via content negotiation)."""
+    catalog = _catalog()
+    best = request.accept_mimetypes.best_match(
+        ["text/html", "application/json"],
+        default="text/html",
+    )
+    if best == "application/json" and request.accept_mimetypes["application/json"] > request.accept_mimetypes["text/html"]:
+        return jsonify({"crosswalks": [c.model_dump() for c in catalog.concepts.crosswalks]})
+    return render_template("crosswalks.html", catalog=catalog)
+
+
+@bp.route("/crosswalks.json")
+def crosswalks_json():
+    return jsonify({"crosswalks": [c.model_dump() for c in _catalog().concepts.crosswalks]})
 
 
 @bp.route("/sources/<source_id>")
@@ -287,6 +373,53 @@ def tutorials_page():
 @bp.route("/tutorials.json")
 def tutorials_json():
     return jsonify(_catalog().tutorials.model_dump())
+
+
+@bp.route("/robots.txt")
+def robots_txt():
+    base_url = _base_url()
+    body = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        f"Sitemap: {base_url}/sitemap.xml\n"
+    )
+    return Response(body, mimetype="text/plain; charset=utf-8")
+
+
+@bp.route("/sitemap.xml")
+def sitemap_xml():
+    catalog = _catalog()
+    base_url = _base_url()
+    lastmod = (catalog.meta.last_verified or "").strip()
+
+    urls: list[tuple[str, str]] = [
+        ("/", "1.0"),
+        ("/recipes", "0.8"),
+        ("/concepts", "0.8"),
+        ("/crosswalks", "0.8"),
+        ("/tutorials", "0.8"),
+        ("/status", "0.6"),
+    ]
+    for topic in catalog.topics:
+        for source in topic.sources:
+            urls.append((f"/sources/{source.id}", "0.7"))
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for path, priority in urls:
+        loc = xml_escape(f"{base_url}{path}")
+        lines.append("  <url>")
+        lines.append(f"    <loc>{loc}</loc>")
+        if lastmod:
+            lines.append(f"    <lastmod>{xml_escape(lastmod)}</lastmod>")
+        lines.append(f"    <priority>{priority}</priority>")
+        lines.append("  </url>")
+    lines.append("</urlset>\n")
+
+    return Response("\n".join(lines), mimetype="application/xml; charset=utf-8")
 
 
 @bp.route("/favicon.ico")

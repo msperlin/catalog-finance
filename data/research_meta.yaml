@@ -2,174 +2,323 @@
 #   frequency: list of observation frequencies (tick, intraday, daily, weekly, monthly, quarterly, annual, event-driven, snapshot)
 #   survivorship_bias_free: true | false | null (unknown/mixed)
 #   point_in_time: true | false | null (as-reported / vintage vs restated/revised)
+#   history_start: earliest year of historical coverage (integer, optional)
+#   citation_bibtex: ready-to-paste BibTeX entry for academic papers (optional)
 
 yahoo-finance:
   frequency: ["intraday", "daily", "weekly", "monthly"]
   survivorship_bias_free: false
   point_in_time: false
+  history_start: 1962
 stooq:
   frequency: ["daily", "weekly", "monthly"]
   survivorship_bias_free: false
   point_in_time: false
+  history_start: 1970
 b3-market-data:
   frequency: ["daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1986
+  citation_bibtex: |
+    @misc{b3_cotahist,
+      author = {{B3 S.A. -- Brasil, Bolsa, Balc\~{a}o}},
+      title = {S\'{e}ries Hist\'{o}ricas de Cota\c{c}\~{o}es (COTAHIST)},
+      howpublished = {\url{https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/series-historicas/}},
+      note = {Official historical daily equity quotes on B3}
+    }
 sec-index-composition:
   frequency: ["quarterly"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2019
 brapi:
   frequency: ["intraday", "daily"]
   survivorship_bias_free: false
   point_in_time: false
+  history_start: 2000
 economatica:
   frequency: ["daily", "monthly", "quarterly", "annual"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1986
 alpha-vantage:
   frequency: ["intraday", "daily", "quarterly", "annual"]
   survivorship_bias_free: false
   point_in_time: false
+  history_start: 1999
 eodhd:
   frequency: ["intraday", "daily", "quarterly", "annual"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1970
 massive-polygon:
   frequency: ["tick", "intraday", "daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2003
 
 sec-edgar:
   frequency: ["quarterly", "annual", "event-driven"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1994
+  citation_bibtex: |
+    @misc{sec_edgar,
+      author = {{U.S. Securities and Exchange Commission}},
+      title = {EDGAR (Electronic Data Gathering, Analysis, and Retrieval) Database},
+      howpublished = {\url{https://www.sec.gov/edgar}},
+      note = {Official corporate filings and XBRL structured financial statements API}
+    }
 sec-events-governance-ownership:
   frequency: ["event-driven", "annual"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1994
 sec-capital-raising-private-markets:
   frequency: ["event-driven"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2008
 cvm-open-data:
   frequency: ["quarterly", "annual", "event-driven"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2010
+  citation_bibtex: |
+    @misc{cvm_open_data,
+      author = {{Comiss\~{a}o de Valores Mobili\'{a}rios (CVM)}},
+      title = {Portal de Dados Abertos da CVM (DFP, ITR, FRE)},
+      howpublished = {\url{https://dados.cvm.gov.br/}},
+      note = {Official Brazilian public company financial statements and governance filings}
+    }
 bcb-ifdata:
   frequency: ["quarterly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 2000
 rfb-cnpj:
   frequency: ["monthly", "snapshot"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 2021
 simfin:
   frequency: ["daily", "quarterly", "annual"]
   survivorship_bias_free: false
   point_in_time: false
+  history_start: 2007
 
 tesouro-direto-anbima:
   frequency: ["daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2002
 us-treasury-fiscal-data:
   frequency: ["daily", "monthly"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1993
 ny-fed-markets:
   frequency: ["daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2018
 bis-ecb-sdmx:
   frequency: ["daily", "monthly", "quarterly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1960
 
 bcb-sgs-olinda:
   frequency: ["daily", "monthly", "quarterly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1980
+  citation_bibtex: |
+    @misc{bcb_sgs,
+      author = {{Banco Central do Brasil}},
+      title = {Sistema Gerenciador de S\'{e}ries Temporais (SGS) e Olinda Open Data},
+      howpublished = {\url{https://www3.bcb.gov.br/sgspub/}},
+      note = {Official Brazilian monetary, inflation, credit, and exchange rate time series}
+    }
 fred:
   frequency: ["daily", "weekly", "monthly", "quarterly"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1919
+  citation_bibtex: |
+    @misc{fred_stlouisfed,
+      author = {{Federal Reserve Bank of St. Louis}},
+      title = {FRED, Federal Reserve Economic Data},
+      howpublished = {\url{https://fred.stlouisfed.org/}},
+      note = {Economic Research Division, Federal Reserve Bank of St. Louis}
+    }
 ipea-ibge-sidra:
   frequency: ["monthly", "quarterly", "annual"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1947
 world-bank-imf-oecd:
   frequency: ["monthly", "quarterly", "annual"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1960
 us-bls:
   frequency: ["monthly", "quarterly", "annual"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1913
 
 cvm-funds-fiis:
   frequency: ["daily", "monthly"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2005
 sec-13f-nport:
   frequency: ["quarterly"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2013
 
 cboe-volatility:
   frequency: ["daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1990
 cftc-cot:
   frequency: ["weekly"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1986
 b3-futures:
   frequency: ["daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1994
 world-bank-pink-sheet-eia:
   frequency: ["daily", "weekly", "monthly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1960
 
 ken-french:
   frequency: ["daily", "monthly", "annual"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1926
+  citation_bibtex: |
+    @article{fama1993common,
+      author = {Fama, Eugene F. and French, Kenneth R.},
+      title = {Common risk factors in the returns on stocks and bonds},
+      journal = {Journal of Financial Economics},
+      volume = {33},
+      number = {1},
+      pages = {3--56},
+      year = {1993},
+      doi = {10.1016/0304-405X(93)90023-5}
+    }
+    @article{fama2015five,
+      author = {Fama, Eugene F. and French, Kenneth R.},
+      title = {A five-factor asset pricing model},
+      journal = {Journal of Financial Economics},
+      volume = {116},
+      number = {1},
+      pages = {1--22},
+      year = {2015},
+      doi = {10.1016/j.jfineco.2014.10.010}
+    }
 nefin-usp:
   frequency: ["daily", "weekly", "monthly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 2001
+  citation_bibtex: |
+    @misc{nefin_usp,
+      author = {{NEFIN -- Brazilian Center for Research in Financial Economics, University of S\~{a}o Paulo}},
+      title = {Risk Factors for the Brazilian Stock Market},
+      howpublished = {\url{https://nefin.com.br/data/risk_factors.html}},
+      note = {Daily, weekly, and monthly asset pricing factors for Brazil}
+    }
 aqr-datasets:
   frequency: ["monthly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1926
+  citation_bibtex: |
+    @article{frazzini2014betting,
+      author = {Frazzini, Andrea and Pedersen, Lasse Heje},
+      title = {Betting against beta},
+      journal = {Journal of Financial Economics},
+      volume = {111},
+      number = {1},
+      pages = {1--25},
+      year = {2014},
+      doi = {10.1016/j.jfineco.2013.10.005}
+    }
 open-asset-pricing:
   frequency: ["monthly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1926
+  citation_bibtex: |
+    @article{chen2022open,
+      author = {Chen, Andrew Y. and Zimmermann, Tom},
+      title = {Open Source Cross-Sectional Asset Pricing},
+      journal = {Critical Finance Review},
+      volume = {11},
+      number = {2},
+      pages = {207--264},
+      year = {2022},
+      doi = {10.1561/104.00000112}
+    }
 jkp-factors:
   frequency: ["daily", "monthly"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1926
+  citation_bibtex: |
+    @article{jensen2023replication,
+      author = {Jensen, Theis Ingerslev and Kelly, Bryan and Pedersen, Lasse Heje},
+      title = {Is There a Replication Crisis in Finance?},
+      journal = {The Journal of Finance},
+      volume = {78},
+      number = {5},
+      pages = {2465--2518},
+      year = {2023},
+      doi = {10.1111/jofi.13249}
+    }
 shiller-damodaran-goyal:
   frequency: ["monthly", "annual"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 1871
+  citation_bibtex: |
+    @article{welch2008comprehensive,
+      author = {Welch, Ivo and Goyal, Amit},
+      title = {A Comprehensive Look at The Empirical Performance of Equity Premium Prediction},
+      journal = {The Review of Financial Studies},
+      volume = {21},
+      number = {4},
+      pages = {1455--1508},
+      year = {2008},
+      doi = {10.1093/rfs/hhm014}
+    }
 
 binance-vision:
   frequency: ["tick", "intraday", "daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2017
 defillama:
   frequency: ["daily"]
   survivorship_bias_free: true
   point_in_time: false
+  history_start: 2020
 coinmetrics-coingecko:
   frequency: ["daily"]
   survivorship_bias_free: false
   point_in_time: false
+  history_start: 2013
 
 entity-identifier-crosswalk:
   frequency: ["snapshot"]
@@ -183,31 +332,46 @@ gleif-lei:
   frequency: ["daily", "snapshot"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2012
 gdelt:
   frequency: ["intraday", "daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 1979
+  citation_bibtex: |
+    @inproceedings{leetaru2013gdelt,
+      author = {Leetaru, Kalev and Schrodt, Philip A.},
+      title = {GDELT: Global Data on Events, Location, and Tone, 1979--2012},
+      booktitle = {ISA Annual Convention},
+      year = {2013}
+    }
 quartr-api:
   frequency: ["quarterly", "event-driven"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2016
 earningscall-api:
   frequency: ["quarterly", "event-driven"]
   survivorship_bias_free: false
   point_in_time: true
+  history_start: 2018
 fmp-transcripts-alt:
   frequency: ["daily", "quarterly", "event-driven"]
   survivorship_bias_free: false
   point_in_time: false
+  history_start: 2010
 ravenpack-analytics:
   frequency: ["tick", "intraday", "daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2000
 sp-capital-iq-transcripts:
   frequency: ["quarterly", "annual", "event-driven"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2004
 databento:
   frequency: ["tick", "intraday", "daily"]
   survivorship_bias_free: true
   point_in_time: true
+  history_start: 2010

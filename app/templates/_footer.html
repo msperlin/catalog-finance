@@ -1,0 +1,35 @@
+<footer class="site-footer" aria-label="Site footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-heading">Learn &amp; Research</div>
+      <ul class="footer-links">
+        <li><a href="/concepts">Concepts &amp; Data Hygiene</a></li>
+        <li><a href="/tutorials">Beginner Tutorials (Python, R, MCP)</a></li>
+        <li><a href="/recipes">Research Recipes</a></li>
+        <li><a href="/crosswalks">Identifier Crosswalks</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-heading">Developers &amp; AI Agents</div>
+      <ul class="footer-links">
+        <li><a href="/llms.txt">/llms.txt (Agent Index)</a></li>
+        <li><a href="/catalog.json">/catalog.json</a></li>
+        <li><a href="/openapi.json">/openapi.json (OpenAPI 3.1)</a></li>
+        <li><a href="/?browse=1&ecosystem=mcp">Financial MCP Servers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-heading">Quality &amp; Contribute</div>
+      <ul class="footer-links">
+        <li><a href="/status">Endpoint Health &amp; Status</a></li>
+        <li><a href="{{ catalog.meta.repo_url }}/issues/new?template=new-source.yml" target="_blank" rel="noopener">Suggest a Data Source</a></li>
+        <li><a href="{{ catalog.meta.repo_url }}/issues/new?template=report-source-issue.yml" target="_blank" rel="noopener">Report Broken Link / Gotcha</a></li>
+        <li><a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub Repository</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}" target="_blank" rel="noopener">{{ catalog.meta.maintainer }}</a> &middot; Last verified {{ catalog.meta.last_verified }}</span>
+    <span><a href="{{ catalog.meta.maintainer_url }}" target="_blank" rel="noopener">msperlin.com</a></span>
+  </div>
+</footer>

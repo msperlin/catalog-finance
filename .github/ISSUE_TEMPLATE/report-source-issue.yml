@@ -1,0 +1,47 @@
+name: Report Broken Link, Rate-Limit Change, or Gotcha
+description: Report a broken URL, API change, rate-limit update, or data pitfall for an existing catalog source.
+title: "Update or issue: "
+labels: ["source-update"]
+body:
+  - type: input
+    id: source_id
+    attributes:
+      label: Source ID
+      description: Slug ID from the catalog (pre-filled when opened from a source page).
+      placeholder: e.g. sec-edgar
+    validations:
+      required: true
+
+  - type: input
+    id: source_name
+    attributes:
+      label: Source Name
+      placeholder: e.g. SEC EDGAR
+
+  - type: input
+    id: portal_url
+    attributes:
+      label: Affected URL
+      placeholder: https://...
+
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Issue Type
+      options:
+        - Broken link / HTTP error
+        - API schema or endpoint changed
+        - Auth or rate-limit change
+        - New gotcha / methodological pitfall
+        - Outdated Python / R / MCP package
+        - Metadata correction (history start, BibTeX, SBF/PIT)
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Describe what broke or changed, and paste the updated URL or snippet if known.
+    validations:
+      required: true

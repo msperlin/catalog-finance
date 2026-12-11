@@ -67,6 +67,8 @@ class DataSource(BaseModel):
     frequency: list[str] = Field(default_factory=list)
     survivorship_bias_free: bool | None = None
     point_in_time: bool | None = None
+    history_start: int | None = None
+    citation_bibtex: str = ""
 
 
 class Topic(BaseModel):
@@ -121,6 +123,7 @@ class IdentifierCrosswalk(BaseModel):
     bridge_source_id: str = ""
     auth: str = "no-auth"
     notes: str = ""
+    example_code: str = ""
 
 
 class ConceptsGuide(BaseModel):

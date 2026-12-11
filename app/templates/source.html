@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{ source.name }} · {{ catalog.meta.title }}</title>
   <meta name="description" content="{{ source.summary }}" />
+  {% set og_title = source.name ~ ' · ' ~ catalog.meta.title %}
+  {% set og_description = source.summary %}
+  {% include "_seo.html" %}
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,9 +42,10 @@
         <p style="margin:0.45rem 0 0;font-size:var(--text-sm);color:var(--muted)">
           {{ source.region|join(', ') }}
           &middot; <span class="auth-text {{ source.auth }}">{{ source.auth }}</span>
+          {% if source.history_start %} &middot; <span>History from {{ source.history_start }}</span>{% endif %}
           {% if source.survivorship_bias_free is sameas true %} &middot; <span style="color:var(--green)">Survivorship-bias-free</span>{% elif source.survivorship_bias_free is sameas false %} &middot; <span style="color:var(--amber)">Survivorship bias risk</span>{% endif %}
           {% if source.point_in_time is sameas true %} &middot; <span style="color:var(--green)">Point-in-time</span>{% endif %}
-          {% if source_status %} &middot; <span style="color:{{ 'var(--green)' if source_status.ok else 'var(--red)' }}">{{ 'Endpoint healthy' if source_status.ok else 'Endpoint issue' }}</span>{% endif %}
+          {% if source_status %} &middot; <a href="/status" style="color:{{ 'var(--green)' if source_status.ok else 'var(--red)' }}">{{ 'Endpoint healthy' if source_status.ok else 'Endpoint issue' }}</a>{% endif %}
         </p>
       </div>
       <div class="topic-links">
@@ -55,6 +59,7 @@
         <p style="margin:0 0 1rem;max-width:65ch">{{ source.summary }}</p>
         <div class="meta-grid">
           {% if source.coverage %}<div class="meta-item"><strong>Coverage</strong>{{ source.coverage }}</div>{% endif %}
+          {% if source.history_start %}<div class="meta-item"><strong>Historical start</strong>Since {{ source.history_start }}</div>{% endif %}
           {% if source.frequency %}<div class="meta-item"><strong>Frequency</strong>{{ source.frequency|join(', ') }}</div>{% endif %}
           {% if source.auth_note %}<div class="meta-item"><strong>Auth &amp; rate limits</strong>{{ source.auth_note }}</div>{% endif %}
           {% if source.portal_url %}<div class="meta-item"><strong>Portal / documentation</strong><a href="{{ source.portal_url }}" target="_blank" rel="noopener">{{ source.portal_url }}</a></div>{% endif %}
@@ -124,6 +129,21 @@
       </section>
       {% endif %}
 
+      {% if source.citation_bibtex %}
+      <section class="sheet" id="bibtex-citation">
+        <h2>Academic citation (BibTeX)</h2>
+        <div class="code-box" data-src-box>
+          <div class="code-tabs">
+            <div class="tab-group">
+              <button type="button" class="tab-btn active" data-lang="bibtex">BibTeX</button>
+            </div>
+            <button type="button" class="copy-btn" data-copy-label="Copy BibTeX">Copy BibTeX</button>
+          </div>
+          <div class="code-panel active" data-lang="bibtex"><pre>{{ source.citation_bibtex.rstrip() }}</pre></div>
+        </div>
+      </section>
+      {% endif %}
+
       {% if related_recipes %}
       <section class="sheet">
         <h2>Used in research recipes</h2>
@@ -138,13 +158,11 @@
 
     <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.5rem">
       <a class="btn-secondary" href="/?browse=1&topic={{ topic.slug }}">&larr; Back to {{ topic.title }}</a>
-      <a class="btn-secondary" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?title={{ ('Broken link or update for ' ~ source.name)|urlencode }}&body={{ ('Source ID: `' ~ source.id ~ '`\nPortal: ' ~ (source.portal_url or 'N/A') ~ '\n\nDescribe the broken link, rate-limit change, or gotcha:')|urlencode }}">Report broken link / gotcha</a>
+      <a class="btn-secondary" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?template=report-source-issue.yml&title={{ ('Update or issue: ' ~ source.name)|urlencode }}&source_id={{ source.id|urlencode }}&source_name={{ source.name|urlencode }}&portal_url={{ (source.portal_url or 'N/A')|urlencode }}">Report broken link / gotcha</a>
+      <a class="btn-secondary" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?template=new-source.yml">Suggest a source</a>
     </div>
 
-    <footer>
-      <span>Maintained by <a href="{{ catalog.meta.maintainer_url }}">{{ catalog.meta.maintainer }}</a> · <a href="{{ catalog.meta.repo_url }}">GitHub Repository</a></span>
-      <span>Agent endpoints: <a href="/sources/{{ source.id }}.md">.md</a>, <a href="/sources/{{ source.id }}.json">.json</a>, <a href="/openapi.json">OpenAPI</a></span>
-    </footer>
+    {% include "_footer.html" %}
   </main>
 
   <script>
@@ -168,7 +186,7 @@
             copyBtn.textContent = "Copied!";
             copyBtn.classList.add("copied");
             setTimeout(() => {
-              copyBtn.textContent = "Copy";
+              copyBtn.textContent = copyBtn.dataset.copyLabel || "Copy";
               copyBtn.classList.remove("copied");
             }, 1400);
           } catch (_) {}

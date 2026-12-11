@@ -1,0 +1,140 @@
+<section class="sheet" id="crosswalk-finder" aria-label="Interactive identifier crosswalk finder" style="margin-bottom:1.25rem">
+  <div class="sheet-head" style="margin-bottom:0.6rem">
+    <h3 style="margin:0;font-size:var(--text-body);font-weight:700">Interactive Identifier Crosswalk Finder</h3>
+    <span class="sheet-meta" id="cw-count">{{ catalog.concepts.crosswalks|length }} bridges</span>
+  </div>
+  <p style="margin:0 0 0.85rem;color:var(--muted);font-size:var(--text-sm)">
+    Select what identifier you have and what you need to join against. Matching public bridge endpoints and starter code update instantly.
+  </p>
+  <div class="filters-bar" style="margin-bottom:1rem">
+    <div class="filter-group" style="flex:1;flex-wrap:wrap;gap:0.5rem">
+      <select id="cw-region" class="filter-select" aria-label="Filter crosswalk by region">
+        <option value="">All regions</option>
+        <option value="US">US</option>
+        <option value="BR">Brazil (BR)</option>
+        <option value="GLOBAL">Global</option>
+      </select>
+      <select id="cw-have" class="filter-select" aria-label="Identifier I have">
+        <option value="">I have: Any identifier</option>
+        <option value="ticker">Ticker (US / Global)</option>
+        <option value="b3 ticker">B3 Ticker (e.g. PETR4)</option>
+        <option value="fii">FII / Fund Ticker (e.g. HGLG11)</option>
+        <option value="cusip">CUSIP (13F / N-PORT)</option>
+        <option value="isin">ISIN</option>
+        <option value="cnpj">CNPJ (14-digit)</option>
+        <option value="legal name">Legal Name / BIC</option>
+      </select>
+      <select id="cw-need" class="filter-select" aria-label="Identifier I need">
+        <option value="">I need: Any identifier</option>
+        <option value="cik">SEC CIK (10-digit)</option>
+        <option value="figi">FIGI / Composite FIGI</option>
+        <option value="lei">LEI (20-char Legal Entity ID)</option>
+        <option value="cd_cvm">CD_CVM &amp; CNPJ</option>
+        <option value="partners">Partners (QSA) &amp; CNAE</option>
+        <option value="fund cnpj">Fund CNPJ (CVM FI / FII)</option>
+        <option value="ticker">Ticker &amp; Issuer Name</option>
+      </select>
+      <button type="button" class="mini-btn" id="cw-reset-btn">Reset</button>
+    </div>
+  </div>
+
+  <div id="cw-results" class="sheet-list" style="gap:0.75rem">
+    {% for cw in catalog.concepts.crosswalks %}
+    <article class="sheet cw-card"
+      data-cw-region="{{ cw.region }}"
+      data-cw-from="{{ cw.from_id|lower }}"
+      data-cw-to="{{ cw.to_id|lower }}"
+      data-cw-hay="{{ (cw.region ~ ' ' ~ cw.from_id ~ ' ' ~ cw.to_id ~ ' ' ~ cw.bridge_source ~ ' ' ~ cw.notes)|lower }}"
+      style="padding:0.9rem 1.1rem;background:var(--bg)">
+      <div class="sheet-head" style="margin-bottom:0.35rem">
+        <div>
+          <strong>{{ cw.from_id }}</strong> <span aria-hidden="true" style="color:var(--accent)">&rarr;</span> <strong>{{ cw.to_id }}</strong>
+        </div>
+        <span class="sheet-meta">{{ cw.region }} &middot; <span class="auth-text {{ cw.auth }}">{{ cw.auth }}</span></span>
+      </div>
+      <p style="margin:0 0 0.45rem;font-size:var(--text-sm);color:var(--muted)">
+        <strong>Bridge:</strong>
+        {% if cw.bridge_source_id %}
+        <a href="/sources/{{ cw.bridge_source_id }}">{{ cw.bridge_source }}</a>
+        {% else %}
+        {{ cw.bridge_source }}
+        {% endif %}
+        &mdash; {{ cw.notes }}
+      </p>
+      {% if cw.example_code %}
+      <div class="code-box" data-cw-code-box style="margin-top:0.5rem">
+        <div class="code-tabs">
+          <div class="tab-group">
+            <span style="font-size:var(--text-sm);font-weight:600;color:var(--muted)">Python bridge snippet</span>
+          </div>
+          <button type="button" class="copy-btn cw-copy-btn">Copy</button>
+        </div>
+        <div class="code-panel active"><pre>{{ cw.example_code.rstrip() }}</pre></div>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <p id="cw-empty" style="display:none;margin:0.75rem 0 0;color:var(--muted);font-size:var(--text-sm)">
+    No direct single-step bridge matches that exact pair. Try clearing one filter or using the Unified Crosswalk Guide (<code>Ticker &rarr; OpenFIGI &rarr; ISIN/LEI</code>).
+  </p>
+</section>
+
+<script>
+  (function initCrosswalkFinder() {
+    const regionEl = document.getElementById("cw-region");
+    const haveEl = document.getElementById("cw-have");
+    const needEl = document.getElementById("cw-need");
+    const resetBtn = document.getElementById("cw-reset-btn");
+    const countEl = document.getElementById("cw-count");
+    const emptyEl = document.getElementById("cw-empty");
+    const cards = Array.from(document.querySelectorAll(".cw-card"));
+    if (!regionEl || !haveEl || !needEl) return;
+
+    function filterCrosswalks() {
+      const reg = regionEl.value;
+      const have = haveEl.value.toLowerCase();
+      const need = needEl.value.toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const okReg = !reg || card.dataset.cwRegion === reg || card.dataset.cwRegion === "GLOBAL";
+        const okHave = !have || card.dataset.cwFrom.includes(have) || card.dataset.cwFrom.startsWith("any");
+        const okNeed = !need || card.dataset.cwTo.includes(need) || card.dataset.cwTo.includes("unified");
+        const show = okReg && okHave && okNeed;
+        card.hidden = !show;
+        if (show) visible++;
+      }
+      if (countEl) countEl.textContent = `${visible} ${visible === 1 ? "bridge" : "bridges"}`;
+      if (emptyEl) emptyEl.style.display = visible === 0 ? "block" : "none";
+    }
+
+    regionEl.addEventListener("change", filterCrosswalks);
+    haveEl.addEventListener("change", filterCrosswalks);
+    needEl.addEventListener("change", filterCrosswalks);
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        regionEl.value = "";
+        haveEl.value = "";
+        needEl.value = "";
+        filterCrosswalks();
+      });
+    }
+
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".cw-copy-btn");
+      if (!btn) return;
+      const box = btn.closest("[data-cw-code-box]");
+      const pre = box?.querySelector("pre");
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "Copy";
+          btn.classList.remove("copied");
+        }, 1400);
+      } catch (_) {}
+    });
+  })();
+</script>

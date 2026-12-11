@@ -59,7 +59,7 @@ Global, US, and Brazilian equity prices, dividends, splits, indices, and exchang
 
 Global equities, ETFs, indices, FX, crypto, dividends, splits, basic fundamentals, and US options chains.
 - **Coverage:** B3 tickers use the .SA suffix (e.g. PETR4.SA, VALE3.SA, ^BVSP).
-- **Research Metadata:** Frequency: intraday, daily, weekly, monthly · Survivorship-bias-free: No
+- **Research Metadata:** Frequency: intraday, daily, weekly, monthly · History from: 1962 · Survivorship-bias-free: No
 - **Portal / Repo:** https://github.com/ropensci/yfR
 - **R:** yfR (msperlin — ropensci/yfR: caching, parallel downloads, returns) · quantmod · tidyquant
 - **Python:** yfinance
@@ -72,7 +72,7 @@ Global equities, ETFs, indices, FX, crypto, dividends, splits, basic fundamental
 ### Stooq `[GLOBAL]` `[US]` · `no-auth`
 
 Daily/weekly/monthly OHLCV for US (.US), European, and global indices/equities/FX without Yahoo throttling.
-- **Research Metadata:** Frequency: daily, weekly, monthly · Survivorship-bias-free: No
+- **Research Metadata:** Frequency: daily, weekly, monthly · History from: 1970 · Survivorship-bias-free: No
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ Daily/weekly/monthly OHLCV for US (.US), European, and global indices/equities/F
 ### B3 Official Market Data (COTAHIST & Market Files) `[BR]` · `no-auth`
 
 Official Brazilian exchange (B3) daily historical quotes (COTAHIST back to 1986), index compositions, futures, options, and yield curves.
-- **Research Metadata:** Frequency: daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily · History from: 1986 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Portal / Repo:** https://www.b3.com.br
 - **R:** rb3 (https://github.com/wilsonfreitas/rb3)
 - **Python:** b3fileparser · pyield
@@ -98,7 +98,7 @@ Official Brazilian exchange (B3) daily historical quotes (COTAHIST back to 1986)
 
 Reconstruct point-in-time US equity index constituents and weights (S&P 500, Russell 1000/2000, US Total Market, Nasdaq-100) from official SEC EDGAR Form NPORT-P filings of flagship index-tracking ETFs (e.g., IVV, VOO, VTI, IWM).
 - **Coverage:** Quarterly/monthly machine-readable holdings (ticker, CUSIP, ISIN, LEI, shares, USD value, % weight) back to 2019 via Form N-PORT XML and bulk TSV archives.
-- **Research Metadata:** Frequency: quarterly · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: quarterly · History from: 2019 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** No API key required; mandatory User-Agent header ('Name email@domain.com'), max 10 req/s.
 - **Portal / Repo:** https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets
 
@@ -120,7 +120,7 @@ Reconstruct point-in-time US equity index constituents and weights (S&P 500, Rus
 ### Brapi `[BR]` · `freemium`
 
 Brazilian B3 REST API for equities, FIIs, BDRs, ETFs, dividends, basic fundamentals, and inflation/Selic.
-- **Research Metadata:** Frequency: intraday, daily · Survivorship-bias-free: No
+- **Research Metadata:** Frequency: intraday, daily · History from: 2000 · Survivorship-bias-free: No
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ Brazilian B3 REST API for equities, FIIs, BDRs, ETFs, dividends, basic fundament
 
 Flagship institutional and academic platform for Brazil and Latin America (~40 years of history): survivorship-bias-free B3 equities (including delisted firms), dividend/split-adjusted prices, standardized CVM financial statements, investment funds (FI/FII), fixed income, and macro indicators.
 - **Coverage:** Brazil (B3 equities, delisted companies, CVM fundamentals, ANBIMA/CVM funds, FIIs, fixed income), Latin America, and US equities/funds.
-- **Research Metadata:** Frequency: daily, monthly, quarterly, annual · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily, monthly, quarterly, annual · History from: 1986 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** Commercial or university/academic license required (widely licensed by Brazilian business schools & finance departments).
 - **Portal / Repo:** https://www.economatica.com
 - **R:** readxl (Excel Add-in exports) · httr2 (Economatica REST API)
@@ -149,7 +149,7 @@ Flagship institutional and academic platform for Brazil and Latin America (~40 y
 ### Alpha Vantage `[GLOBAL]` `[US]` · `freemium`
 
 Equities, ETFs, intraday, FX, crypto, commodities, fundamentals, earnings, news sentiment, and 50+ server-side technical indicators.
-- **Research Metadata:** Frequency: intraday, daily, quarterly, annual · Survivorship-bias-free: No
+- **Research Metadata:** Frequency: intraday, daily, quarterly, annual · History from: 1999 · Survivorship-bias-free: No
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -166,7 +166,7 @@ Equities, ETFs, intraday, FX, crypto, commodities, fundamentals, earnings, news 
 
 Comprehensive multi-asset API across 60+ global exchanges (150,000+ tickers, including B3 .SA): EOD, bulk EOD, intraday, tick, real-time WebSockets, fundamentals, dividends/splits, US options with Greeks, news & tweet sentiment, macro & economic events, calendars, US Treasuries & corporate bonds, insider trades, technicals, and stock screener.
 - **Coverage:** Equities, ETFs, mutual funds, indices, FX, crypto, US options, US corporate/government bonds, and macro series across 60+ global exchanges (30+ years EOD history).
-- **Research Metadata:** Frequency: intraday, daily, quarterly, annual · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: intraday, daily, quarterly, annual · History from: 1970 · Survivorship-bias-free: Yes
 - **Auth / Rate Limit:** Free tier & public 'demo' token work on AAPL.US, TSLA.US, VTI.US, AMZN.US, BTC-USD.CC, EURUSD.FOREX; paid plans unlock 60+ exchanges and all endpoints.
 - **Portal / Repo:** https://eodhd.com/financial-apis/
 
@@ -199,7 +199,7 @@ Comprehensive multi-asset API across 60+ global exchanges (150,000+ tickers, inc
 ### Massive (formerly Polygon.io) `[US]` · `freemium`
 
 US stocks, options, indices, forex, and crypto aggregates, snapshots, and tick/trade data.
-- **Research Metadata:** Frequency: tick, intraday, daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2003 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -221,7 +221,7 @@ US SEC EDGAR XBRL/submissions/bulk/EFTS APIs, Brazil CVM open data (DFP, ITR, FR
 
 Gold-standard free public source for US corporate filings (10-K, 10-Q, 8-K, 13F, Form 4) and structured XBRL financial statements.
 - **Coverage:** All SEC-registered US and foreign-private issuers; full-text search since 2001; master index back to 1993.
-- **Research Metadata:** Frequency: quarterly, annual, event-driven · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: quarterly, annual, event-driven · History from: 1994 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** No API key. Mandatory custom User-Agent header with app name + email (e.g. 'MyResearchApp researcher@university.edu'). Max 10 req/s.
 
 | Endpoint | URL | Notes |
@@ -253,7 +253,7 @@ Gold-standard free public source for US corporate filings (10-K, 10-Q, 8-K, 13F,
 
 Real-time material corporate events (8-K), executive pay and board governance proxies (DEF 14A), activist/blockholder >5% stakes (SC 13D/13G), and insider trades (Forms 3/4/5).
 - **Coverage:** All US public issuers; 8-K item-tagged events, DEF 14A Pay-vs-Performance XBRL, 13D/13G ownership filings, and quarterly bulk DERA Insider Transactions TSV zips.
-- **Research Metadata:** Frequency: event-driven, annual · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: event-driven, annual · History from: 1994 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** No API key. Mandatory custom User-Agent header with app name + email; max 10 req/s.
 - **Portal / Repo:** https://www.sec.gov/data-research/sec-markets-data
 
@@ -276,7 +276,7 @@ Real-time material corporate events (8-K), executive pay and board governance pr
 
 US IPO and follow-on prospectuses (S-1, F-1, 424B4), private placements & VC/PE/hedge fund raises (Form D), M&A/tender offers (S-4, DEFM14A, SC TO), and crowdfunding/Reg A+ (Form C, 1-A).
 - **Coverage:** Public equity offerings, Regulation D exempt private offerings (quarterly bulk TSV zips since 2008), M&A deal documents, and Reg CF crowdfunding offerings.
-- **Research Metadata:** Frequency: event-driven · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: event-driven · History from: 2008 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** No API key. Mandatory custom User-Agent header with app name + email; max 10 req/s.
 - **Portal / Repo:** https://www.sec.gov/data-research/sec-markets-data
 
@@ -298,7 +298,7 @@ US IPO and follow-on prospectuses (S-1, F-1, 424B4), private placements & VC/PE/
 ### CVM Open Data (dados.cvm.gov.br) `[BR]` · `no-auth` · `msperlin`
 
 Brazilian securities regulator open-data repository: DFP (annual), ITR (quarterly), FRE (36 governance tables), FCA (registry), and VLMO (insider trading).
-- **Research Metadata:** Frequency: quarterly, annual, event-driven · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: quarterly, annual, event-driven · History from: 2010 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Portal / Repo:** https://dados.cvm.gov.br/dados/
 
 | Endpoint | URL | Notes |
@@ -320,7 +320,7 @@ Brazilian securities regulator open-data repository: DFP (annual), ITR (quarterl
 
 Quarterly balance sheets, income statements, Basel/prudential capital ratios, and granular credit portfolios (by risk level, indexer, region, CNAE, and borrower size) for all BCB-regulated Brazilian financial institutions.
 - **Coverage:** All BCB-authorized banks, credit unions, fintechs, payment institutions, and prudential/financial conglomerates in normal operation; quarterly reports (YYYY03, YYYY06, YYYY09, YYYY12).
-- **Research Metadata:** Frequency: quarterly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: quarterly · History from: 2000 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://www3.bcb.gov.br/ifdata/
 
 | Endpoint | URL | Notes |
@@ -343,7 +343,7 @@ Quarterly balance sheets, income statements, Basel/prudential capital ratios, an
 ### Receita Federal do Brasil (RFB) — Open CNPJ Registry `[BR]` · `no-auth` · `msperlin`
 
 Complete Brazilian corporate registry (Empresas, Estabelecimentos, Sócios/QSA, Simples Nacional, CNAE, Municípios) — 60M+ entities, updated monthly.
-- **Research Metadata:** Frequency: monthly, snapshot · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: monthly, snapshot · History from: 2021 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://github.com/msperlin/rfbpy
 - **Python:** rfbpy (msperlin — pip install rfbpy · downloads, extracts, and loads into SQLite/Parquet via DuckDB)
 - **Gotchas:**
@@ -352,7 +352,7 @@ Complete Brazilian corporate registry (Empresas, Estabelecimentos, Sócios/QSA, 
 ### SimFin `[US]` `[GLOBAL]` · `free-key`
 
 Standardized income statements, balance sheets, cash flows, and daily share prices for US and selected international equities.
-- **Research Metadata:** Frequency: daily, quarterly, annual · Survivorship-bias-free: No
+- **Research Metadata:** Frequency: daily, quarterly, annual · History from: 2007 · Survivorship-bias-free: No
 - **Portal / Repo:** https://github.com/matthiasgomolka/simfinapi
 - **R:** simfinapi (https://github.com/matthiasgomolka/simfinapi)
 - **Python:** simfin
@@ -368,7 +368,7 @@ Brazilian Tesouro Direto and ANBIMA yield curves, US Treasury Fiscal Data, NY Fe
 ### Tesouro Direto & ANBIMA Yield Curve `[BR]` · `no-auth` · `msperlin`
 
 Historical daily buy/sell prices and yields for all Brazilian federal retail bonds (Selic/LFT, Prefixado/LTN & NTN-F, IPCA+/NTN-B, RendA+, Educa+) plus ANBIMA ETTJ yield curves.
-- **Research Metadata:** Frequency: daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily · History from: 2002 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Portal / Repo:** https://github.com/msperlin/GetTDData
 - **R:** GetTDData (msperlin — https://github.com/msperlin/GetTDData · td_get2()) · rb3 (B3 DI1 futures & yield curves) · fixedincome
 - **Python:** pyield
@@ -379,7 +379,7 @@ Historical daily buy/sell prices and yields for all Brazilian federal retail bon
 ### US Treasury Fiscal Data API & Yield Curves `[US]` · `no-auth`
 
 Federal debt, average interest rates on Treasury securities, Treasury auctions, daily statements, and par/real yield curves.
-- **Research Metadata:** Frequency: daily, monthly · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily, monthly · History from: 1993 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -394,7 +394,7 @@ Federal debt, average interest rates on Treasury securities, Treasury auctions, 
 ### NY Fed Markets Data API `[US]` · `no-auth`
 
 Official US reference rates (SOFR, EFFR, OBFR, BGCR, TGCR), Repo/Reverse Repo operations, SOMA holdings, and Agency MBS operations.
-- **Research Metadata:** Frequency: daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily · History from: 2018 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -408,7 +408,7 @@ Official US reference rates (SOFR, EFFR, OBFR, BGCR, TGCR), Repo/Reverse Repo op
 ### BIS & ECB Statistical APIs `[GLOBAL]` `[EU]` · `no-auth`
 
 BIS global central bank policy rates, credit-to-GDP gaps, debt securities, and effective FX; ECB Euro area AAA yield curves, €STR, and HICP.
-- **Research Metadata:** Frequency: daily, monthly, quarterly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: daily, monthly, quarterly · History from: 1960 · Survivorship-bias-free: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -427,7 +427,7 @@ BCB SGS/Olinda, FRED, IPEA, IBGE SIDRA, World Bank, IMF, OECD, and US BLS macroe
 ### BCB SGS & Olinda (Banco Central do Brasil) `[BR]` · `no-auth` · `msperlin`
 
 18,000+ Brazilian monetary, inflation, credit, fiscal, FX (PTAX), and market-expectations (Focus survey) time series.
-- **Research Metadata:** Frequency: daily, monthly, quarterly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: daily, monthly, quarterly · History from: 1980 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://github.com/msperlin/GetBCBData
 
 | Endpoint | URL | Notes |
@@ -446,7 +446,7 @@ BCB SGS/Olinda, FRED, IPEA, IBGE SIDRA, World Bank, IMF, OECD, and US BLS macroe
 ### FRED (Federal Reserve Bank of St. Louis) `[US]` `[GLOBAL]` · `no-auth`
 
 800,000+ US and international macroeconomic, banking, rates, credit-spread, and market series.
-- **Research Metadata:** Frequency: daily, weekly, monthly, quarterly · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily, weekly, monthly, quarterly · History from: 1919 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** Zero-auth direct CSV download via fredgraph.csv; free API key needed only for official JSON search/metadata/ALFRED API.
 
 | Endpoint | URL | Notes |
@@ -462,7 +462,7 @@ BCB SGS/Olinda, FRED, IPEA, IBGE SIDRA, World Bank, IMF, OECD, and US BLS macroe
 ### IPEA Data & IBGE SIDRA `[BR]` · `no-auth`
 
 IPEA macro/regional/EMBI+ series and IBGE official Brazilian census, GDP (Contas Nacionais), IPCA (t/1737), PNAD Contínua, and industrial output.
-- **Research Metadata:** Frequency: monthly, quarterly, annual · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 1947 · Survivorship-bias-free: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -475,7 +475,7 @@ IPEA macro/regional/EMBI+ series and IBGE official Brazilian census, GDP (Contas
 ### World Bank, IMF & OECD `[GLOBAL]` · `no-auth`
 
 Cross-country GDP, inflation, trade, governance, poverty (World Bank WDI), balance of payments (IMF), and leading indicators (OECD).
-- **Research Metadata:** Frequency: monthly, quarterly, annual · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 1960 · Survivorship-bias-free: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -489,7 +489,7 @@ Cross-country GDP, inflation, trade, governance, poverty (World Bank WDI), balan
 ### US Bureau of Labor Statistics (BLS) `[US]` · `free-key`
 
 Official US CPI, PPI, employment, wages, and productivity series.
-- **Research Metadata:** Frequency: monthly, quarterly, annual · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 1913 · Survivorship-bias-free: Yes
 - **Auth / Rate Limit:** v1 works no-auth with low limits; v2 free key raises daily cap and allows 20-year windows.
 
 | Endpoint | URL | Notes |
@@ -508,7 +508,7 @@ Brazilian investment funds (FI), real estate funds (FIIs), credit funds (FIDC), 
 ### CVM Investment Funds & FIIs `[BR]` · `no-auth` · `msperlin`
 
 Daily NAV (VL_QUOTA), AUM, flows, and shareholder counts for Brazilian investment funds, monthly CDA portfolios, plus FII monthly/quarterly reports (book value VP, vacancy, receivables).
-- **Research Metadata:** Frequency: daily, monthly · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily, monthly · History from: 2005 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -525,7 +525,7 @@ Daily NAV (VL_QUOTA), AUM, flows, and shareholder counts for Brazilian investmen
 ### SEC 13F (Institutional Holdings) & N-PORT (Mutual Funds / ETFs) `[US]` · `user-agent`
 
 Quarterly equity holdings of institutional managers with >$100M AUM (Form 13F) and monthly portfolio holdings of US registered funds/ETFs (Form N-PORT).
-- **Research Metadata:** Frequency: quarterly · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: quarterly · History from: 2013 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -546,7 +546,7 @@ CBOE volatility indices, CFTC Commitments of Traders, B3 futures, US options cha
 ### CBOE Volatility & Indices (VIX, SKEW, VVIX) `[US]` · `no-auth`
 
 Direct historical CSV downloads for VIX, VVIX, SKEW, and put/call ratios.
-- **Research Metadata:** Frequency: daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily · History from: 1990 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -561,7 +561,7 @@ Direct historical CSV downloads for VIX, VVIX, SKEW, and put/call ratios.
 ### CFTC Commitments of Traders (COT) `[US]` `[GLOBAL]` · `no-auth`
 
 Weekly futures & options positioning (Commercial, Non-Commercial / Managed Money) across financial and commodity contracts.
-- **Research Metadata:** Frequency: weekly · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: weekly · History from: 1986 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -575,14 +575,14 @@ Weekly futures & options positioning (Commercial, Non-Commercial / Managed Money
 ### B3 Futures & Derivatives `[BR]` · `no-auth`
 
 Daily settlement prices for DI1 (interest rates), DOL/WDO (USD/BRL), IND/WIN (Ibovespa), and agricultural commodities (BGI, CCM, ICF).
-- **Research Metadata:** Frequency: daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily · History from: 1994 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **R:** rb3::futures_get() (https://github.com/wilsonfreitas/rb3)
 - **Python:** pyield
 
 ### Commodities: World Bank Pink Sheet & US EIA `[GLOBAL]` `[US]` · `no-auth`
 
 Monthly global commodity prices (energy, metals, agriculture) from World Bank plus granular US energy data from EIA.
-- **Research Metadata:** Frequency: daily, weekly, monthly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: daily, weekly, monthly · History from: 1960 · Survivorship-bias-free: Yes
 - **Auth / Rate Limit:** World Bank Pink Sheet is no-auth; EIA API v2 requires a free API key.
 
 | Endpoint | URL | Notes |
@@ -604,7 +604,7 @@ Asset pricing factor libraries, equity anomalies, long-run CAPE/valuation datase
 ### Kenneth R. French Data Library `[US]` `[GLOBAL]` · `no-auth`
 
 Fama-French 3/5 factors, Momentum, and Industry Portfolios for US, Developed, and Emerging markets.
-- **Research Metadata:** Frequency: daily, monthly, annual · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: daily, monthly, annual · History from: 1926 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
 - **R:** frenchdata
 - **Python:** pandas_datareader.data.DataReader('F-F_Research_Data_5_Factors_2x3', 'famafrench') · getfactormodels
@@ -614,7 +614,7 @@ Fama-French 3/5 factors, Momentum, and Industry Portfolios for US, Developed, an
 ### NEFIN — USP (Brazilian Factor Library) `[BR]` · `no-auth`
 
 Standard academic source for Brazilian asset pricing factors: Market (Rm-Rf), SMB, HML, WML, IML (illiquidity), and Risk-Free.
-- **Research Metadata:** Frequency: daily, weekly, monthly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: daily, weekly, monthly · History from: 2001 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://nefin.com.br/data/risk_factors.html
 - **R:** read.csv()
 - **Python:** pandas.read_csv()
@@ -622,7 +622,7 @@ Standard academic source for Brazilian asset pricing factors: Market (Rm-Rf), SM
 ### AQR Data Sets `[GLOBAL]` · `no-auth`
 
 Betting Against Beta (BAB), Quality Minus Junk (QMJ), Time-Series Momentum (TSMOM), and Value & Momentum Everywhere (VME).
-- **Research Metadata:** Frequency: monthly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: monthly · History from: 1926 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://www.aqr.com/Insights/Datasets
 - **R:** readxl
 - **Python:** pandas.read_excel()
@@ -630,7 +630,7 @@ Betting Against Beta (BAB), Quality Minus Junk (QMJ), Time-Series Momentum (TSMO
 ### Open Source Asset Pricing (Chen & Zimmermann) `[US]` · `no-auth`
 
 Free, reproducible library of 200+ published cross-sectional US equity anomalies.
-- **Research Metadata:** Frequency: monthly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: monthly · History from: 1926 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://www.openassetpricing.com/
 - **R:** openassetpricing
 - **Python:** openassetpricing
@@ -639,7 +639,7 @@ Free, reproducible library of 200+ published cross-sectional US equity anomalies
 
 153 global asset pricing factors clustered into 13 themes across 93 countries (including US and Brazil), with daily and monthly returns in CSV and Parquet.
 - **Coverage:** 93 countries, 153 firm-level characteristics/factors, 13 economic themes, characteristic-managed portfolios, and industry returns (Jensen, Kelly & Pedersen, JF 2023).
-- **Research Metadata:** Frequency: daily, monthly · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: daily, monthly · History from: 1926 · Survivorship-bias-free: Yes
 - **Portal / Repo:** https://jkpfactors.com/
 
 | Endpoint | URL | Notes |
@@ -656,7 +656,7 @@ Free, reproducible library of 200+ published cross-sectional US equity anomalies
 ### Robert Shiller, Aswath Damodaran & Welch-Goyal `[GLOBAL]` `[US]` · `no-auth`
 
 Shiller CAPE/S&P 500 back to 1871; Damodaran ERP, Country Risk Premiums, and sector betas; Welch & Goyal equity premium predictors.
-- **Research Metadata:** Frequency: monthly, annual · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: monthly, annual · History from: 1871 · Survivorship-bias-free: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -676,7 +676,7 @@ Spot/futures crypto OHLCV archives, DeFi TVL & yields, on-chain metrics, and uni
 ### Binance Public REST & Vision Bulk Archives `[GLOBAL]` · `no-auth`
 
 Deep historical spot & futures klines and trades via bulk daily/monthly zip archives (data.binance.vision) and live REST API.
-- **Research Metadata:** Frequency: tick, intraday, daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2017 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -689,7 +689,7 @@ Deep historical spot & futures klines and trades via bulk daily/monthly zip arch
 ### DeFiLlama API `[GLOBAL]` · `no-auth`
 
 Protocol TVL, chain TVL, stablecoin supply, DEX volumes, protocol fees/revenue, and DeFi yields.
-- **Research Metadata:** Frequency: daily · Survivorship-bias-free: Yes
+- **Research Metadata:** Frequency: daily · History from: 2020 · Survivorship-bias-free: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -703,7 +703,7 @@ Protocol TVL, chain TVL, stablecoin supply, DEX volumes, protocol fees/revenue, 
 ### CoinMetrics Community & CoinGecko `[GLOBAL]` · `no-auth`
 
 Daily on-chain metrics (active addresses, hash rate, MVRV, realized cap) from CoinMetrics and broad token prices/market cap from CoinGecko.
-- **Research Metadata:** Frequency: daily · Survivorship-bias-free: No
+- **Research Metadata:** Frequency: daily · History from: 2013 · Survivorship-bias-free: No
 - **Auth / Rate Limit:** CoinMetrics Community is no-auth; CoinGecko Demo API requires a free API key.
 
 | Endpoint | URL | Notes |
@@ -757,7 +757,7 @@ Map ISIN, CUSIP, SEDOL, and tickers to OpenFIGI permanent instrument identifiers
 ### GLEIF LEI API `[GLOBAL]` · `no-auth`
 
 Global Legal Entity Identifier (LEI) records with parent/child corporate hierarchy, BIC, and ISIN links.
-- **Research Metadata:** Frequency: daily, snapshot · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: daily, snapshot · History from: 2012 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -769,7 +769,7 @@ Global Legal Entity Identifier (LEI) records with parent/child corporate hierarc
 ### GDELT Project (Global News & Tone) `[GLOBAL]` · `no-auth`
 
 Global news events, article search, and tone/sentiment metrics updated every 15 minutes.
-- **Research Metadata:** Frequency: intraday, daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: intraday, daily · History from: 1979 · Survivorship-bias-free: Yes · Point-in-time: Yes
 
 | Endpoint | URL | Notes |
 | --- | --- | --- |
@@ -784,7 +784,7 @@ Global news events, article search, and tone/sentiment metrics updated every 15 
 
 Live and historical earnings call audio recordings (MPEG/HLS), synchronized speaker-tagged transcripts (JSON/JSONL), slide decks, and investor event calendars across 10,000+ global public companies.
 - **Coverage:** Global equities (including US, Europe, and Brazilian B3/ADR issuers); ideal for multimodal vocal-tone and NLP earnings research.
-- **Research Metadata:** Frequency: quarterly, event-driven · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: quarterly, event-driven · History from: 2016 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** Commercial/enterprise API key required via x-api-key header.
 - **Portal / Repo:** https://quartr.com/docs/api-reference
 
@@ -803,7 +803,7 @@ Live and historical earnings call audio recordings (MPEG/HLS), synchronized spea
 
 Developer-friendly REST API and Python SDK for structured earnings call transcripts (prepared remarks vs. Q&A, speaker names/titles) and downloadable MP3 audio files.
 - **Coverage:** 5,000+ US and international listed companies with quarterly call history and earnings event calendars.
-- **Research Metadata:** Frequency: quarterly, event-driven · Survivorship-bias-free: No · Point-in-time: Yes
+- **Research Metadata:** Frequency: quarterly, event-driven · History from: 2018 · Survivorship-bias-free: No · Point-in-time: Yes
 - **Auth / Rate Limit:** Free demo key works for AAPL & MSFT; paid plans unlock 5,000+ US/global companies, speaker-level segmentation, and MP3 audio downloads.
 - **Portal / Repo:** https://earningscall.biz
 - **R:** httr2
@@ -814,7 +814,7 @@ Developer-friendly REST API and Python SDK for structured earnings call transcri
 ### Financial Modeling Prep (FMP) — Transcripts & Alternative Data `[US]` `[GLOBAL]` · `freemium`
 
 Affordable developer API providing historical earnings call transcripts, analyst consensus estimates, US Senate/House trading disclosures, insider trades, and ESG ratings.
-- **Research Metadata:** Frequency: daily, quarterly, event-driven · Survivorship-bias-free: No
+- **Research Metadata:** Frequency: daily, quarterly, event-driven · History from: 2010 · Survivorship-bias-free: No
 - **Auth / Rate Limit:** Free tier offers limited daily calls on basic endpoints; paid plans unlock full historical earnings call transcripts, Congressional trading, and ESG.
 - **Portal / Repo:** https://site.financialmodelingprep.com/developer/docs
 
@@ -831,7 +831,7 @@ Affordable developer API providing historical earnings call transcripts, analyst
 
 Institutional-grade entity-level NLP analytics over global financial news, press releases, and earnings transcripts — providing event taxonomy, relevance, novelty, and sentiment scores.
 - **Coverage:** Global equities, sovereigns, commodities, and FX back to 2000 (Dow Jones Newswires, Wall Street Journal, Barron's, and web sources).
-- **Research Metadata:** Frequency: tick, intraday, daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2000 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** Commercial license or university subscription (commonly available via WRDS for academic researchers).
 - **Portal / Repo:** https://www.ravenpack.com
 - **R:** httr2 · WRDS PostgreSQL (RPostgres)
@@ -843,7 +843,7 @@ Institutional-grade entity-level NLP analytics over global financial news, press
 
 Gold-standard academic dataset for historical earnings call transcripts (tagged by speaker role: CEO, CFO, Analyst Q&A), corporate supply-chain links, and Trucost carbon/ESG emissions.
 - **Coverage:** 10,000+ global firms back to ~2004 with permanent GVKEY/CIQ Company IDs for clean Compustat/CRSP merging.
-- **Research Metadata:** Frequency: quarterly, annual, event-driven · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: quarterly, annual, event-driven · History from: 2004 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** Institutional / university license (widely accessible to Master's & PhD students through WRDS).
 - **Portal / Repo:** https://www.marketplace.spglobal.com
 - **R:** RPostgres (via WRDS)
@@ -855,7 +855,7 @@ Gold-standard academic dataset for historical earnings call transcripts (tagged 
 
 Direct exchange-normalized market microstructure data: full Level 2 / Level 3 order book (MBO/MBP), tick-by-tick trades, CME futures, Nasdaq ITCH/TotalView, and OPRA US options.
 - **Coverage:** US equities, equity options (OPRA), and CME/ICE futures with nanosecond timestamps in compact DBN/Parquet format.
-- **Research Metadata:** Frequency: tick, intraday, daily · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2010 · Survivorship-bias-free: Yes · Point-in-time: Yes
 - **Auth / Rate Limit:** Usage-based pay-as-you-go pricing (includes free starter credits upon signup; no annual enterprise contract required).
 - **Portal / Repo:** https://databento.com
 - **R:** arrow (read Parquet exports)

@@ -30,8 +30,8 @@ def render_llms_txt(catalog: Catalog, base_url: str = "") -> str:
         f"- [Search / Filter API]({base}/api/sources): Filterable JSON endpoint (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&frequency=daily&survivorship_bias_free=true&q=sec`).",
         f"- [Single Source Slice]({base}/sources/sec-edgar.md) ([JSON]({base}/sources/sec-edgar.json)): Fetch a single source by ID (`/sources/<id>.md` or `.json`).",
         f"- [Research Recipes (Markdown)]({base}/recipes.md) ([JSON]({base}/recipes.json)): Multi-source empirical finance workflows with Python, R, and AI prompts.",
-        f"- [Concepts & Identifier Crosswalks (Markdown)]({base}/concepts.md) ([JSON]({base}/concepts.json)): Financial data types, empirical research designs, data hygiene rules, and ID crosswalks.",
-        f"- [Endpoint Health Status]({base}/status.json): Latest automated link/endpoint verification status.",
+        f"- [Concepts & Identifier Crosswalks (Markdown)]({base}/concepts.md) ([JSON]({base}/concepts.json)): Financial data types, empirical research designs, data hygiene rules, and ID crosswalks (interactive finder at `{base}/crosswalks`).",
+        f"- [Endpoint Health Status]({base}/status) ([JSON]({base}/status.json)): Latest automated link/endpoint verification status.",
         "",
         "## Topics (Markdown & JSON)",
         "",
@@ -64,6 +64,8 @@ def _render_source_md(s: DataSource) -> list[str]:
     meta_flags: list[str] = []
     if s.frequency:
         meta_flags.append("Frequency: " + ", ".join(s.frequency))
+    if s.history_start is not None:
+        meta_flags.append(f"History from: {s.history_start}")
     if s.survivorship_bias_free is True:
         meta_flags.append("Survivorship-bias-free: Yes")
     elif s.survivorship_bias_free is False:
@@ -184,6 +186,8 @@ def render_source_markdown(topic: Topic, source: DataSource) -> str:
         lines.extend(["#### Quick-Start Example (R)", "", "```r", source.examples.r.rstrip(), "```", ""])
     if source.examples.mcp:
         lines.extend(["#### Quick-Start Example (MCP / AI Agent)", "", "```text", source.examples.mcp.rstrip(), "```", ""])
+    if source.citation_bibtex:
+        lines.extend(["#### Academic Citation (BibTeX)", "", "```bibtex", source.citation_bibtex.rstrip(), "```", ""])
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -241,6 +245,7 @@ def render_openapi_spec(catalog: Catalog, base_url: str = "") -> dict[str, Any]:
                         {"name": "frequency", "in": "query", "schema": {"type": "string", "enum": ["tick", "intraday", "daily", "weekly", "monthly", "quarterly", "annual", "event-driven", "snapshot"]}},
                         {"name": "survivorship_bias_free", "in": "query", "schema": {"type": "boolean"}},
                         {"name": "point_in_time", "in": "query", "schema": {"type": "boolean"}},
+                        {"name": "history_before", "in": "query", "schema": {"type": "integer"}, "description": "Filter sources whose historical coverage starts on or before this year (e.g. 2000)"},
                         {"name": "msperlin", "in": "query", "schema": {"type": "boolean"}},
                         {"name": "q", "in": "query", "schema": {"type": "string"}, "description": "Free-text search across names, tags, packages, and endpoints"},
                     ],
