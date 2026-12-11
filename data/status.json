@@ -1,0 +1,250 @@
+{
+  "checked_at": "2026-12-11T11:23:24Z",
+  "sources": {
+    "yahoo-finance": {
+      "ok": true,
+      "url": "https://github.com/ropensci/yfR",
+      "detail": "OK   200"
+    },
+    "stooq": {
+      "ok": false,
+      "url": "https://stooq.com/q/d/l/?s=aapl.us&i=d",
+      "detail": "ERR  URLError: <urlopen error timed out>"
+    },
+    "b3-market-data": {
+      "ok": true,
+      "url": "https://www.b3.com.br",
+      "detail": "OK   200"
+    },
+    "sec-index-composition": {
+      "ok": true,
+      "url": "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets",
+      "detail": "OK   200"
+    },
+    "brapi": {
+      "ok": false,
+      "url": "https://brapi.dev/api/quote/{ticker}?token={KEY}",
+      "detail": "FAIL 401"
+    },
+    "economatica": {
+      "ok": true,
+      "url": "https://www.economatica.com",
+      "detail": "OK   200"
+    },
+    "alpha-vantage": {
+      "ok": true,
+      "url": "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=IBM&apikey={KEY}",
+      "detail": "OK   200"
+    },
+    "eodhd": {
+      "ok": true,
+      "url": "https://eodhd.com/financial-apis/",
+      "detail": "OK   200"
+    },
+    "massive-polygon": {
+      "ok": false,
+      "url": "https://api.polygon.io/v2/aggs/ticker/{ticker}/range/1/day/{from}/{to}?apiKey={KEY}",
+      "detail": "FAIL 401"
+    },
+    "sec-edgar": {
+      "ok": true,
+      "url": "https://www.sec.gov/files/company_tickers.json",
+      "detail": "OK   200"
+    },
+    "sec-events-governance-ownership": {
+      "ok": true,
+      "url": "https://www.sec.gov/data-research/sec-markets-data",
+      "detail": "OK   200"
+    },
+    "sec-capital-raising-private-markets": {
+      "ok": true,
+      "url": "https://www.sec.gov/data-research/sec-markets-data",
+      "detail": "OK   200"
+    },
+    "cvm-open-data": {
+      "ok": true,
+      "url": "https://dados.cvm.gov.br/dados/",
+      "detail": "OK   200"
+    },
+    "bcb-ifdata": {
+      "ok": true,
+      "url": "https://www3.bcb.gov.br/ifdata/",
+      "detail": "OK   200"
+    },
+    "rfb-cnpj": {
+      "ok": true,
+      "url": "https://github.com/msperlin/rfbpy",
+      "detail": "OK   200"
+    },
+    "simfin": {
+      "ok": true,
+      "url": "https://github.com/matthiasgomolka/simfinapi",
+      "detail": "OK   200"
+    },
+    "tesouro-direto-anbima": {
+      "ok": true,
+      "url": "https://github.com/msperlin/GetTDData",
+      "detail": "OK   200"
+    },
+    "us-treasury-fiscal-data": {
+      "ok": true,
+      "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates",
+      "detail": "OK   200"
+    },
+    "ny-fed-markets": {
+      "ok": true,
+      "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/last/30.json",
+      "detail": "OK   200"
+    },
+    "bis-ecb-sdmx": {
+      "ok": false,
+      "url": "https://stats.bis.org/api/v2/data/dataflow/BIS/{flow}/...",
+      "detail": "FAIL 400"
+    },
+    "bcb-sgs-olinda": {
+      "ok": true,
+      "url": "https://github.com/msperlin/GetBCBData",
+      "detail": "OK   200"
+    },
+    "fred": {
+      "ok": true,
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+      "detail": "OK   200"
+    },
+    "ipea-ibge-sidra": {
+      "ok": true,
+      "url": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='PRECOS12_IPCA12')",
+      "detail": "OK   200"
+    },
+    "world-bank-imf-oecd": {
+      "ok": true,
+      "url": "https://api.worldbank.org/v2/country/BRA;USA/indicator/NY.GDP.MKTP.CD?format=json&per_page=1000",
+      "detail": "OK   200"
+    },
+    "us-bls": {
+      "ok": false,
+      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+      "detail": "FAIL 415"
+    },
+    "cvm-funds-fiis": {
+      "ok": true,
+      "url": "https://dados.cvm.gov.br/dados/FI/",
+      "detail": "OK   200"
+    },
+    "sec-13f-nport": {
+      "ok": true,
+      "url": "https://www.sec.gov/data-research/sec-markets-data/",
+      "detail": "OK   200"
+    },
+    "cboe-volatility": {
+      "ok": true,
+      "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+      "detail": "OK   200"
+    },
+    "cftc-cot": {
+      "ok": false,
+      "url": "https://publicreporting.cftc.gov/resource/",
+      "detail": "FAIL 400"
+    },
+    "world-bank-pink-sheet-eia": {
+      "ok": true,
+      "url": "https://www.worldbank.org/en/research/commodity-markets",
+      "detail": "OK   200"
+    },
+    "ken-french": {
+      "ok": true,
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html",
+      "detail": "OK   200"
+    },
+    "nefin-usp": {
+      "ok": true,
+      "url": "https://nefin.com.br/data/risk_factors.html",
+      "detail": "OK   200"
+    },
+    "aqr-datasets": {
+      "ok": true,
+      "url": "https://www.aqr.com/Insights/Datasets",
+      "detail": "OK   200"
+    },
+    "open-asset-pricing": {
+      "ok": true,
+      "url": "https://www.openassetpricing.com/",
+      "detail": "OK   200"
+    },
+    "jkp-factors": {
+      "ok": true,
+      "url": "https://jkpfactors.com/",
+      "detail": "OK   200"
+    },
+    "shiller-damodaran-goyal": {
+      "ok": true,
+      "url": "https://shillerdata.com/",
+      "detail": "OK   200"
+    },
+    "binance-vision": {
+      "ok": true,
+      "url": "https://data.binance.vision/",
+      "detail": "OK   200"
+    },
+    "defillama": {
+      "ok": true,
+      "url": "https://api.llama.fi/protocols",
+      "detail": "OK   200"
+    },
+    "coinmetrics-coingecko": {
+      "ok": false,
+      "url": "https://community-api.coinmetrics.io/v4/",
+      "detail": "FAIL 404"
+    },
+    "entity-identifier-crosswalk": {
+      "ok": true,
+      "url": "https://www.sec.gov/files/company_tickers.json",
+      "detail": "OK   200"
+    },
+    "openfigi": {
+      "ok": false,
+      "url": "https://api.openfigi.com/v3/mapping",
+      "detail": "FAIL 405"
+    },
+    "gleif-lei": {
+      "ok": true,
+      "url": "https://api.gleif.org/api/v1/lei-records?filter[fulltext]=Apple",
+      "detail": "OK   200"
+    },
+    "gdelt": {
+      "ok": false,
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc",
+      "detail": "FAIL 429"
+    },
+    "quartr-api": {
+      "ok": true,
+      "url": "https://quartr.com/docs/api-reference",
+      "detail": "OK   200"
+    },
+    "earningscall-api": {
+      "ok": true,
+      "url": "https://earningscall.biz",
+      "detail": "OK   200"
+    },
+    "fmp-transcripts-alt": {
+      "ok": false,
+      "url": "https://site.financialmodelingprep.com/developer/docs",
+      "detail": "FAIL 403"
+    },
+    "ravenpack-analytics": {
+      "ok": true,
+      "url": "https://www.ravenpack.com",
+      "detail": "OK   200"
+    },
+    "sp-capital-iq-transcripts": {
+      "ok": true,
+      "url": "https://www.marketplace.spglobal.com",
+      "detail": "OK   200"
+    },
+    "databento": {
+      "ok": true,
+      "url": "https://databento.com",
+      "detail": "OK   200"
+    }
+  }
+}
