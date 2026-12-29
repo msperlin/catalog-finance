@@ -848,6 +848,25 @@ Direct exchange-normalized market microstructure data: full Level 2 / Level 3 or
 - **Gotchas:**
   - Order-book (MBO) datasets can be gigabytes per day — always run metadata.get_cost() before downloading to estimate usage charges.
 
+### GribStream (Weather Forecasts and Revisions) `[GLOBAL]` `[US]` · `freemium`
+
+Compare archived and current temperature, wind and solar irradiance forecasts for the same location and delivery hour to study gas demand and renewable power supply.
+- **Coverage:** Global and regional models. Archives include NOAA GFS since March 2021 and HRRR for the contiguous US since July 2014.
+- **Research Metadata:** Frequency: intraday, daily · History from: 2014
+- **Auth / Rate Limit:** API token required. The free plan includes 1,200 credits per day.
+- **Portal / Repo:** https://gribstream.com/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| REST API documentation (JSON and CSV) | `https://gribstream.com/docs` | — |
+| Model coverage and archive dates | `https://gribstream.com/models` | — |
+
+- **R:** httr2
+- **Python:** gribstream · requests
+- **MCP:** GribStream MCP (https://gribstream.com/mcp)
+- **Gotchas:**
+  - The asOf filter uses model initialization time. For backtests, account separately for the delay before each forecast was available.
+
 ---
 
 ## Concepts: Financial Data Types & Research Guide

@@ -942,3 +942,20 @@ databento:
     # Download a Parquet batch export from databento.com and read it directly in R
     df <- read_parquet("path/to/databento_export.parquet")
     head(df)
+
+gribstream:
+  python: |
+    # pip install gribstream. The model catalog is public.
+    from gribstream import GribStreamClient
+
+    # Find NOAA products with 2 m temperature data near Houston.
+    with GribStreamClient() as client:
+        products = client.list_datasets(
+            provider="NOAA",
+            region={"minLat": 29.7, "maxLat": 29.8, "minLon": -95.4, "maxLon": -95.3},
+            shared_parameter="temperature_2m",
+            sort_by="resolution",
+            limit=5,
+        )
+        for product in products:
+            print(product["code"], product["discovery"]["parameter"]["request"])

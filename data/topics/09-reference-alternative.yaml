@@ -178,3 +178,24 @@ sources:
     gotchas:
       - "Order-book (MBO) datasets can be gigabytes per day — always run metadata.get_cost() before downloading to estimate usage charges."
     tags: ["microstructure", "order-book", "tick", "options", "futures", "alternative-data", "paid", "us"]
+
+  - id: "gribstream"
+    name: "GribStream (Weather Forecasts and Revisions)"
+    region: ["GLOBAL", "US"]
+    auth: "freemium"
+    auth_note: "API token required. The free plan includes 1,200 credits per day."
+    summary: "Compare archived and current temperature, wind and solar irradiance forecasts for the same location and delivery hour to study gas demand and renewable power supply."
+    coverage: "Global and regional models. Archives include NOAA GFS since March 2021 and HRRR for the contiguous US since July 2014."
+    portal_url: "https://gribstream.com/"
+    endpoints:
+      - label: "REST API documentation (JSON and CSV)"
+        url: "https://gribstream.com/docs"
+      - label: "Model coverage and archive dates"
+        url: "https://gribstream.com/models"
+    access:
+      python: ["gribstream", "requests"]
+      r: ["httr2"]
+      mcp: ["GribStream MCP (https://gribstream.com/mcp)"]
+    gotchas:
+      - "The asOf filter uses model initialization time. For backtests, account separately for the delay before each forecast was available."
+    tags: ["weather", "energy", "natural-gas", "power", "forecasts", "alternative-data"]

@@ -370,3 +370,8 @@ databento:
   survivorship_bias_free: true
   point_in_time: true
   history_start: 2010
+
+gribstream:
+  frequency: ["intraday", "daily"]
+  point_in_time: false
+  history_start: 2014
