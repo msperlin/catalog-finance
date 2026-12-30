@@ -7,6 +7,20 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 AuthLevel = Literal["no-auth", "user-agent", "free-key", "freemium", "paid"]
+LicenseType = Literal[
+    "public-domain",
+    "open-data",
+    "academic-research",
+    "personal-non-commercial",
+    "commercial-restricted",
+    "",
+]
+RedistributionType = Literal[
+    "allowed",
+    "with-attribution",
+    "no-redistribution",
+    "",
+]
 
 
 class CatalogMeta(BaseModel):
@@ -69,6 +83,9 @@ class DataSource(BaseModel):
     point_in_time: bool | None = None
     history_start: int | None = None
     citation_bibtex: str = ""
+    license: LicenseType = ""
+    redistribution: RedistributionType = ""
+    license_note: str = ""
 
 
 class Topic(BaseModel):

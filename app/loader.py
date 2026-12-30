@@ -160,6 +160,9 @@ def load_catalog(data_dir: Path | None = None) -> Catalog:
                     "point_in_time",
                     "history_start",
                     "citation_bibtex",
+                    "license",
+                    "redistribution",
+                    "license_note",
                 ):
                     if field in rm and (src.get(field) is None or src.get(field) == ""):
                         src[field] = rm[field]
@@ -218,6 +221,8 @@ def filter_sources(
     topic: str | None = None,
     ecosystem: str | None = None,
     frequency: str | None = None,
+    license: str | None = None,
+    redistribution: str | None = None,
     survivorship_bias_free: bool = False,
     point_in_time: bool = False,
     history_before: int | None = None,
@@ -231,6 +236,8 @@ def filter_sources(
     topic_l = topic.lower().strip() if topic else None
     eco_l = ecosystem.lower().strip() if ecosystem else None
     freq_l = frequency.lower().strip() if frequency else None
+    lic_l = license.lower().strip() if license else None
+    redist_l = redistribution.lower().strip() if redistribution else None
     q_l = q.lower().strip() if q else None
 
     for t in catalog.topics:
@@ -243,6 +250,8 @@ def filter_sources(
                 auth_l,
                 eco_l,
                 freq_l,
+                lic_l,
+                redist_l,
                 survivorship_bias_free,
                 point_in_time,
                 history_before,
@@ -263,6 +272,8 @@ def _matches(
     auth_l: str | None,
     eco_l: str | None,
     freq_l: str | None,
+    lic_l: str | None,
+    redist_l: str | None,
     survivorship_bias_free: bool,
     point_in_time: bool,
     history_before: int | None,
@@ -272,6 +283,10 @@ def _matches(
     if region_u and region_u not in [r.upper() for r in s.region]:
         return False
     if auth_l and s.auth.lower() != auth_l:
+        return False
+    if lic_l and s.license.lower() != lic_l:
+        return False
+    if redist_l and s.redistribution.lower() != redist_l:
         return False
     if msperlin_only and not s.msperlin:
         return False

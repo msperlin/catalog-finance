@@ -76,6 +76,9 @@ def index():
                 "survivorship_bias_free": s.survivorship_bias_free,
                 "point_in_time": s.point_in_time,
                 "history_start": s.history_start,
+                "license": s.license,
+                "redistribution": s.redistribution,
+                "license_note": s.license_note,
                 "citation_bibtex": s.citation_bibtex,
                 "portal_url": s.portal_url,
                 "access": s.access.model_dump(),
@@ -138,6 +141,8 @@ def api_sources():
         topic=request.args.get("topic"),
         ecosystem=request.args.get("ecosystem"),
         frequency=request.args.get("frequency"),
+        license=request.args.get("license"),
+        redistribution=request.args.get("redistribution"),
         survivorship_bias_free=sbf_param,
         point_in_time=pit_param,
         history_before=history_before,
@@ -155,6 +160,8 @@ def api_sources():
                     "topic": request.args.get("topic"),
                     "ecosystem": request.args.get("ecosystem"),
                     "frequency": request.args.get("frequency"),
+                    "license": request.args.get("license"),
+                    "redistribution": request.args.get("redistribution"),
                     "survivorship_bias_free": sbf_param or None,
                     "point_in_time": pit_param or None,
                     "history_before": history_before,
@@ -316,6 +323,77 @@ def crosswalks_json():
     return jsonify({"crosswalks": [c.model_dump() for c in _catalog().concepts.crosswalks]})
 
 
+def _build_coverage_payload(catalog: Catalog) -> dict:
+    """Build Topic x Region coverage matrix and historical timeline payload."""
+    regions = ["BR", "US", "GLOBAL", "EU"]
+    topics_out = []
+    sources_out = []
+    matrix: dict[str, dict[str, list[str]]] = {}
+
+    for t in catalog.topics:
+        topics_out.append({"order": t.order, "slug": t.slug, "title": t.title, "description": t.description})
+        matrix[t.slug] = {r: [] for r in regions}
+        for s in t.sources:
+            for r in regions:
+                if r in s.region:
+                    matrix[t.slug][r].append(s.id)
+            sources_out.append(
+                {
+                    "id": s.id,
+                    "name": s.name,
+                    "topic_slug": t.slug,
+                    "topic_title": t.title,
+                    "topic_order": t.order,
+                    "region": s.region,
+                    "auth": s.auth,
+                    "license": s.license,
+                    "redistribution": s.redistribution,
+                    "license_note": s.license_note,
+                    "frequency": s.frequency,
+                    "history_start": s.history_start,
+                    "survivorship_bias_free": s.survivorship_bias_free,
+                    "point_in_time": s.point_in_time,
+                    "has_mcp": bool(s.access.mcp),
+                    "has_python": bool(s.access.python),
+                    "has_r": bool(s.access.r),
+                    "summary": s.summary,
+                }
+            )
+
+    starts = [s["history_start"] for s in sources_out if s["history_start"] is not None]
+    return {
+        "regions": regions,
+        "topics": topics_out,
+        "sources": sources_out,
+        "matrix": matrix,
+        "summary": {
+            "total_sources": len(sources_out),
+            "free_sources": sum(1 for s in sources_out if s["auth"] in ("no-auth", "user-agent", "free-key")),
+            "redistributable_sources": sum(1 for s in sources_out if s["redistribution"] in ("allowed", "with-attribution")),
+            "earliest_year": min(starts) if starts else None,
+        },
+    }
+
+
+@bp.route("/coverage")
+def coverage_page():
+    """Serve visual Coverage & Overlap Matrix + History Timeline (or JSON via content negotiation)."""
+    catalog = _catalog()
+    payload = _build_coverage_payload(catalog)
+    best = request.accept_mimetypes.best_match(
+        ["text/html", "application/json"],
+        default="text/html",
+    )
+    if best == "application/json" and request.accept_mimetypes["application/json"] > request.accept_mimetypes["text/html"]:
+        return jsonify(payload)
+    return render_template("coverage.html", catalog=catalog, coverage_data=payload)
+
+
+@bp.route("/coverage.json")
+def coverage_json():
+    return jsonify(_build_coverage_payload(_catalog()))
+
+
 @bp.route("/sources/<source_id>")
 def source_page(source_id: str):
     topic, source = _find_source_or_404(source_id)
@@ -460,6 +538,7 @@ def sitemap_xml():
 
     urls: list[tuple[str, str]] = [
         ("/", "1.0"),
+        ("/coverage", "0.8"),
         ("/recipes", "0.8"),
         ("/concepts", "0.8"),
         ("/crosswalks", "0.8"),

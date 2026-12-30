@@ -1527,6 +1527,338 @@ footer {
   gap: 0.5rem 1rem;
 }
 
+/* --- License & Redistribution Badges --- */
+.license-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-transform: capitalize;
+  vertical-align: middle;
+}
+.license-pill.public-domain,
+.license-pill.open-data {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--green) 35%, var(--border));
+  color: var(--green);
+}
+.license-pill.academic-research {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  color: var(--accent);
+}
+.license-pill.personal-non-commercial {
+  background: color-mix(in srgb, var(--amber) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--amber) 35%, var(--border));
+  color: var(--amber);
+}
+.license-pill.commercial-restricted {
+  background: color-mix(in srgb, var(--red) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--red) 30%, var(--border));
+  color: var(--red);
+}
+.redist-text.allowed,
+.redist-text.with-attribution {
+  color: var(--green);
+  font-weight: 500;
+}
+.redist-text.no-redistribution {
+  color: var(--amber);
+  font-weight: 500;
+}
+
+/* --- Coverage & Overlap Matrix (/coverage) --- */
+.cov-kpi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.cov-kpi {
+  padding: 0.9rem 1.1rem;
+}
+.cov-kpi-label {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.cov-kpi-val {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+.cov-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+.cov-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.cov-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.cov-swatch,
+.tl-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.cov-swatch.strong {
+  background: color-mix(in srgb, var(--green) 26%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--green) 55%, var(--border));
+}
+.cov-swatch.free {
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--green) 32%, var(--border));
+}
+.cov-swatch.paid {
+  background: color-mix(in srgb, var(--amber) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, var(--border));
+}
+.cov-swatch.gap {
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+}
+
+.cov-matrix-table th,
+.cov-matrix-table td {
+  vertical-align: middle;
+}
+.cov-topic-col {
+  min-width: 195px;
+}
+.cov-cell-td {
+  padding: 0.35rem !important;
+  min-width: 130px;
+}
+.cov-cell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0.5rem 0.45rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: transform 140ms var(--ease), border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+.cov-cell:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+.cov-cell.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cov-cell.strong {
+  background: color-mix(in srgb, var(--green) 22%, var(--surface));
+  border-color: color-mix(in srgb, var(--green) 50%, var(--border));
+}
+.cov-cell.free {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--green) 32%, var(--border));
+}
+.cov-cell.paid {
+  background: color-mix(in srgb, var(--amber) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--amber) 42%, var(--border));
+}
+.cov-cell.gap {
+  background: var(--surface-2);
+  border-style: dashed;
+  border-color: var(--border);
+  color: var(--muted);
+}
+.cov-cell-count {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.cov-cell-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cov-inspector {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+}
+.cov-inspector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.cov-inspector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.cov-inspector-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.cov-inspector-meta {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* --- Historical Coverage Timeline --- */
+.cov-timeline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.tl-container {
+  overflow-x: auto;
+}
+.tl-axis-row,
+.tl-row {
+  display: grid;
+  grid-template-columns: 235px 1fr;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 600px;
+}
+.tl-axis-row {
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.35rem;
+}
+.tl-axis {
+  position: relative;
+  height: 1.25rem;
+}
+.tl-tick {
+  position: absolute;
+  top: 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.tl-group-head {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 0.75rem 0 0.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.2rem;
+}
+.tl-row {
+  padding: 0.28rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+}
+.tl-label-col {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.tl-source-link {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-region-tag {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.tl-track-col {
+  position: relative;
+  height: 22px;
+  background: var(--surface-2);
+  border-radius: 4px;
+}
+.tl-axis.tl-track-col {
+  background: transparent;
+}
+.tl-bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding: 0 0.4rem;
+  min-width: 36px;
+  transition: opacity 140ms var(--ease);
+}
+.tl-bar:hover {
+  opacity: 0.88;
+}
+.tl-bar-clipped {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 3px solid var(--text);
+}
+.tl-bar-year {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.tl-bar-free,
+.tl-bar-public-domain {
+  background: var(--green);
+}
+.tl-bar-open-data {
+  background: var(--accent);
+}
+.tl-bar-academic-research {
+  background: #2f6f9f;
+}
+.tl-bar-freemium,
+.tl-bar-personal-non-commercial {
+  background: var(--amber);
+}
+.tl-bar-paid,
+.tl-bar-commercial-restricted {
+  background: var(--red);
+}
+.tl-no-start {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
 /* --- Responsive --- */
 @media (max-width: 780px) {
   .footer-grid {

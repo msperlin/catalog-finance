@@ -578,3 +578,79 @@ def test_status_history_and_uptime(tmp_path):
         r_brapi = c.get("/sources/brapi")
         assert r_brapi.status_code == 200
         assert b"Auth required" in r_brapi.data
+
+
+def test_license_and_redistribution_metadata(client):
+    r = client.get("/catalog.json")
+    assert r.status_code == 200
+    data = r.get_json()
+    sources = [s for t in data["topics"] for s in t["sources"]]
+    assert len(sources) >= 49
+    for s in sources:
+        assert s["license"] in {
+            "public-domain",
+            "open-data",
+            "academic-research",
+            "personal-non-commercial",
+            "commercial-restricted",
+        }, f"Missing/invalid license for {s['id']}"
+        assert s["redistribution"] in {
+            "allowed",
+            "with-attribution",
+            "no-redistribution",
+        }, f"Missing/invalid redistribution for {s['id']}"
+        assert s["license_note"], f"Missing license_note for {s['id']}"
+
+    # Filter API by license and redistribution
+    r_pd = client.get("/api/sources?license=public-domain")
+    assert r_pd.status_code == 200
+    pd_ids = {s["id"] for s in r_pd.get_json()["sources"]}
+    assert "sec-edgar" in pd_ids
+    assert "economatica" not in pd_ids
+
+    r_red = client.get("/api/sources?redistribution=allowed")
+    assert r_red.status_code == 200
+    red_ids = {s["id"] for s in r_red.get_json()["sources"]}
+    assert "sec-edgar" in red_ids
+    assert "yahoo-finance" not in red_ids
+
+    # Source page and markdown include license info
+    r_src = client.get("/sources/sec-edgar")
+    assert r_src.status_code == 200
+    assert b"License &amp; redistribution" in r_src.data
+    assert b"public domain" in r_src.data.lower()
+
+    r_md = client.get("/sources/cvm-open-data.md")
+    assert r_md.status_code == 200
+    assert b"**License:**" in r_md.data
+    assert b"`open-data`" in r_md.data
+
+
+def test_coverage_matrix_and_timeline(client):
+    r_html = client.get("/coverage")
+    assert r_html.status_code == 200
+    assert "text/html" in r_html.content_type
+    assert b"Coverage &amp; Overlap Matrix" in r_html.data
+    assert b"Historical Coverage Timeline" in r_html.data
+    assert b'id="coverage-bootstrap"' in r_html.data
+
+    r_neg = client.get("/coverage", headers={"Accept": "application/json"})
+    assert r_neg.status_code == 200
+    assert "application/json" in r_neg.content_type
+
+    r_json = client.get("/coverage.json")
+    assert r_json.status_code == 200
+    payload = r_json.get_json()
+    assert payload["regions"] == ["BR", "US", "GLOBAL", "EU"]
+    assert len(payload["topics"]) >= 9
+    assert payload["summary"]["total_sources"] >= 49
+    assert payload["summary"]["free_sources"] > 0
+    assert payload["summary"]["redistributable_sources"] > 0
+    assert payload["summary"]["earliest_year"] == 1871
+    assert "sec-edgar" in payload["matrix"]["corporate-filings"]["US"]
+    assert "cvm-open-data" in payload["matrix"]["corporate-filings"]["BR"]
+
+    # Discovery endpoints include /coverage
+    assert b"/coverage" in client.get("/llms.txt").data
+    assert b"/coverage" in client.get("/sitemap.xml").data
+    assert "/coverage.json" in client.get("/openapi.json").get_json()["paths"]

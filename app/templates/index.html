@@ -24,6 +24,7 @@
       <div class="nav-links">
         <button type="button" class="nav-btn landing-only" id="nav-browse-btn">Browse data</button>
         <button type="button" class="nav-btn browse-only" id="open-wizard-btn">Find Data Sources</button>
+        <a href="/coverage">Coverage</a>
         <a href="/recipes">Recipes</a>
         <span class="nav-sep" aria-hidden="true"></span>
         <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
@@ -339,6 +340,15 @@
             <option value="1990">Since 1990 or earlier (35+ yrs)</option>
             <option value="1970">Since 1970 or earlier (55+ yrs)</option>
           </select>
+          <select id="license-filter" class="filter-select" aria-label="Filter by data license or redistribution">
+            <option value="">Any license</option>
+            <option value="redistributable">Redistributable (Public / Open / Attribution)</option>
+            <option value="public-domain">Public Domain</option>
+            <option value="open-data">Open Data</option>
+            <option value="academic-research">Academic / Research</option>
+            <option value="personal-non-commercial">Personal / Non-Commercial</option>
+            <option value="commercial-restricted">Commercial / Restricted</option>
+          </select>
         </div>
         <div class="filter-group">
           <label class="filter-toggle">
@@ -393,6 +403,8 @@
           data-eco="{% if s.access.r %}r,{% endif %}{% if s.access.python %}python,{% endif %}{% if s.access.mcp %}mcp,{% endif %}{% if s.access.direct or s.endpoints %}direct,{% endif %}"
           data-freq="{{ s.frequency|join(',') }}"
           data-history-start="{{ s.history_start or '' }}"
+          data-license="{{ s.license or '' }}"
+          data-redistribution="{{ s.redistribution or '' }}"
           data-sbf="{{ 'true' if s.survivorship_bias_free is sameas true else ('false' if s.survivorship_bias_free is sameas false else '') }}"
           data-pit="{{ 'true' if s.point_in_time is sameas true else ('false' if s.point_in_time is sameas false else '') }}"
           data-search="{{ (s.name ~ ' ' ~ s.summary ~ ' ' ~ s.coverage ~ ' ' ~ s.tags|join(' ') ~ ' ' ~ s.frequency|join(' ') ~ ' ' ~ s.access.r|join(' ') ~ ' ' ~ s.access.python|join(' ') ~ ' ' ~ s.access.mcp|join(' '))|lower }}">
@@ -417,6 +429,7 @@
               <ul class="meta-list">
                 {% if s.frequency %}<li><strong>Frequency:</strong> {{ s.frequency|join(', ') }}{% if s.history_start %} · History from {{ s.history_start }}{% endif %}{% if s.survivorship_bias_free is sameas true %} · <span style="color:var(--green)">Survivorship-bias-free</span>{% elif s.survivorship_bias_free is sameas false %} · <span style="color:var(--amber)">Survivorship bias risk</span>{% endif %}{% if s.point_in_time is sameas true %} · <span style="color:var(--green)">Point-in-time</span>{% endif %}</li>{% endif %}
                 {% if s.auth_note %}<li><strong>Auth &amp; Rate Limits:</strong> {{ s.auth_note }}</li>{% endif %}
+                {% if s.license or s.redistribution %}<li><strong>License:</strong> {% if s.license %}<span class="license-pill {{ s.license }}">{{ s.license|replace('-', ' ') }}</span>{% endif %}{% if s.redistribution %} · <span class="redist-text {{ s.redistribution }}">{{ 'Redistribution allowed' if s.redistribution == 'allowed' else ('With attribution' if s.redistribution == 'with-attribution' else 'No redistribution') }}</span>{% endif %}{% if s.license_note %} — <span style="color:var(--muted)">{{ s.license_note }}</span>{% endif %}</li>{% endif %}
                 {% if s.access.r %}<li><strong>R:</strong> {{ s.access.r|join(', ') }}</li>{% endif %}
                 {% if s.access.python %}<li><strong>Python:</strong> {{ s.access.python|join(', ') }}</li>{% endif %}
                 {% if s.access.mcp %}<li><strong>MCP:</strong> {{ s.access.mcp|join(', ') }}</li>{% endif %}
@@ -571,6 +584,7 @@
     const authSelect = document.getElementById("auth-filter");
     const freqSelect = document.getElementById("freq-filter");
     const historySelect = document.getElementById("history-filter");
+    const licenseSelect = document.getElementById("license-filter");
     const filterCheckboxes = Array.from(document.querySelectorAll(".filter-toggle input[data-filter]"));
     const cards = Array.from(document.querySelectorAll(".card"));
     const topicSections = Array.from(document.querySelectorAll("section.topic[data-topic-section]"));
@@ -587,6 +601,7 @@
       eco: null,
       freq: null,
       historyBefore: null,
+      license: null,
       sbf: null,
       pit: null,
     };
@@ -618,6 +633,7 @@
       if (active.topics.size > 0) p.set("topic", Array.from(active.topics).join(","));
       if (active.freq) p.set("freq", active.freq);
       if (active.historyBefore) p.set("history", String(active.historyBefore));
+      if (active.license) p.set("license", active.license);
       if (active.sbf) p.set("sbf", "1");
       if (active.pit) p.set("pit", "1");
       const q = searchEl.value.trim();
@@ -632,7 +648,7 @@
 
     const FILTER_URL_KEYS = [
       "region", "auth", "price", "eco", "ecosystem", "topic",
-      "freq", "frequency", "history", "history_before",
+      "freq", "frequency", "history", "history_before", "license", "redistribution",
       "sbf", "survivorship_bias_free", "pit", "point_in_time", "q"
     ];
 
@@ -655,6 +671,7 @@
       active.freq = (p.get("freq") || p.get("frequency") || "").toLowerCase() || null;
       const hbParam = (p.get("history") || p.get("history_before") || "").trim();
       active.historyBefore = /^\d{4}$/.test(hbParam) ? Number(hbParam) : null;
+      active.license = (p.get("license") || "").toLowerCase() || null;
       const sbfParam = (p.get("sbf") || p.get("survivorship_bias_free") || "").toLowerCase();
       active.sbf = sbfParam === "1" || sbfParam === "true" ? "true" : null;
       const pitParam = (p.get("pit") || p.get("point_in_time") || "").toLowerCase();
@@ -693,9 +710,12 @@
       const matchF = !state.freq || card.dataset.freq.split(",").includes(state.freq);
       const cardStart = card.dataset.historyStart ? Number(card.dataset.historyStart) : null;
       const matchH = !state.historyBefore || (cardStart !== null && cardStart <= state.historyBefore);
+      const matchL = !state.license || (state.license === "redistributable"
+        ? (card.dataset.redistribution === "allowed" || card.dataset.redistribution === "with-attribution")
+        : card.dataset.license === state.license);
       const matchSbf = !state.sbf || card.dataset.sbf === "true";
       const matchPit = !state.pit || card.dataset.pit === "true";
-      return matchQ && matchT && matchR && matchA && matchP && matchE && matchF && matchH && matchSbf && matchPit;
+      return matchQ && matchT && matchR && matchA && matchP && matchE && matchF && matchH && matchL && matchSbf && matchPit;
     }
 
     function syncControlsFromState() {
@@ -704,6 +724,7 @@
       if (authSelect) authSelect.value = active.authMode || active.auth || "";
       if (freqSelect) freqSelect.value = active.freq || "";
       if (historySelect) historySelect.value = active.historyBefore ? String(active.historyBefore) : "";
+      if (licenseSelect) licenseSelect.value = active.license || "";
       for (const cb of filterCheckboxes) {
         const k = cb.dataset.filter;
         const v = cb.dataset.value;
@@ -717,6 +738,7 @@
         Boolean(active.region) ||
         Boolean(active.freq) ||
         Boolean(active.historyBefore) ||
+        Boolean(active.license) ||
         Boolean(active.price) ||
         Boolean(active.eco) ||
         Boolean(active.authMode);
@@ -746,6 +768,7 @@
       }
       if (active.freq) addTag(`Frequency: ${active.freq}`);
       if (active.historyBefore) addTag(`History: <= ${active.historyBefore}`);
+      if (active.license) addTag(`License: ${active.license.replace(/-/g, " ")}`);
       if (active.price) {
         const priceLabels = { "free": "Free only", "freemium": "Free & freemium", "paid": "Paid / Institutional" };
         addTag(`Pricing: ${priceLabels[active.price] || active.price}`);
@@ -776,6 +799,7 @@
         Boolean(active.eco) ||
         Boolean(active.freq) ||
         Boolean(active.historyBefore) ||
+        Boolean(active.license) ||
         Boolean(active.sbf) ||
         Boolean(active.pit);
 
@@ -825,6 +849,7 @@
       active.eco = null;
       active.freq = null;
       active.historyBefore = null;
+      active.license = null;
       active.sbf = null;
       active.pit = null;
       searchEl.value = "";
@@ -842,6 +867,10 @@
     freqSelect.addEventListener("change", () => { active.freq = freqSelect.value || null; applyFilters(); });
     historySelect.addEventListener("change", () => {
       active.historyBefore = historySelect.value ? Number(historySelect.value) : null;
+      applyFilters();
+    });
+    licenseSelect.addEventListener("change", () => {
+      active.license = licenseSelect.value || null;
       applyFilters();
     });
     for (const cb of filterCheckboxes) {
@@ -1102,6 +1131,8 @@
       const rows = [
         ["Region", (s) => s.region.join(", ")],
         ["Auth", (s) => s.auth + (s.auth_note ? ` (${s.auth_note})` : "")],
+        ["License", (s) => s.license ? s.license.replace(/-/g, " ") : "-"],
+        ["Redistribution", (s) => s.redistribution ? s.redistribution.replace(/-/g, " ") + (s.license_note ? ` — ${s.license_note}` : "") : "-"],
         ["Frequency", (s) => (s.frequency || []).join(", ") || "-"],
         ["History from", (s) => s.history_start ? String(s.history_start) : "-"],
         ["Survivorship-bias-free", (s) => s.survivorship_bias_free === true ? "Yes" : s.survivorship_bias_free === false ? "No" : "-"],
@@ -1217,6 +1248,7 @@
       ...bootstrap.recipes.map((r) => ({ kind: "Recipe", title: r.title, sub: "Multi-source workflow", href: `/recipes#recipe-${r.slug}`, hay: `${r.title} ${r.summary} recipe`.toLowerCase() })),
       ...bootstrap.topics.map((t) => ({ kind: "Topic", title: t.title, sub: "Topic section", href: `/?browse=1&topic=${t.slug}`, hay: `${t.title} ${t.slug} topic`.toLowerCase() })),
       ...bootstrap.concepts.map((c) => ({ kind: "Concept", title: c.title, sub: "Concepts guide", href: `/concepts#concept-${c.slug}`, hay: `${c.title} concept`.toLowerCase() })),
+      { kind: "Tool", title: "Coverage & Overlap Matrix", sub: "Visual Topic × Region heatmap & historical start-year timeline", href: "/coverage", hay: "coverage overlap matrix heatmap timeline history start year gaps license" },
       { kind: "Tool", title: "Financial Identifier Crosswalks Finder", sub: "Interactive lookup: Ticker, CIK, CUSIP, FIGI, LEI, CNPJ", href: "/crosswalks", hay: "crosswalk identifier ticker cik cusip figi lei cnpj cvm bridge" },
       { kind: "Status", title: "Endpoint Health & Freshness Status", sub: "Automated link & API verification dashboard", href: "/status", hay: "status health uptime freshness broken links" },
       ...bootstrap.tutorials.map((t) => ({ kind: "Tutorial", title: t.title, sub: "Beginner guide", href: `/tutorials#${t.slug}`, hay: `${t.title} tutorial`.toLowerCase() })),

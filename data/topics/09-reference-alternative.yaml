@@ -192,6 +192,8 @@ sources:
         url: "https://gribstream.com/docs"
       - label: "Model coverage and archive dates"
         url: "https://gribstream.com/models"
+      - label: "Data sources, licenses and attribution by dataset"
+        url: "https://gribstream.com/data-attribution"
     access:
       python: ["gribstream", "requests"]
       r: ["httr2"]
