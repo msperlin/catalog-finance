@@ -45,6 +45,7 @@
           {% if source.history_start %} &middot; <span>History from {{ source.history_start }}</span>{% endif %}
           {% if source.survivorship_bias_free is sameas true %} &middot; <span style="color:var(--green)">Survivorship-bias-free</span>{% elif source.survivorship_bias_free is sameas false %} &middot; <span style="color:var(--amber)">Survivorship bias risk</span>{% endif %}
           {% if source.point_in_time is sameas true %} &middot; <span style="color:var(--green)">Point-in-time</span>{% endif %}
+          {% if source.license %} &middot; <span class="license-pill {{ source.license }}">{{ source.license|replace('-', ' ') }}</span>{% endif %}
           {% if source_status %} &middot; <a href="/status" title="{{ source_status.category_hint or '' }}" style="color:{{ 'var(--green)' if source_status.state == 'ok' else ('var(--amber)' if source_status.state == 'notice' else 'var(--red)') }}">{{ 'Endpoint healthy' if source_status.state == 'ok' else (source_status.category_label or 'Endpoint issue') }}</a>{% endif %}
         </p>
       </div>
@@ -62,6 +63,14 @@
           {% if source.history_start %}<div class="meta-item"><strong>Historical start</strong>Since {{ source.history_start }}</div>{% endif %}
           {% if source.frequency %}<div class="meta-item"><strong>Frequency</strong>{{ source.frequency|join(', ') }}</div>{% endif %}
           {% if source.auth_note %}<div class="meta-item"><strong>Auth &amp; rate limits</strong>{{ source.auth_note }}</div>{% endif %}
+          {% if source.license or source.redistribution %}
+          <div class="meta-item">
+            <strong>License &amp; redistribution</strong>
+            {% if source.license %}<span class="license-pill {{ source.license }}">{{ source.license|replace('-', ' ') }}</span>{% endif %}
+            {% if source.redistribution %} &middot; <span class="redist-text {{ source.redistribution }}">{{ 'Redistribution allowed' if source.redistribution == 'allowed' else ('With attribution' if source.redistribution == 'with-attribution' else 'No redistribution') }}</span>{% endif %}
+            {% if source.license_note %}<div style="margin-top:0.25rem;font-size:var(--text-sm);color:var(--muted)">{{ source.license_note }}</div>{% endif %}
+          </div>
+          {% endif %}
           {% if source.portal_url %}<div class="meta-item"><strong>Portal / documentation</strong><a href="{{ source.portal_url }}" target="_blank" rel="noopener">{{ source.portal_url }}</a></div>{% endif %}
         </div>
       </section>

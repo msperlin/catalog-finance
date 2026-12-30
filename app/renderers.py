@@ -27,7 +27,8 @@ def render_llms_txt(catalog: Catalog, base_url: str = "") -> str:
         f"- [Full Catalog (JSON)]({base}/catalog.json): Typed machine-readable JSON for all topics, endpoints, concepts, recipes, and MCPs.",
         f"- [JSON Schema]({base}/catalog.schema.json): JSON Schema describing `/catalog.json`.",
         f"- [OpenAPI 3.1 Spec]({base}/openapi.json): Machine-readable API specification for tool-calling agents and custom GPTs.",
-        f"- [Search / Filter API]({base}/api/sources): Filterable JSON endpoint (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&frequency=daily&survivorship_bias_free=true&q=sec`).",
+        f"- [Search / Filter API]({base}/api/sources): Filterable JSON endpoint (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&frequency=daily&license=open-data&redistribution=allowed&survivorship_bias_free=true&q=sec`).",
+        f"- [Coverage & Overlap Matrix]({base}/coverage) ([JSON]({base}/coverage.json)): Visual Topic × Region coverage matrix and historical start-year timeline across all sources.",
         f"- [Single Source Slice]({base}/sources/sec-edgar.md) ([JSON]({base}/sources/sec-edgar.json)): Fetch a single source by ID (`/sources/<id>.md` or `.json`).",
         f"- [Research Recipes (Markdown)]({base}/recipes.md) ([JSON]({base}/recipes.json)): Multi-source empirical finance workflows with Python, R, and AI prompts.",
         f"- [Concepts & Identifier Crosswalks (Markdown)]({base}/concepts.md) ([JSON]({base}/concepts.json)): Financial data types, empirical research designs, data hygiene rules, and ID crosswalks (interactive finder at `{base}/crosswalks`).",
@@ -74,6 +75,16 @@ def _render_source_md(s: DataSource) -> list[str]:
         meta_flags.append("Point-in-time: Yes")
     if meta_flags:
         lines.append("- **Research Metadata:** " + " · ".join(meta_flags))
+    if s.license or s.redistribution or s.license_note:
+        lic_parts = []
+        if s.license:
+            lic_parts.append(f"`{s.license}`")
+        if s.redistribution:
+            lic_parts.append(f"redistribution: `{s.redistribution}`")
+        lic_str = " · ".join(lic_parts)
+        if s.license_note:
+            lic_str = f"{lic_str} — {s.license_note}" if lic_str else s.license_note
+        lines.append(f"- **License:** {lic_str}")
     if s.auth_note:
         lines.append(f"- **Auth / Rate Limit:** {s.auth_note}")
     if s.portal_url:
@@ -247,6 +258,8 @@ def render_openapi_spec(catalog: Catalog, base_url: str = "") -> dict[str, Any]:
                         {"name": "point_in_time", "in": "query", "schema": {"type": "boolean"}},
                         {"name": "history_before", "in": "query", "schema": {"type": "integer"}, "description": "Filter sources whose historical coverage starts on or before this year (e.g. 2000)"},
                         {"name": "msperlin", "in": "query", "schema": {"type": "boolean"}},
+                        {"name": "license", "in": "query", "schema": {"type": "string", "enum": ["public-domain", "open-data", "academic-research", "personal-non-commercial", "commercial-restricted"]}, "description": "Data license category"},
+                        {"name": "redistribution", "in": "query", "schema": {"type": "string", "enum": ["allowed", "with-attribution", "no-redistribution"]}, "description": "Redistribution policy"},
                         {"name": "q", "in": "query", "schema": {"type": "string"}, "description": "Free-text search across names, tags, packages, and endpoints"},
                     ],
                     "responses": {"200": {"description": "Filtered list of financial data sources"}},
@@ -294,6 +307,13 @@ def render_openapi_spec(catalog: Catalog, base_url: str = "") -> dict[str, Any]:
                     "operationId": "getEndpointStatus",
                     "summary": "Get latest automated endpoint health check results",
                     "responses": {"200": {"description": "Health check summary"}},
+                }
+            },
+            "/coverage.json": {
+                "get": {
+                    "operationId": "getCoverageMatrix",
+                    "summary": "Get Topic x Region coverage matrix, overlap statistics, and historical timeline data",
+                    "responses": {"200": {"description": "Coverage matrix and timeline dataset"}},
                 }
             },
         },
