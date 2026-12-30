@@ -472,6 +472,21 @@ gdelt:
       booktitle = {ISA Annual Convention},
       year = {2013}
     }
+tradinglookup:
+  frequency: ["weekly", "quarterly", "event-driven", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2006
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Published under CC BY 4.0 (commercial use and redistribution allowed with attribution to TradingLookup)."
+  citation_bibtex: |
+    @misc{tradinglookup_open_data,
+      author = {{TradingLookup}},
+      title = {TradingLookup Open Data Catalog (CFD Loss Rates, Prop Firms, Crypto & Market Calendars)},
+      howpublished = {\url{https://tradinglookup.com/data/}},
+      note = {CC BY 4.0 open financial datasets and MCP server}
+    }
 quartr-api:
   frequency: ["quarterly", "event-driven"]
   survivorship_bias_free: true

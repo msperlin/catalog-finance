@@ -832,6 +832,28 @@ gdelt:
     res <- request(url) |> req_perform() |> resp_body_json()
     res$articles[[1]][c("seendate", "title")]
 
+tradinglookup:
+  python: |
+    # Install once: pip install tradinglookup   (or pip install "tradinglookup[pandas]")
+    import tradinglookup as tl
+
+    # No API key required (CC BY 4.0 open data)
+    catalog = tl.get_catalog()
+    cfd = tl.get_cfd_loss_rates()
+    hours = tl.get_market_hours(exchange="nyse")
+    print(f"Datasets: {catalog['dataset_count']} | NYSE status: {hours}")
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch retail CFD loss rates from TradingLookup REST v1 API (no auth, CC BY 4.0)
+    res <- request("https://tradinglookup.com/api/v1/cfd-loss-rates") |>
+      req_perform() |> resp_body_json()
+    str(res, max.level = 2)
+  mcp: |
+    Connect the zero-auth Streamable HTTP server https://tradinglookup.com/mcp (or https://tradinglookup.com/mcp/directory) and ask your AI agent:
+    "Show the latest FCA retail CFD loss rates and check when the next US CPI and FOMC releases are scheduled."
+
 quartr-api:
   python: |
     # Install once: pip install requests

@@ -76,6 +76,50 @@ sources:
       - "DOC 2.0 API queries are limited to rolling 3-month windows; use BigQuery for multi-year historical news."
     tags: ["news", "sentiment", "alternative-data", "global"]
 
+  - id: "tradinglookup"
+    name: "TradingLookup Open Data (Brokers, CFD Loss Rates, Prop Firms & Market Calendars)"
+    region: ["GLOBAL", "US", "EU"]
+    auth: "no-auth"
+    auth_note: "Zero-auth read-only CSV/JSON downloads, REST v1 API, Python/JS SDKs, and Streamable HTTP MCP server under CC BY 4.0."
+    summary: "31 free, source-cited open datasets (CC BY 4.0) covering retail CFD account loss-rate disclosures, prop firm fee/rule/payout ledgers, crypto exchange fees and regulatory access, Crowd Gauge retail positioning, global exchange hours/holidays, and macro release calendars."
+    coverage: "29 UK/EU CFD providers (quarterly history), 157 prop firms (rules, costs, pass/payout rates & closures register), 64 crypto exchanges (FCA register & US 50-state access), Crowd Gauge across 19 futures markets (weekly since 2006), plus global stock exchange hours and economic calendars."
+    portal_url: "https://tradinglookup.com/data/"
+    endpoints:
+      - label: "Open Data Catalog (JSON)"
+        url: "https://tradinglookup.com/data/catalog.json"
+        notes: "Master index of all 31 datasets with CSV/JSON URLs, Frictionless Data Package, and Croissant metadata"
+      - label: "OpenAPI 3.1 Spec"
+        url: "https://tradinglookup.com/openapi.json"
+        notes: "Machine-readable schema for all unauthenticated REST v1 endpoints"
+      - label: "REST v1 — CFD Loss Rates"
+        url: "https://tradinglookup.com/api/v1/cfd-loss-rates"
+        notes: "Retail CFD account loss rates filterable by broker or regulator (includes mandatory FCA COBS 22.5 warning)"
+      - label: "REST v1 — Market Hours"
+        url: "https://tradinglookup.com/api/v1/market-hours"
+        notes: "Live open, closed, pre-market, post-market, and holiday status across global exchanges"
+      - label: "REST v1 — Economic Calendar"
+        url: "https://tradinglookup.com/api/v1/economic-calendar"
+        notes: "Scheduled central bank decisions (FOMC, ECB, BoE, RBA, RBI) and macro releases"
+      - label: "MCP Server (Streamable HTTP)"
+        url: "https://tradinglookup.com/mcp"
+        notes: "26 tools, zero auth; use https://tradinglookup.com/mcp/directory (20 read-only tools) to exclude promo-code tools"
+    access:
+      r: ["httr2", "readr (direct CSV/JSON downloads)"]
+      python: ["tradinglookup (pip install tradinglookup · optional tradinglookup[pandas])", "requests"]
+      mcp: ["TradingLookup MCP (Official) — https://tradinglookup.com/mcp (or /mcp/directory)"]
+      direct: ["CSV / JSON files with Frictionless Data Package & Croissant metadata (CC BY 4.0)"]
+    key_series:
+      - "CFD loss-rate series (29 providers' own published loss figures, quarterly history)"
+      - "Crowd Gauge (retail positioning across 19 futures markets, weekly since 2006)"
+      - "Prop firm ledgers (forex, futures, crypto, stocks), pass/payout rates & closures register"
+      - "Crypto exchange fees, perpetuals & UK FCA / US 50-state availability"
+      - "Global exchange market hours, holidays & economic news-day calendar"
+    gotchas:
+      - "All datasets are licensed under CC BY 4.0: credit TradingLookup and preserve the canonical source URL and last-checked date."
+      - "When displaying retail CFD loss-rate figures, retain the mandatory FCA COBS 22.5 risk warning verbatim."
+      - "Use https://tradinglookup.com/mcp/directory (20 tools) instead of /mcp (26 tools) if your workflow excludes promotional code tools."
+    tags: ["alternative-data", "brokers", "cfd", "prop-firms", "crypto", "market-hours", "economic-calendar", "open-data", "mcp", "global"]
+
   - id: "quartr-api"
     name: "Quartr API (Earnings Call Audio, Transcripts & Slides)"
     region: ["GLOBAL", "US", "BR"]

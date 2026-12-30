@@ -44,6 +44,7 @@
 | VIX, SKEW & US futures positioning | CBOE & CFTC COT | `US` | `no-auth` | read.csv() | cot_reports, pandas | — |
 | Crypto OHLCV & DeFi TVL/yields | Binance Vision & DeFiLlama | `GLOBAL` | `no-auth` | httr2 | ccxt, requests | — |
 | Identifier mapping (ISIN/FIGI/LEI/CIK) | OpenFIGI, GLEIF, SEC company_tickers.json | `GLOBAL` | `no-auth / user-agent` | httr2 | requests | — |
+| Retail CFD loss rates, prop firms, crypto venue access & market hours | TradingLookup Open Data | `GLOBAL` | `no-auth` | httr2, readr | tradinglookup, requests | TradingLookup MCP |
 | Earnings call transcripts & audio (paid/freemium) | Quartr / EarningsCall / FMP / S&P Capital IQ | `GLOBAL` | `paid / freemium` | httr2, RPostgres | earningscall, wrds, requests | — |
 | News NLP sentiment & L2/L3 order-book tick data (paid) | RavenPack / Databento | `GLOBAL` | `paid` | httr2, arrow | ravenpackapi, databento, wrds | — |
 | All-in-one multi-asset API + MCP | EODHD / Alpha Vantage / Massive | `GLOBAL` | `freemium` | alphavantager | eodhd, polygon-api-client | EODHD / Alpha Vantage / Massive MCP |
@@ -808,6 +809,33 @@ Global news events, article search, and tone/sentiment metrics updated every 15 
 - **Gotchas:**
   - DOC 2.0 API queries are limited to rolling 3-month windows; use BigQuery for multi-year historical news.
 
+### TradingLookup Open Data (Brokers, CFD Loss Rates, Prop Firms & Market Calendars) `[GLOBAL]` `[US]` `[EU]` · `no-auth`
+
+31 free, source-cited open datasets (CC BY 4.0) covering retail CFD account loss-rate disclosures, prop firm fee/rule/payout ledgers, crypto exchange fees and regulatory access, Crowd Gauge retail positioning, global exchange hours/holidays, and macro release calendars.
+- **Coverage:** 29 UK/EU CFD providers (quarterly history), 157 prop firms (rules, costs, pass/payout rates & closures register), 64 crypto exchanges (FCA register & US 50-state access), Crowd Gauge across 19 futures markets (weekly since 2006), plus global stock exchange hours and economic calendars.
+- **Research Metadata:** Frequency: weekly, quarterly, event-driven, snapshot · History from: 2006 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Published under CC BY 4.0 (commercial use and redistribution allowed with attribution to TradingLookup).
+- **Auth / Rate Limit:** Zero-auth read-only CSV/JSON downloads, REST v1 API, Python/JS SDKs, and Streamable HTTP MCP server under CC BY 4.0.
+- **Portal / Repo:** https://tradinglookup.com/data/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Open Data Catalog (JSON) | `https://tradinglookup.com/data/catalog.json` | Master index of all 31 datasets with CSV/JSON URLs, Frictionless Data Package, and Croissant metadata |
+| OpenAPI 3.1 Spec | `https://tradinglookup.com/openapi.json` | Machine-readable schema for all unauthenticated REST v1 endpoints |
+| REST v1 — CFD Loss Rates | `https://tradinglookup.com/api/v1/cfd-loss-rates` | Retail CFD account loss rates filterable by broker or regulator (includes mandatory FCA COBS 22.5 warning) |
+| REST v1 — Market Hours | `https://tradinglookup.com/api/v1/market-hours` | Live open, closed, pre-market, post-market, and holiday status across global exchanges |
+| REST v1 — Economic Calendar | `https://tradinglookup.com/api/v1/economic-calendar` | Scheduled central bank decisions (FOMC, ECB, BoE, RBA, RBI) and macro releases |
+| MCP Server (Streamable HTTP) | `https://tradinglookup.com/mcp` | 26 tools, zero auth; use https://tradinglookup.com/mcp/directory (20 read-only tools) to exclude promo-code tools |
+
+- **Key Series IDs:** `CFD loss-rate series (29 providers' own published loss figures, quarterly history)` · `Crowd Gauge (retail positioning across 19 futures markets, weekly since 2006)` · `Prop firm ledgers (forex, futures, crypto, stocks), pass/payout rates & closures register` · `Crypto exchange fees, perpetuals & UK FCA / US 50-state availability` · `Global exchange market hours, holidays & economic news-day calendar`
+- **R:** httr2 · readr (direct CSV/JSON downloads)
+- **Python:** tradinglookup (pip install tradinglookup · optional tradinglookup[pandas]) · requests
+- **MCP:** TradingLookup MCP (Official) — https://tradinglookup.com/mcp (or /mcp/directory)
+- **Gotchas:**
+  - All datasets are licensed under CC BY 4.0: credit TradingLookup and preserve the canonical source URL and last-checked date.
+  - When displaying retail CFD loss-rate figures, retain the mandatory FCA COBS 22.5 risk warning verbatim.
+  - Use https://tradinglookup.com/mcp/directory (20 tools) instead of /mcp (26 tools) if your workflow excludes promotional code tools.
+
 ### Quartr API (Earnings Call Audio, Transcripts & Slides) `[GLOBAL]` `[US]` `[BR]` · `paid`
 
 Live and historical earnings call audio recordings (MPEG/HLS), synchronized speaker-tagged transcripts (JSON/JSONL), slide decks, and investor event calendars across 10,000+ global public companies.
@@ -1411,3 +1439,4 @@ and compare governance scores across the three firms.
 | [**Alpha Vantage MCP (Official)**](https://mcp.alphavantage.co/mcp) | `[GLOBAL]` | `freemium` | `Remote https://mcp.alphavantage.co/mcp` | Equities, FX, crypto, fundamentals, technical & economic indicators. |
 | [**EODHD MCP (Official)**](https://eodhd.com/financial-apis/) | `[GLOBAL]` `[US]` `[BR]` `[EU]` | `freemium` | `Remote https://mcp.eodhd.com/v2/mcp (OAuth 2.1) or /v1/mcp?apikey={KEY}` | 72+ tools: global EOD/bulk/intraday/tick, fundamentals, dividends/splits, US options & Greeks, macro & economic events, calendars, US Treasury & bonds, insider trades, news/tweet sentiment, technicals, and screener. |
 | **Massive / Polygon MCP (Official)** | `[US]` | `freemium` | `Hosted mcp.massive.com or local` | US equities, options, FX, crypto market data. |
+| [**TradingLookup MCP (Official)**](https://tradinglookup.com/for-ai-agents/) | `[GLOBAL]` `[US]` `[EU]` | `no-auth` | `Remote https://tradinglookup.com/mcp (or /mcp/directory, Streamable HTTP)` | 26 read-only tools (20 on /mcp/directory): prop firm rules & comparisons, retail CFD loss rates, crypto exchange fees & FCA/US access, global exchange market hours, and economic release calendars (CC BY 4.0). |
