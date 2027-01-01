@@ -565,3 +565,11 @@ databento:
   license: "commercial-restricted"
   redistribution: "no-redistribution"
   license_note: "Usage-based commercial market data; exchange redistribution requires exchange licenses."
+
+gribstream:
+  frequency: ["intraday", "daily"]
+  point_in_time: false
+  history_start: 2014
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "API plans cover access and processing. Reuse depends on the dataset. NOAA permits public reuse, ECMWF requires attribution, and Met Office adaptations also require share-alike terms."
