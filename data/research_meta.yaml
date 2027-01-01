@@ -79,6 +79,21 @@ massive-polygon:
   license: "commercial-restricted"
   redistribution: "no-redistribution"
   license_note: "Proprietary market-data API; exchange redistribution requires separate vendor agreements."
+aikstockdata:
+  frequency: ["daily", "quarterly", "event-driven"]
+  survivorship_bias_free: null
+  point_in_time: true
+  history_start: 2020
+  license: "personal-non-commercial"
+  redistribution: "no-redistribution"
+  license_note: "Non-commercial use with attribution only (aiksd-public-1.2); commercial redistribution is not permitted. Prices via FSC public data portal (KOGL Type 1); disclosures follow FSS DART terms."
+  citation_bibtex: |
+    @misc{aikstockdata,
+      author = {{SB Co., Ltd.}},
+      title = {AI K-Stock Data: Korean Listed-Company Prices and DART Disclosures},
+      howpublished = {\url{https://aikstockdata.com}},
+      note = {T+1 confirmed KOSPI/KOSDAQ/KONEX closing prices and FSS DART disclosures (aiksd-public-1.2)}
+    }
 
 sec-edgar:
   frequency: ["quarterly", "annual", "event-driven"]
@@ -434,6 +449,21 @@ coinmetrics-coingecko:
   license: "personal-non-commercial"
   redistribution: "no-redistribution"
   license_note: "Community/free tiers for personal & research use; commercial redistribution requires paid plan."
+feel-cash:
+  frequency: ["intraday", "snapshot"]
+  survivorship_bias_free: null
+  point_in_time: true
+  history_start: 2026
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Public read-only snapshot API and historical sample; cite the Feel.cash tokenized stock prices page with observation time and order size."
+  citation_bibtex: |
+    @misc{feel_cash_tokenized_stocks,
+      author = {{Feel.cash}},
+      title = {Feel.cash Tokenized Stock Quotes by Issuer and Order Size},
+      howpublished = {\url{https://feel.cash/tokenized-stock-prices/methodology}},
+      note = {Indicative onchain buy/sell quotes per share across issuers, chains, and order sizes}
+    }
 
 entity-identifier-crosswalk:
   frequency: ["snapshot"]

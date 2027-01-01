@@ -198,3 +198,48 @@ sources:
     gotchas:
       - "Free tier provides 5 req/min and 2 years of delayed EOD history."
     tags: ["prices", "options", "tick", "mcp", "us"]
+
+  - id: "aikstockdata"
+    name: "AI K-Stock Data (Korean Equities & DART Disclosures)"
+    region: ["KR"]
+    auth: "no-auth"
+    auth_note: "Zero-auth public JSON/CSV endpoints (CORS *) and Streamable HTTP MCP server; no sign-up or API key required."
+    summary: "South Korean listed-company market data and official DART corporate disclosures covering 2,780+ tickers across KOSPI, KOSDAQ, and KONEX, with T+1 confirmed closing prices, disclosure receipt timestamps (HH:MM with session flags), and filing-derived earnings/valuation metrics."
+    coverage: "2,780+ Korean equities on KOSPI, KOSDAQ, and KONEX (no ETFs): daily T+1 confirmed closing prices and indices from 2020-01-02 (FSC public data portal), DART disclosure timestamps (pre-open / intraday / after-close), and revenue, operating income, net income, and PER/PBR computed from filings."
+    portal_url: "https://aikstockdata.com"
+    endpoints:
+      - label: "Public Data Catalog (JSON)"
+        url: "https://aikstockdata.com/data/public/index.json"
+        notes: "Master index of available public JSON/CSV files and schema metadata"
+      - label: "Latest Trading Session (JSON)"
+        url: "https://aikstockdata.com/data/public/today.json"
+        notes: "Summary snapshot for the most recent T+1 confirmed trading session"
+      - label: "Single Stock Snapshot (JSON — e.g. Samsung 005930)"
+        url: "https://aikstockdata.com/data/public/s/005930.json"
+        notes: "Per-stock quote, financials, valuation, and recent DART disclosures (replace 005930 with any 6-digit KRX code)"
+      - label: "Bulk Daily Quotes (CSV)"
+        url: "https://aikstockdata.com/data/public/quotes.csv"
+        notes: "Full-market daily closing quotes across KOSPI, KOSDAQ, and KONEX"
+      - label: "Top 100 Recent Disclosures (JSON)"
+        url: "https://aikstockdata.com/data/public/disclosures_top100.json"
+        notes: "Recent DART filings with HH:MM receipt timestamps and session flags"
+      - label: "OpenAPI Spec"
+        url: "https://aikstockdata.com/openapi.json"
+        notes: "Machine-readable schema (also llms.txt at https://aikstockdata.com/llms.txt)"
+      - label: "MCP Server (Streamable HTTP)"
+        url: "https://mcp.aikstockdata.com/mcp"
+        notes: "12 read-only tools, zero auth"
+    access:
+      r: ["httr2", "readr (direct CSV/JSON downloads)"]
+      python: ["requests", "pandas.read_csv()"]
+      mcp: ["AI K-Stock Data MCP — https://mcp.aikstockdata.com/mcp (Streamable HTTP, 12 tools)"]
+      direct: ["Static JSON & CSV files with CORS * · MIT source code on GitHub (na77tech-creator/aikstockdata)"]
+    key_series:
+      - "Daily T+1 confirmed closing prices & market cap for 2,780+ KOSPI/KOSDAQ/KONEX stocks (since 2020-01-02)"
+      - "DART disclosure receipt timestamps (HH:MM) with pre-open / intraday / after-close session classification"
+      - "Filing-derived earnings (revenue, operating income, net income) and PER/PBR valuation ratios"
+    gotchas:
+      - "Data license (aiksd-public-1.2) permits non-commercial use with attribution only; commercial redistribution is not permitted (prices from FSC KOGL Type 1; disclosures under FSS DART terms)."
+      - "Prices are T+1 confirmed closes (not real-time) and cover KOSPI, KOSDAQ, and KONEX equities only (no ETFs)."
+      - "quotes.csv uses UTF-8 with BOM and Korean headers for ticker/name columns (종목코드, 종목명)."
+    tags: ["prices", "korea", "krx", "kospi", "kosdaq", "dart", "disclosures", "fundamentals", "mcp"]

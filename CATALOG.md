@@ -22,6 +22,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | Global/US/BR stock prices & dividends | Yahoo Finance | `GLOBAL` | `no-auth` | yfR (msperlin), quantmod | yfinance | mcp-server-yfinance |
 | B3 official historical quotes & futures | B3 (COTAHIST / Derivatives) | `BR` | `no-auth` | rb3 | b3fileparser, pyield | — |
+| Korean equities (KOSPI/KOSDAQ/KONEX) & DART disclosures | AI K-Stock Data | `KR` | `no-auth` | httr2, readr | requests, pandas | AI K-Stock Data MCP |
 | Brazil survivorship-bias-free equities, fundamentals & funds (academic/paid) | Economatica | `BR` | `paid` | readxl, httr2 | pandas, requests | Economatica MCP |
 | US index composition & weights (S&P 500, Russell 2000) | SEC EDGAR (Form N-PORT via IVV / VOO / IWM) | `US` | `user-agent` | httr2, xml2 | edgartools, pandas | sec-edgar-mcp |
 | US corporate filings & XBRL financials | SEC EDGAR API (data.sec.gov) | `US` | `user-agent` | edgarWebR, httr2 | edgartools, requests | sec-edgar-mcp |
@@ -43,6 +44,7 @@
 | Asset pricing factors (Brazil) | NEFIN-USP | `BR` | `no-auth` | read.csv() | pandas.read_csv() | — |
 | VIX, SKEW & US futures positioning | CBOE & CFTC COT | `US` | `no-auth` | read.csv() | cot_reports, pandas | — |
 | Crypto OHLCV & DeFi TVL/yields | Binance Vision & DeFiLlama | `GLOBAL` | `no-auth` | httr2 | ccxt, requests | — |
+| Tokenized stock onchain quotes by issuer & order size | Feel.cash Tokenized Stock Quotes | `GLOBAL` | `no-auth` | read.csv(), httr2 | pandas, requests | Feel.cash MCP |
 | Identifier mapping (ISIN/FIGI/LEI/CIK) | OpenFIGI, GLEIF, SEC company_tickers.json | `GLOBAL` | `no-auth / user-agent` | httr2 | requests | — |
 | Retail CFD loss rates, prop firms, crypto venue access & market hours | TradingLookup Open Data | `GLOBAL` | `no-auth` | httr2, readr | tradinglookup, requests | TradingLookup MCP |
 | Earnings call transcripts & audio (paid/freemium) | Quartr / EarningsCall / FMP / S&P Capital IQ | `GLOBAL` | `paid / freemium` | httr2, RPostgres | earningscall, wrds, requests | — |
@@ -204,6 +206,34 @@ US stocks, options, indices, forex, and crypto aggregates, snapshots, and tick/t
 - **MCP:** mcp.massive.com (Official)
 - **Gotchas:**
   - Free tier provides 5 req/min and 2 years of delayed EOD history.
+
+### AI K-Stock Data (Korean Equities & DART Disclosures) `[KR]` · `no-auth`
+
+South Korean listed-company market data and official DART corporate disclosures covering 2,780+ tickers across KOSPI, KOSDAQ, and KONEX, with T+1 confirmed closing prices, disclosure receipt timestamps (HH:MM with session flags), and filing-derived earnings/valuation metrics.
+- **Coverage:** 2,780+ Korean equities on KOSPI, KOSDAQ, and KONEX (no ETFs): daily T+1 confirmed closing prices and indices from 2020-01-02 (FSC public data portal), DART disclosure timestamps (pre-open / intraday / after-close), and revenue, operating income, net income, and PER/PBR computed from filings.
+- **Research Metadata:** Frequency: daily, quarterly, event-driven · History from: 2020 · Point-in-time: Yes
+- **License:** `personal-non-commercial` · redistribution: `no-redistribution` — Non-commercial use with attribution only (aiksd-public-1.2); commercial redistribution is not permitted. Prices via FSC public data portal (KOGL Type 1); disclosures follow FSS DART terms.
+- **Auth / Rate Limit:** Zero-auth public JSON/CSV endpoints (CORS *) and Streamable HTTP MCP server; no sign-up or API key required.
+- **Portal / Repo:** https://aikstockdata.com
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Public Data Catalog (JSON) | `https://aikstockdata.com/data/public/index.json` | Master index of available public JSON/CSV files and schema metadata |
+| Latest Trading Session (JSON) | `https://aikstockdata.com/data/public/today.json` | Summary snapshot for the most recent T+1 confirmed trading session |
+| Single Stock Snapshot (JSON — e.g. Samsung 005930) | `https://aikstockdata.com/data/public/s/005930.json` | Per-stock quote, financials, valuation, and recent DART disclosures (replace 005930 with any 6-digit KRX code) |
+| Bulk Daily Quotes (CSV) | `https://aikstockdata.com/data/public/quotes.csv` | Full-market daily closing quotes across KOSPI, KOSDAQ, and KONEX |
+| Top 100 Recent Disclosures (JSON) | `https://aikstockdata.com/data/public/disclosures_top100.json` | Recent DART filings with HH:MM receipt timestamps and session flags |
+| OpenAPI Spec | `https://aikstockdata.com/openapi.json` | Machine-readable schema (also llms.txt at https://aikstockdata.com/llms.txt) |
+| MCP Server (Streamable HTTP) | `https://mcp.aikstockdata.com/mcp` | 12 read-only tools, zero auth |
+
+- **Key Series IDs:** `Daily T+1 confirmed closing prices & market cap for 2,780+ KOSPI/KOSDAQ/KONEX stocks (since 2020-01-02)` · `DART disclosure receipt timestamps (HH:MM) with pre-open / intraday / after-close session classification` · `Filing-derived earnings (revenue, operating income, net income) and PER/PBR valuation ratios`
+- **R:** httr2 · readr (direct CSV/JSON downloads)
+- **Python:** requests · pandas.read_csv()
+- **MCP:** AI K-Stock Data MCP — https://mcp.aikstockdata.com/mcp (Streamable HTTP, 12 tools)
+- **Gotchas:**
+  - Data license (aiksd-public-1.2) permits non-commercial use with attribution only; commercial redistribution is not permitted (prices from FSC KOGL Type 1; disclosures under FSS DART terms).
+  - Prices are T+1 confirmed closes (not real-time) and cover KOSPI, KOSDAQ, and KONEX equities only (no ETFs).
+  - quotes.csv uses UTF-8 with BOM and Korean headers for ticker/name columns (종목코드, 종목명).
 
 ---
 
@@ -738,6 +768,30 @@ Daily on-chain metrics (active addresses, hash rate, MVRV, realized cap) from Co
 
 - **R:** httr2 · geckor
 - **Python:** coinmetrics-api-client · pycoingecko
+
+### Feel.cash Tokenized Stock Quotes `[GLOBAL]` · `no-auth`
+
+Indicative onchain buy and sell quotes per share for tokenized US equities across multiple issuers, blockchains, and order sizes ($1,000, $10,000, and $100,000), enabling cross-issuer pricing and liquidity/slippage comparisons.
+- **Coverage:** Up to 6 tokenized-stock issuers across multiple chains; liquid markets refresh every ~5 minutes (less liquid every 15–60 minutes). Methodology page also includes a historical sample of hourly comparisons for 11 companies (Nov 30 – Dec 24, 2026).
+- **Research Metadata:** Frequency: intraday, snapshot · History from: 2026 · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Public read-only snapshot API and historical sample; cite the Feel.cash tokenized stock prices page with observation time and order size.
+- **Auth / Rate Limit:** Zero-auth public CSV snapshot, OpenAPI spec, and Streamable HTTP MCP server.
+- **Portal / Repo:** https://feel.cash/tokenized-stock-prices/methodology
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Current Snapshot Quotes (CSV) | `https://api.feel.cash/v1/stocks/quotes.csv` | Indicative buy/sell prices per share at $1k, $10k, and $100k order sizes by issuer, chain, and contract address |
+| OpenAPI Spec | `https://api.feel.cash/v1/stocks/openapi.json` | Machine-readable schema for public tokenized-stock endpoints |
+| MCP Server (Streamable HTTP) | `https://api.feel.cash/mcp` | Read-only MCP over HTTP, zero auth |
+
+- **Key Series IDs:** `Indicative onchain buy/sell price per share at $1,000, $10,000, and $100,000 order sizes` · `Spread vs. reference share price (vs_share_price_percent) and implied execution cost (cost_percent)` · `Token liquidity (liquidity_usd) and 24h volume (volume_24h_usd) by issuer and chain`
+- **R:** read.csv() / readr (direct CSV snapshot) · httr2
+- **Python:** pandas.read_csv() / csv · requests
+- **MCP:** Feel.cash MCP — https://api.feel.cash/mcp (Streamable HTTP)
+- **Gotchas:**
+  - Identify tokens uniquely by chain and contract address (not symbol alone); filter for status == 'ok' and preserve missing prices.
+  - Quotes are indicative (no execution data), exclude network/app fees, and different issuers can be observed minutes apart—check quoted_at on each row.
+  - For custom order sizes, check returned sizeUsd, asOf, and source (amounts are rounded to two significant figures; source == 'board' indicates a stored quote).
 
 ---
 
@@ -1440,3 +1494,5 @@ and compare governance scores across the three firms.
 | [**EODHD MCP (Official)**](https://eodhd.com/financial-apis/) | `[GLOBAL]` `[US]` `[BR]` `[EU]` | `freemium` | `Remote https://mcp.eodhd.com/v2/mcp (OAuth 2.1) or /v1/mcp?apikey={KEY}` | 72+ tools: global EOD/bulk/intraday/tick, fundamentals, dividends/splits, US options & Greeks, macro & economic events, calendars, US Treasury & bonds, insider trades, news/tweet sentiment, technicals, and screener. |
 | **Massive / Polygon MCP (Official)** | `[US]` | `freemium` | `Hosted mcp.massive.com or local` | US equities, options, FX, crypto market data. |
 | [**TradingLookup MCP (Official)**](https://tradinglookup.com/for-ai-agents/) | `[GLOBAL]` `[US]` `[EU]` | `no-auth` | `Remote https://tradinglookup.com/mcp (or /mcp/directory, Streamable HTTP)` | 26 read-only tools (20 on /mcp/directory): prop firm rules & comparisons, retail CFD loss rates, crypto exchange fees & FCA/US access, global exchange market hours, and economic release calendars (CC BY 4.0). |
+| [**AI K-Stock Data MCP**](https://aikstockdata.com) | `[KR]` | `no-auth` | `Remote https://mcp.aikstockdata.com/mcp (Streamable HTTP)` | 12 read-only tools: T+1 confirmed KOSPI/KOSDAQ/KONEX closing prices, DART disclosure receipt timestamps (HH:MM + session flag), and filing-derived earnings/valuation metrics for 2,780+ Korean stocks. |
+| [**Feel.cash MCP**](https://feel.cash/tokenized-stock-prices/methodology) | `[GLOBAL]` | `no-auth` | `Remote https://api.feel.cash/mcp (Streamable HTTP)` | Indicative onchain buy/sell quotes per share for tokenized equities across issuers, chains, and order sizes ($1k / $10k / $100k). |

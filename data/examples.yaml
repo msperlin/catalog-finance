@@ -166,6 +166,30 @@ massive-polygon:
     Ask your AI agent (with mcp.massive.com):
     "Get daily OHLCV bars and split history for NVDA during 2024."
 
+aikstockdata:
+  python: |
+    # Install once: pip install requests pandas
+    import requests, pandas as pd
+
+    # Fetch Samsung Electronics (005930) snapshot: quote, financials, and DART disclosures (no auth)
+    stock = requests.get("https://aikstockdata.com/data/public/s/005930.json").json()
+    print(stock["name_en"], stock["market"], stock["as_of"], stock["quote"])
+
+    # Or load all 2,780+ KOSPI/KOSDAQ/KONEX daily closes in one CSV
+    df = pd.read_csv("https://aikstockdata.com/data/public/quotes.csv")
+    print(df.head())
+  r: |
+    # Install once: install.packages("httr2")
+    library(httr2)
+
+    # Fetch Samsung Electronics (005930) snapshot from AI K-Stock Data (no auth)
+    stock <- request("https://aikstockdata.com/data/public/s/005930.json") |>
+      req_perform() |> resp_body_json()
+    stock[c("code", "name_en", "market", "as_of")]
+  mcp: |
+    Connect the zero-auth Streamable HTTP server https://mcp.aikstockdata.com/mcp and ask your AI agent:
+    "Show the latest confirmed closing price, PER/PBR, and recent DART disclosures for Samsung Electronics (005930)."
+
 # --- 2. Corporate Filings ---
 sec-edgar:
   python: |
@@ -749,6 +773,24 @@ coinmetrics-coingecko:
     res <- request("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd") |>
       req_perform() |> resp_body_json()
     str(res)
+
+feel-cash:
+  python: |
+    # Install once: pip install pandas
+    import pandas as pd
+
+    # Load current indicative onchain buy/sell quotes for tokenized stocks (no auth)
+    df = pd.read_csv("https://api.feel.cash/v1/stocks/quotes.csv")
+    ok = df[(df["status"] == "ok") & (df["ticker"] == "AAPL")]
+    print(ok[["issuer", "chain", "side", "size_usd", "price_per_share_usd", "cost_percent", "quoted_at"]].head(10))
+  r: |
+    # Read the current tokenized stock quotes snapshot directly in base R (no auth)
+    df <- read.csv("https://api.feel.cash/v1/stocks/quotes.csv")
+    ok <- subset(df, status == "ok" & ticker == "AAPL")
+    head(ok[, c("issuer", "chain", "side", "size_usd", "price_per_share_usd", "cost_percent")], 10)
+  mcp: |
+    Connect the zero-auth Streamable HTTP server https://api.feel.cash/mcp and ask your AI agent:
+    "Compare indicative onchain buy and sell quotes for tokenized AAPL across issuers at $1,000, $10,000, and $100,000 order sizes."
 
 # --- 9. Reference & Alternative ---
 entity-identifier-crosswalk:

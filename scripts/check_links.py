@@ -73,6 +73,8 @@ SKIP_PREFIXES = (
     "https://sdmx.oecd.org/public/rest/data/",
     "https://mcp.alphavantage.co/mcp",
     "https://mcp.eodhd.com/v2/mcp",
+    "https://mcp.aikstockdata.com/mcp",
+    "https://api.feel.cash/mcp",
     "https://site.financialmodelingprep.com/developer/docs",
     "https://yields.llama.fi/",
     "https://coins.llama.fi/",
