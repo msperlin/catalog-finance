@@ -1,36 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Coverage &amp; Overlap Matrix · {{ catalog.meta.title }}</title>
-  <meta name="description" content="Visual Topic × Region coverage heatmap, overlap analysis, data licenses, and historical start-year timeline across curated financial datasets." />
-  {% set og_title = 'Coverage & Overlap Matrix · ' ~ catalog.meta.title %}
-  {% set og_description = 'Visual Topic × Region coverage heatmap, data licenses, and historical start-year timeline across curated financial datasets.' %}
-  {% include "_seo.html" %}
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+{% extends "base.html" %}
+{% set og_title = 'Coverage & Overlap Matrix · ' ~ catalog.meta.title %}
+{% set og_description = 'Visual Topic × Region coverage heatmap, data licenses, and historical start-year timeline across curated financial datasets.' %}
+{% block title %}Coverage &amp; Overlap Matrix · {{ catalog.meta.title }}{% endblock %}
+{% block description %}Visual Topic × Region coverage heatmap, overlap analysis, data licenses, and historical start-year timeline across curated financial datasets.{% endblock %}
+{% block extra_head %}
   <link rel="alternate" type="application/json" href="/coverage.json" title="Coverage & Overlap Matrix (JSON)" />
-  {% include "_analytics.html" %}
-</head>
-<body id="top">
-  <nav class="navbar" aria-label="Main navigation">
-    <div class="navbar-inner">
-      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
-      <div class="nav-links">
-        <a class="nav-btn" href="/">Find Data Sources</a>
-        <a href="/?browse=1">Browse data</a>
-        <a href="/coverage" aria-current="page">Coverage</a>
-        <a href="/recipes">Recipes</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </nav>
+{% endblock %}
 
+{% block content %}
   <main class="wrap" id="coverage-page">
     <div class="page-head">
       <div>
@@ -104,7 +81,7 @@
         <div>
           <h2 id="matrix-heading" style="margin:0;font-size:var(--text-heading)">Topic &times; Region Coverage Matrix</h2>
           <p style="margin:0.25rem 0 0;font-size:var(--text-sm);color:var(--muted)">
-            Click any cell to inspect the sources covering that topic and region. Note: multi-region sources (e.g., Yahoo Finance, EODHD) appear in each region they cover.
+            Click any cell to inspect the sources covering that topic and region across {{ coverage_data.regions|join(', ') }}.
           </p>
         </div>
         <div class="cov-legend" aria-label="Matrix color legend">
@@ -120,17 +97,15 @@
           <thead>
             <tr>
               <th>Topic</th>
-              <th style="text-align:center">Brazil (BR)</th>
-              <th style="text-align:center">United States (US)</th>
-              <th style="text-align:center">Global</th>
-              <th style="text-align:center">Europe (EU)</th>
+              {% for r in coverage_data.regions %}
+              <th style="text-align:center">{{ r }}</th>
+              {% endfor %}
             </tr>
           </thead>
           <tbody id="cov-matrix-body"></tbody>
         </table>
       </div>
 
-      <!-- Cell Inspector Drawer -->
       <div id="cov-inspector" class="cov-inspector" hidden aria-live="polite">
         <div class="cov-inspector-head">
           <strong id="cov-inspector-title">Selected cell</strong>
@@ -146,20 +121,19 @@
         <div>
           <h2 id="timeline-heading" style="margin:0;font-size:var(--text-heading)">Historical Coverage Timeline</h2>
           <p style="margin:0.25rem 0 0;font-size:var(--text-sm);color:var(--muted)">
-            Earliest historical start year to present (2026) for each dataset. Switch between modern scale (1980+) and full history (1870+).
+            Earliest historical start year to present ({{ coverage_data.current_year }}) for each dataset. Switch between modern scale (1980+) and full history (1870+).
           </p>
         </div>
         <div class="cov-timeline-controls">
           <select id="tl-region" class="filter-select" aria-label="Timeline region filter">
             <option value="">All regions</option>
-            <option value="BR">Brazil (BR)</option>
-            <option value="US">United States (US)</option>
-            <option value="GLOBAL">Global</option>
-            <option value="EU">Europe (EU)</option>
+            {% for r in coverage_data.regions %}
+            <option value="{{ r }}">{{ coverage_data.region_labels.get(r, r) }}</option>
+            {% endfor %}
           </select>
           <select id="tl-scale" class="filter-select" aria-label="Timeline scale">
-            <option value="1980">Modern era (1980–2026)</option>
-            <option value="1870">Full history (1870–2026)</option>
+            <option value="1980">Modern era (1980–{{ coverage_data.current_year }})</option>
+            <option value="1870">Full history (1870–{{ coverage_data.current_year }})</option>
           </select>
           <select id="tl-color" class="filter-select" aria-label="Timeline bar color mode">
             <option value="auth">Color by pricing/auth</option>
@@ -190,9 +164,12 @@
   </main>
 
   <script id="coverage-bootstrap" type="application/json">{{ coverage_data|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
   <script>
     const DATA = JSON.parse(document.getElementById("coverage-bootstrap").textContent);
-    const CURRENT_YEAR = 2026;
+    const CURRENT_YEAR = DATA.current_year || new Date().getFullYear();
     const FREE_AUTH = new Set(["no-auth", "user-agent", "free-key"]);
     const FREEMIUM_AUTH = new Set(["no-auth", "user-agent", "free-key", "freemium"]);
 
@@ -214,24 +191,15 @@
     const inspectorList = document.getElementById("cov-inspector-list");
     const inspectorClose = document.getElementById("cov-inspector-close");
 
-    let selectedCell = null; // { topicSlug, region }
+    let selectedCell = null;
 
     function esc(str) {
       return String(str == null ? "" : str).replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
-
-    function fmtLicense(lic) {
-      return lic ? lic.replace(/-/g, " ") : "unspecified";
-    }
-
-    function fmtRedist(r) {
-      if (r === "allowed") return "Redistribution allowed";
-      if (r === "with-attribution") return "With attribution";
-      if (r === "no-redistribution") return "No redistribution";
-      return "";
-    }
+    const fmtLicense = (lic) => (lic ? lic.replace(/-/g, " ") : "unspecified");
+    const fmtRedist = (r) => r === "allowed" ? "Redistribution allowed" : r === "with-attribution" ? "With attribution" : r === "no-redistribution" ? "No redistribution" : "";
 
     function getFilteredSources() {
       const price = priceEl.value;
@@ -239,16 +207,13 @@
       const sbf = sbfEl.checked;
       const pit = pitEl.checked;
       const mcp = mcpEl.checked;
-
       return DATA.sources.filter((s) => {
         if (price === "free" && !FREE_AUTH.has(s.auth)) return false;
         if (price === "freemium" && !FREEMIUM_AUTH.has(s.auth)) return false;
         if (price === "paid" && s.auth !== "paid") return false;
         if (lic === "redistributable") {
           if (s.redistribution !== "allowed" && s.redistribution !== "with-attribution") return false;
-        } else if (lic && s.license !== lic) {
-          return false;
-        }
+        } else if (lic && s.license !== lic) return false;
         if (sbf && s.survivorship_bias_free !== true) return false;
         if (pit && s.point_in_time !== true) return false;
         if (mcp && !s.has_mcp) return false;
@@ -277,10 +242,9 @@
           }
         }
       }
-
       let html = "";
       for (const t of DATA.topics) {
-        html += `<tr><td class="cov-topic-col"><a href="/?browse=1&topic=${esc(t.slug)}"><strong>${esc(t.title)}</strong></a></td>`;
+        html += `<tr><td class="cov-topic-col"><a href="/topics/${esc(t.slug)}"><strong>${esc(t.title)}</strong></a></td>`;
         for (const r of DATA.regions) {
           const items = byKey.get(`${t.slug}|${r}`) || [];
           const freeCount = items.filter((s) => FREE_AUTH.has(s.auth)).length;
@@ -289,21 +253,18 @@
           if (freeCount >= 2) cls = "strong";
           else if (freeCount === 1) cls = "free";
           else if (items.length > 0) cls = "paid";
-
           const isSelected = selectedCell && selectedCell.topicSlug === t.slug && selectedCell.region === r;
           const starts = items.map((s) => s.history_start).filter((y) => typeof y === "number");
           const earliest = starts.length ? Math.min(...starts) : null;
-
           let sub = "Gap";
           if (items.length > 0) {
             const parts = [];
             if (freeCount > 0) parts.push(`${freeCount} free`);
-            if (paidCount > 0) parts.push(`${paidCount} paid/fm`);
+            if (paidCount > 0) parts.push(`${paidCount} paid`);
             if (earliest) parts.push(`${earliest}+`);
             sub = parts.join(" · ");
           }
-
-          html += `<td class="cov-cell-td">
+          html += `<td class="cov-cell-td" style="min-width:96px">
             <button type="button" class="cov-cell ${cls}${isSelected ? " selected" : ""}" data-topic="${esc(t.slug)}" data-region="${esc(r)}" aria-label="${esc(t.title)} in ${esc(r)}: ${items.length} sources">
               <span class="cov-cell-count">${items.length === 0 ? "—" : items.length}</span>
               <span class="cov-cell-sub">${esc(sub)}</span>
@@ -313,26 +274,21 @@
         html += `</tr>`;
       }
       matrixBody.innerHTML = html;
-
       if (selectedCell) {
-        const items = byKey.get(`${selectedCell.topicSlug}|${selectedCell.region}`) || [];
-        renderInspector(selectedCell.topicSlug, selectedCell.region, items);
+        renderInspector(selectedCell.topicSlug, selectedCell.region, byKey.get(`${selectedCell.topicSlug}|${selectedCell.region}`) || []);
       }
     }
 
     function renderInspector(topicSlug, region, items) {
       const topicObj = DATA.topics.find((t) => t.slug === topicSlug);
-      inspectorTitle.textContent = `${topicObj ? topicObj.title : topicSlug} · ${region} (${items.length} ${items.length === 1 ? "source" : "sources"})`;
+      inspectorTitle.textContent = `${topicObj ? topicObj.title : topicSlug} · ${DATA.region_labels[region] || region} (${items.length})`;
       if (!items.length) {
-        inspectorList.innerHTML = `<p style="margin:0.4rem 0 0;font-size:var(--text-sm);color:var(--muted)">No sources match the current filters for this Topic &times; Region combination.</p>`;
+        inspectorList.innerHTML = `<p style="margin:0.4rem 0 0;font-size:var(--text-sm);color:var(--muted)">No sources match the current filters for this cell.</p>`;
       } else {
         inspectorList.innerHTML = items.map((s) => {
-          const badges = [];
-          badges.push(`<span class="auth-text ${esc(s.auth)}">${esc(s.auth)}</span>`);
+          const badges = [`<span class="auth-text ${esc(s.auth)}">${esc(s.auth)}</span>`];
           if (s.license) badges.push(`<span class="license-pill ${esc(s.license)}">${esc(fmtLicense(s.license))}</span>`);
           if (s.history_start) badges.push(`<span>Since ${s.history_start}</span>`);
-          if (s.survivorship_bias_free === true) badges.push(`<span style="color:var(--green)">SBF</span>`);
-          if (s.point_in_time === true) badges.push(`<span style="color:var(--green)">PIT</span>`);
           return `<div class="cov-inspector-item">
             <div>
               <a href="/sources/${esc(s.id)}"><strong>${esc(s.name)}</strong></a>
@@ -352,43 +308,21 @@
       const colorMode = tlColorEl.value;
       const sortMode = tlSortEl.value;
       const tlRegion = tlRegionEl.value;
-
       const filtered = tlRegion ? sources.filter((s) => s.region.includes(tlRegion)) : sources.slice();
       const withStart = filtered.filter((s) => typeof s.history_start === "number");
       const withoutStart = filtered.filter((s) => typeof s.history_start !== "number");
 
-      if (sortMode === "earliest") {
-        withStart.sort((a, b) => a.history_start - b.history_start || a.name.localeCompare(b.name));
-      } else if (sortMode === "name") {
-        withStart.sort((a, b) => a.name.localeCompare(b.name));
-      } else {
-        withStart.sort((a, b) => a.topic_order - b.topic_order || a.history_start - b.history_start);
-      }
+      if (sortMode === "earliest") withStart.sort((a, b) => a.history_start - b.history_start || a.name.localeCompare(b.name));
+      else if (sortMode === "name") withStart.sort((a, b) => a.name.localeCompare(b.name));
+      else withStart.sort((a, b) => a.topic_order - b.topic_order || a.history_start - b.history_start);
 
-      // Render legend
       const legendEl = document.getElementById("tl-legend");
-      if (colorMode === "auth") {
-        legendEl.innerHTML = `
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-free"></span>Free (no-auth / user-agent / free-key)</span>
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-freemium"></span>Freemium</span>
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-paid"></span>Paid / Institutional</span>
-        `;
-      } else {
-        legendEl.innerHTML = `
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-public-domain"></span>Public Domain</span>
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-open-data"></span>Open Data</span>
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-academic-research"></span>Academic / Research</span>
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-personal-non-commercial"></span>Personal / Non-Commercial</span>
-          <span class="cov-legend-item"><span class="tl-swatch tl-bar-commercial-restricted"></span>Commercial / Restricted</span>
-        `;
-      }
+      legendEl.innerHTML = colorMode === "auth"
+        ? `<span class="cov-legend-item"><span class="tl-swatch tl-bar-free"></span>Free</span><span class="cov-legend-item"><span class="tl-swatch tl-bar-freemium"></span>Freemium</span><span class="cov-legend-item"><span class="tl-swatch tl-bar-paid"></span>Paid</span>`
+        : `<span class="cov-legend-item"><span class="tl-swatch tl-bar-public-domain"></span>Public Domain</span><span class="cov-legend-item"><span class="tl-swatch tl-bar-open-data"></span>Open Data</span><span class="cov-legend-item"><span class="tl-swatch tl-bar-academic-research"></span>Academic</span><span class="cov-legend-item"><span class="tl-swatch tl-bar-personal-non-commercial"></span>Personal/NC</span><span class="cov-legend-item"><span class="tl-swatch tl-bar-commercial-restricted"></span>Commercial</span>`;
 
-      // Render axis ticks
-      const ticks = minYear === 1980
-        ? [1980, 1990, 2000, 2010, 2020, 2026]
-        : [1870, 1900, 1930, 1960, 1990, 2026];
-      const axisEl = document.getElementById("tl-axis");
-      axisEl.innerHTML = ticks.map((yr) => {
+      const ticks = minYear === 1980 ? [1980, 1990, 2000, 2010, 2020, CURRENT_YEAR] : [1870, 1900, 1930, 1960, 1990, CURRENT_YEAR];
+      document.getElementById("tl-axis").innerHTML = ticks.map((yr) => {
         const pct = ((yr - minYear) / span) * 100;
         const align = pct > 94 ? "transform:translateX(-100%)" : (pct < 4 ? "" : "transform:translateX(-50%)");
         return `<span class="tl-tick" style="left:${pct.toFixed(2)}%;${align}">${yr}</span>`;
@@ -398,8 +332,7 @@
       if (!withStart.length) {
         rowsEl.innerHTML = `<p style="padding:1rem 0;font-size:var(--text-sm);color:var(--muted)">No sources with historical start years match the current filters.</p>`;
       } else {
-        let html = "";
-        let lastTopic = null;
+        let html = "", lastTopic = null;
         for (const s of withStart) {
           if (sortMode === "topic" && s.topic_title !== lastTopic) {
             html += `<div class="tl-group-head">${esc(s.topic_title)}</div>`;
@@ -409,7 +342,6 @@
           const clampedStart = Math.max(s.history_start, minYear);
           const leftPct = ((clampedStart - minYear) / span) * 100;
           const widthPct = Math.max(2, 100 - leftPct);
-
           let barCls = "tl-bar-free";
           if (colorMode === "auth") {
             if (s.auth === "paid") barCls = "tl-bar-paid";
@@ -417,19 +349,10 @@
           } else {
             barCls = s.license ? `tl-bar-${s.license}` : "tl-bar-free";
           }
-
-          const yearsCount = CURRENT_YEAR - s.history_start;
-          const tip = `${s.name} · Since ${s.history_start} (${yearsCount} yrs) · ${s.region.join(", ")} · ${s.auth} · ${fmtLicense(s.license)}`;
+          const tip = `${s.name} · Since ${s.history_start} (${CURRENT_YEAR - s.history_start} yrs) · ${s.region.join(", ")} · ${s.auth}`;
           html += `<div class="tl-row">
-            <div class="tl-label-col">
-              <a href="/sources/${esc(s.id)}" class="tl-source-link" title="${esc(tip)}">${esc(s.name)}</a>
-              <span class="tl-region-tag">${esc(s.region.join(", "))}</span>
-            </div>
-            <div class="tl-track-col">
-              <div class="tl-bar ${barCls}${clipped ? " tl-bar-clipped" : ""}" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" title="${esc(tip)}">
-                <span class="tl-bar-year">${clipped ? "&larr; " : ""}${s.history_start}</span>
-              </div>
-            </div>
+            <div class="tl-label-col"><a href="/sources/${esc(s.id)}" class="tl-source-link" title="${esc(tip)}">${esc(s.name)}</a><span class="tl-region-tag">${esc(s.region.join(", "))}</span></div>
+            <div class="tl-track-col"><div class="tl-bar ${barCls}${clipped ? " tl-bar-clipped" : ""}" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" title="${esc(tip)}"><span class="tl-bar-year">${clipped ? "&larr; " : ""}${s.history_start}</span></div></div>
           </div>`;
         }
         rowsEl.innerHTML = html;
@@ -438,11 +361,8 @@
       const noStartEl = document.getElementById("tl-no-start");
       if (withoutStart.length) {
         noStartEl.hidden = false;
-        noStartEl.innerHTML = `<strong>Snapshot / reference sources (no fixed start year):</strong> ` +
-          withoutStart.map((s) => `<a href="/sources/${esc(s.id)}">${esc(s.name)}</a>`).join(" &middot; ");
-      } else {
-        noStartEl.hidden = true;
-      }
+        noStartEl.innerHTML = `<strong>Snapshot / reference sources (no fixed start year):</strong> ` + withoutStart.map((s) => `<a href="/sources/${esc(s.id)}">${esc(s.name)}</a>`).join(" &middot; ");
+      } else noStartEl.hidden = true;
     }
 
     function renderAll() {
@@ -455,40 +375,15 @@
     matrixBody.addEventListener("click", (e) => {
       const btn = e.target.closest(".cov-cell");
       if (!btn) return;
-      const topicSlug = btn.dataset.topic;
-      const region = btn.dataset.region;
-      if (selectedCell && selectedCell.topicSlug === topicSlug && selectedCell.region === region) {
-        selectedCell = null;
-        inspectorEl.hidden = true;
-      } else {
-        selectedCell = { topicSlug, region };
-      }
+      const t = btn.dataset.topic, r = btn.dataset.region;
+      if (selectedCell && selectedCell.topicSlug === t && selectedCell.region === r) {
+        selectedCell = null; inspectorEl.hidden = true;
+      } else selectedCell = { topicSlug: t, region: r };
       renderMatrix(getFilteredSources());
     });
-
-    inspectorClose.addEventListener("click", () => {
-      selectedCell = null;
-      inspectorEl.hidden = true;
-      renderMatrix(getFilteredSources());
-    });
-
-    [priceEl, licenseEl, sbfEl, pitEl, mcpEl, tlRegionEl, tlScaleEl, tlColorEl, tlSortEl].forEach((el) => {
-      el.addEventListener("change", renderAll);
-    });
-
-    resetBtn.addEventListener("click", () => {
-      priceEl.value = "";
-      licenseEl.value = "";
-      sbfEl.checked = false;
-      pitEl.checked = false;
-      mcpEl.checked = false;
-      tlRegionEl.value = "";
-      selectedCell = null;
-      inspectorEl.hidden = true;
-      renderAll();
-    });
-
+    inspectorClose.addEventListener("click", () => { selectedCell = null; inspectorEl.hidden = true; renderMatrix(getFilteredSources()); });
+    [priceEl, licenseEl, sbfEl, pitEl, mcpEl, tlRegionEl, tlScaleEl, tlColorEl, tlSortEl].forEach((el) => el.addEventListener("change", renderAll));
+    resetBtn.addEventListener("click", () => { priceEl.value = ""; licenseEl.value = ""; sbfEl.checked = pitEl.checked = mcpEl.checked = false; tlRegionEl.value = ""; selectedCell = null; inspectorEl.hidden = true; renderAll(); });
     renderAll();
   </script>
-</body>
-</html>
+{% endblock %}

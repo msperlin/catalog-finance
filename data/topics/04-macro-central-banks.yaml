@@ -100,6 +100,7 @@ sources:
     name: "US Bureau of Labor Statistics (BLS)"
     region: ["US"]
     auth: "free-key"
+    health_check_url: "https://www.bls.gov/developers/"
     auth_note: "v1 works no-auth with low limits; v2 free key raises daily cap and allows 20-year windows."
     summary: "Official US CPI, PPI, employment, wages, and productivity series."
     endpoints:

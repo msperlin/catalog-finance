@@ -59,6 +59,7 @@ sources:
     name: "BIS & ECB Statistical APIs"
     region: ["GLOBAL", "EU"]
     auth: "no-auth"
+    health_check_url: "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?lastNObs=1&format=csvdata"
     summary: "BIS global central bank policy rates, credit-to-GDP gaps, debt securities, and effective FX; ECB Euro area AAA yield curves, €STR, and HICP."
     endpoints:
       - label: "BIS SDMX v2 API"

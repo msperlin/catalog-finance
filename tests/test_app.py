@@ -41,23 +41,28 @@ def test_index_includes_needs_finder_wizard(client):
     assert b'id="landing-view"' in r.data
     assert b'id="catalog-view"' in r.data
     assert b'id="needs-wizard"' in r.data
+    assert b'id="hero-search-input"' in r.data
+    assert b'class="preset-chip"' in r.data
     assert b'id="nav-browse-btn"' in r.data
     assert b'id="hero-browse-btn"' in r.data
     assert b'id="wizard-browse-btn"' in r.data
     assert b'Browse data' in r.data
     assert b'id="open-wizard-btn"' in r.data
-    assert b"Question 1 of 7 \xc2\xb7 Research Goal" in r.data
-    assert b"Question 2 of 7 \xc2\xb7 Region" in r.data
-    assert b"Question 3 of 7 \xc2\xb7 Topic" in r.data
-    assert b"Question 4 of 7 \xc2\xb7 Frequency of Data" in r.data
-    assert b"Question 6 of 7 \xc2\xb7 Paid or Free" in r.data
+    assert b"Step 1 of 4 \xc2\xb7 Goal &amp; Topic" in r.data
+    assert b"Step 2 of 4 \xc2\xb7 Region &amp; Frequency" in r.data
+    assert b"Step 3 of 4 \xc2\xb7 Tooling" in r.data
+    assert b"Step 4 of 4 \xc2\xb7 Pricing &amp; Authentication" in r.data
     assert b'data-step="0"' in r.data
-    assert b'data-step="6"' in r.data
+    assert b'data-step="3"' in r.data
     assert b'data-w-type="goal"' in r.data
     assert b'data-w-type="freq"' in r.data
     assert b'data-w-type="price"' in r.data
+    assert b'id="topic-filter"' in r.data
+    assert b'class="topic-jump-nav"' in r.data
     assert b'data-topic="equities"' in r.data
     assert b'data-topic-section="corporate-filings"' in r.data
+    for reg in (b'value="KR"', b'value="JP"', b'value="UK"', b'value="CA"'):
+        assert reg in r.data
 
 
 def test_content_negotiation_json(client):
@@ -176,7 +181,11 @@ def test_tutorials_and_source_examples(client):
     r_index = client.get("/")
     assert r_index.status_code == 200
     assert b'href="/tutorials"' in r_index.data
-    assert b'class="example-box"' in r_index.data
+    assert b'data-lazy-source=' in r_index.data
+
+    r_src = client.get("/sources/sec-edgar")
+    assert r_src.status_code == 200
+    assert b'class="code-box"' in r_src.data
 
     # Dedicated /tutorials HTML page with Python, R, and MCP guides
     r_html = client.get("/tutorials")
@@ -326,7 +335,7 @@ def test_google_analytics_tag_injection(monkeypatch):
             assert b"https://www.googletagmanager.com/gtag/js?id=G-TEST123456" in r.data
             assert b"gtag('config', 'G-TEST123456');" in r.data
 
-    # With a GTM ID (GTM-...), gtm.js should be rendered on HTML pages
+    # With a GTM ID (GTM-...), standard GTM loader snippet should be rendered
     monkeypatch.setenv("GA_MEASUREMENT_ID", "GTM-NM7GT3J6")
     app_gtm = create_app()
     app_gtm.config["TESTING"] = True
@@ -334,8 +343,10 @@ def test_google_analytics_tag_injection(monkeypatch):
         for path in ("/", "/recipes", "/concepts", "/tutorials", "/sources/sec-edgar", "/status", "/crosswalks"):
             r = c.get(path)
             assert r.status_code == 200
-            assert b"https://www.googletagmanager.com/gtm.js?id=GTM-NM7GT3J6" in r.data
-            assert b"gtag('js', new Date());" in r.data
+            assert b"https://www.googletagmanager.com/gtm.js?id=" in r.data
+            assert b"gtm.start" in r.data
+            assert b"event:'gtm.js'" in r.data
+            assert b"GTM-NM7GT3J6" in r.data
             assert b"gtag('config'" not in r.data
 
 
@@ -371,7 +382,7 @@ def test_bibtex_and_history_start_metadata(client):
     r_idx = client.get("/")
     assert b'id="history-filter"' in r_idx.data
     assert b"history_before" in r_idx.data
-    assert b"template=new-source.yml" in r_idx.data
+    assert b'href="/suggest"' in r_idx.data
 
 
 def test_crosswalks_finder_and_status_page(client):
@@ -641,16 +652,236 @@ def test_coverage_matrix_and_timeline(client):
     r_json = client.get("/coverage.json")
     assert r_json.status_code == 200
     payload = r_json.get_json()
-    assert payload["regions"] == ["BR", "US", "GLOBAL", "EU"]
+    assert {"BR", "US", "GLOBAL", "EU", "UK", "JP", "KR", "CA"}.issubset(set(payload["regions"]))
+    assert payload["current_year"] >= 2026
     assert len(payload["topics"]) >= 9
-    assert payload["summary"]["total_sources"] >= 49
+    assert payload["summary"]["total_sources"] >= 100
     assert payload["summary"]["free_sources"] > 0
     assert payload["summary"]["redistributable_sources"] > 0
     assert payload["summary"]["earliest_year"] <= 1871
     assert "sec-edgar" in payload["matrix"]["corporate-filings"]["US"]
     assert "cvm-open-data" in payload["matrix"]["corporate-filings"]["BR"]
+    assert "aikstockdata" in payload["matrix"]["equities"]["KR"]
+    assert "j-quants" in payload["matrix"]["equities"]["JP"]
 
     # Discovery endpoints include /coverage
     assert b"/coverage" in client.get("/llms.txt").data
     assert b"/coverage" in client.get("/sitemap.xml").data
     assert "/coverage.json" in client.get("/openapi.json").get_json()["paths"]
+
+
+def test_index_slim_payload_and_gzip(client):
+    import gzip
+
+    r = client.get("/")
+    assert r.status_code == 200
+    assert len(r.data) < 350_000, f"Expected slimmed / < 350 KB, got {len(r.data):,} bytes"
+
+    r_gz = client.get("/", headers={"Accept-Encoding": "gzip"})
+    assert r_gz.status_code == 200
+    assert r_gz.headers.get("Content-Encoding") == "gzip"
+    assert len(r_gz.data) < 65_000, f"Expected gzipped / < 65 KB, got {len(r_gz.data):,} bytes"
+    assert len(r_gz.data) < len(r.data)
+    decompressed = gzip.decompress(r_gz.data)
+    assert b"Data Catalog for Finance" in decompressed
+
+
+def test_shared_navbar_and_theme_toggle_across_pages(client):
+    for path in ("/", "/routing", "/coverage", "/recipes", "/concepts", "/tutorials", "/crosswalks", "/status", "/suggest", "/mcp", "/topics/equities", "/sources/sec-edgar"):
+        r = client.get(path)
+        assert r.status_code == 200, f"Non-200 on {path}: {r.status_code}"
+        assert b'href="/routing"' in r.data
+        assert b'href="/coverage"' in r.data
+        assert b'href="/suggest"' in r.data
+        assert b'id="theme-toggle-btn"' in r.data
+        assert b'id="open-cmdk-btn"' in r.data
+        assert b'/static/app.js' in r.data
+
+
+def test_routing_matrix_endpoints(client):
+    r_html = client.get("/routing")
+    assert r_html.status_code == 200
+    assert b"Quick-Routing Decision Matrix" in r_html.data
+    assert b'id="rt-tbody"' in r_html.data
+
+    r_json = client.get("/routing.json")
+    assert r_json.status_code == 200
+    assert len(r_json.get_json()["routing"]) >= 40
+
+    r_md = client.get("/routing.md")
+    assert r_md.status_code == 200
+    assert "text/markdown" in r_md.content_type
+    assert b"Agent Quick-Routing Decision Matrix" in r_md.data
+
+    r_neg = client.get("/routing", headers={"Accept": "application/json"})
+    assert r_neg.status_code == 200
+    assert "routing" in r_neg.get_json()
+
+
+def test_topic_html_pages_and_jsonld(client):
+    r = client.get("/topics/corporate-filings")
+    assert r.status_code == 200
+    assert "text/html" in r.content_type
+    assert b"application/ld+json" in r.data
+    assert b"SEC EDGAR" in r.data
+    assert client.get("/topics/does-not-exist").status_code == 404
+
+
+def test_source_enhancements_alternatives_curl_bibtex(client):
+    r_yf = client.get("/sources/yahoo-finance")
+    assert r_yf.status_code == 200
+    assert b"application/ld+json" in r_yf.data
+    assert b'property="og:image"' in r_yf.data
+    assert b"Alternatives &amp; similar sources" in r_yf.data
+    assert b"Auto-generated citation" in r_yf.data
+    assert b"Academic citation (BibTeX)" in r_yf.data
+    assert b"Connected MCP servers" in r_yf.data
+
+    r_sec = client.get("/sources/sec-edgar")
+    assert r_sec.status_code == 200
+    assert b"data-lang=\"curl\"" in r_sec.data
+    assert b"Preview sample" in r_sec.data
+    assert b"Related identifier crosswalks" in r_sec.data
+
+
+def test_api_search_index_and_stack(client):
+    r_idx = client.get("/api/search-index.json")
+    assert r_idx.status_code == 200
+    idx = r_idx.get_json()
+    assert len(idx["sources"]) >= 100
+    assert len(idx["topics"]) >= 9
+    assert len(idx["recipes"]) >= 9
+    assert len(idx["routing"]) >= 40
+
+    r_stack = client.get("/api/stack?ids=sec-edgar,fred,eodhd")
+    assert r_stack.status_code == 200
+    st = r_stack.get_json()
+    assert st["count"] == 3
+    assert "@misc{" in st["combined_bibtex"] or "@article{" in st["combined_bibtex"]
+    cfgs = st["mcp_configs"]
+    assert "claude_desktop" in cfgs and "cursor" in cfgs and "vscode" in cfgs and "claude_code" in cfgs
+    # Verify remote HTTP MCP servers produce structured url entries, never {"note": ...}
+    for srv_key, srv_cfg in cfgs["claude_desktop"]["mcpServers"].items():
+        assert "note" not in srv_cfg, f"Unexpected fallback note for MCP server {srv_key}: {srv_cfg}"
+
+
+def test_api_preview_safety_and_mock(client, monkeypatch):
+    import io
+    import urllib.request
+
+    assert client.get("/api/preview?source_id=nonexistent&endpoint_idx=0").status_code == 404
+    # Paid/freemium sources must be rejected
+    assert client.get("/api/preview?source_id=alpha-vantage&endpoint_idx=0").status_code == 400
+    # Binary/archive endpoints must be rejected
+    sec = client.get("/sources/sec-edgar.json").get_json()
+    zip_idx = next(i for i, ep in enumerate(sec["endpoints"]) if ep["url"].endswith(".zip"))
+    assert client.get(f"/api/preview?source_id=sec-edgar&endpoint_idx={zip_idx}").status_code == 400
+
+    class DummyResp:
+        status = 200
+        headers = {"Content-Type": "application/json"}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, n=-1):
+            return b'{"hello": "world"}'[:n]
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout=8: DummyResp())
+    r_ok = client.get("/api/preview?source_id=ny-fed-markets&endpoint_idx=0")
+    assert r_ok.status_code == 200
+    data = r_ok.get_json()
+    assert data["ok"] is True
+    assert data["status_code"] == 200
+    assert data["format"] == "json"
+    assert '"hello": "world"' in data["preview"]
+
+
+def test_mcp_server_endpoint(client):
+    r_html = client.get("/mcp")
+    assert r_html.status_code == 200
+    assert b"Catalog MCP Server" in r_html.data
+
+    r_info = client.get("/mcp", headers={"Accept": "application/json"})
+    assert r_info.status_code == 200
+    assert "search_sources" in r_info.get_json()["tools"]
+
+    r_init = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+    assert r_init.status_code == 200
+    assert r_init.get_json()["result"]["serverInfo"]["name"] == "catalog-finance"
+
+    r_notif = client.post("/mcp", json={"jsonrpc": "2.0", "method": "notifications/initialized"})
+    assert r_notif.status_code == 202
+
+    r_ping = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "ping"})
+    assert r_ping.status_code == 200
+    assert r_ping.get_json()["result"] == {}
+
+    r_tools = client.post("/mcp", json={"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
+    tool_names = {t["name"] for t in r_tools.get_json()["result"]["tools"]}
+    assert tool_names == {
+        "search_sources",
+        "get_source",
+        "recommend_data_stack",
+        "find_crosswalk",
+        "get_recipe",
+        "generate_mcp_config",
+    }
+
+    for tid, tool, args in [
+        (4, "search_sources", {"region": "BR", "limit": 3}),
+        (5, "get_source", {"source_id": "sec-edgar"}),
+        (6, "recommend_data_stack", {"goal": "Brazilian event study"}),
+        (7, "find_crosswalk", {"region": "US", "from_id": "ticker"}),
+        (8, "get_recipe", {"slug": "us-corporate-bond-spreads"}),
+        (9, "generate_mcp_config", {"region": "BR", "client": "cursor"}),
+    ]:
+        r_call = client.post("/mcp", json={"jsonrpc": "2.0", "id": tid, "method": "tools/call", "params": {"name": tool, "arguments": args}})
+        assert r_call.status_code == 200
+        assert r_call.get_json()["result"]["isError"] is False
+
+    r_res = client.post("/mcp", json={"jsonrpc": "2.0", "id": 10, "method": "resources/list"})
+    assert r_res.status_code == 200
+    assert any(res["uri"] == "catalog://llms.txt" for res in r_res.get_json()["result"]["resources"])
+
+    r_read = client.post("/mcp", json={"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": {"uri": "catalog://routing"}})
+    assert r_read.status_code == 200
+    assert "Quick-Routing" in r_read.get_json()["result"]["contents"][0]["text"]
+
+    r_bad = client.post("/mcp", json={"jsonrpc": "2.0", "id": 12, "method": "unknown/method"})
+    assert r_bad.get_json()["error"]["code"] == -32601
+
+
+def test_suggest_feed_sitemap_and_og_image(client):
+    r_sug = client.get("/suggest")
+    assert r_sug.status_code == 200
+    assert b"Generated YAML Entry" in r_sug.data
+
+    r_feed = client.get("/feed.xml")
+    assert r_feed.status_code == 200
+    assert "atom+xml" in r_feed.content_type
+    assert b"<feed" in r_feed.data and b"<entry>" in r_feed.data
+
+    r_sm = client.get("/sitemap.xml")
+    assert b"/topics/equities" in r_sm.data
+    assert b"/routing" in r_sm.data
+    assert b"/suggest" in r_sm.data
+    assert b"/mcp" in r_sm.data
+
+    r_og = client.get("/static/og-image.png")
+    assert r_og.status_code == 200
+    assert "image/png" in r_og.content_type
+    assert len(r_og.data) > 5000
+
+    # Verify all 9 recipes including the 4 new ones render on /recipes
+    r_rec = client.get("/recipes")
+    for slug in (
+        "us-corporate-bond-spreads",
+        "us-brazil-bank-balance-sheets",
+        "macro-policy-uncertainty-volatility",
+        "eu-esef-xbrl-filings",
+    ):
+        assert slug.encode() in r_rec.data

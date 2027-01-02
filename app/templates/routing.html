@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% set og_title = 'Quick-Routing Decision Matrix · ' ~ catalog.meta.title %}
+{% set og_description = '46-row empirical finance cheat sheet mapping research tasks to the best public dataset, Python package, R package, and MCP server.' %}
+{% block title %}Quick-Routing Decision Matrix · {{ catalog.meta.title }}{% endblock %}
+{% block description %}Searchable decision matrix mapping financial and economic data needs to the best public sources across Python, R, and MCP.{% endblock %}
+{% block extra_head %}
+  <link rel="alternate" type="application/json" href="/routing.json" title="Quick-Routing Matrix (JSON)" />
+  <link rel="alternate" type="text/markdown" href="/routing.md" title="Quick-Routing Matrix (Markdown)" />
+{% endblock %}
+
+{% block content %}
+  <main class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>Quick-Routing Decision Matrix</h1>
+        <p style="margin:0.4rem 0 0;font-size:var(--text-sm);color:var(--muted);max-width:68ch">
+          One-lookup cheat sheet mapping {{ catalog.routing|length }} common research and engineering tasks to the best public source, R package, Python library, and MCP server.
+        </p>
+      </div>
+      <div class="topic-links">
+        <a href="/routing.md">.md</a>
+        <a href="/routing.json">.json</a>
+      </div>
+    </div>
+
+    <div class="filters-bar" style="margin-bottom:1.1rem">
+      <div class="filter-group" style="flex:1">
+        <input id="rt-search" type="search" placeholder="Filter tasks, sources, or packages (e.g., yield curve, CVM, SEC, options, MCP)..." style="flex:1 1 280px;padding:0.44rem 0.72rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:var(--sans);font-size:var(--text-sm)" />
+        <select id="rt-region" class="filter-select" aria-label="Filter by region">
+          <option value="">All regions</option>
+          {% for reg in catalog_regions %}
+          <option value="{{ reg }}">{{ region_labels.get(reg, reg) }}</option>
+          {% endfor %}
+        </select>
+        <select id="rt-eco" class="filter-select" aria-label="Filter by ecosystem">
+          <option value="">Any tool</option>
+          <option value="python">Has Python</option>
+          <option value="r">Has R</option>
+          <option value="mcp">Has MCP</option>
+        </select>
+      </div>
+      <span id="rt-count" style="font-size:var(--text-sm);color:var(--muted)">{{ catalog.routing|length }} rows</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>What You Need</th>
+            <th>Best Public Source</th>
+            <th>Region</th>
+            <th>Auth</th>
+            <th>R</th>
+            <th>Python</th>
+            <th>MCP</th>
+          </tr>
+        </thead>
+        <tbody id="rt-tbody">
+          {% for row in catalog.routing %}
+          <tr
+            data-rt-region="{{ row.region|upper }}"
+            data-rt-r="{{ '1' if row.r and row.r != '—' else '' }}"
+            data-rt-py="{{ '1' if row.python and row.python != '—' else '' }}"
+            data-rt-mcp="{{ '1' if row.mcp and row.mcp != '—' else '' }}"
+            data-rt-hay="{{ (row.need ~ ' ' ~ row.source ~ ' ' ~ row.region ~ ' ' ~ row.auth ~ ' ' ~ row.r ~ ' ' ~ row.python ~ ' ' ~ row.mcp)|lower }}">
+            <td><strong>{{ row.need }}</strong></td>
+            <td><a href="/?browse=1&q={{ row.source.split('(')[0].split('/')[0]|trim|urlencode }}">{{ row.source }}</a></td>
+            <td><code>{{ row.region }}</code></td>
+            <td><code>{{ row.auth }}</code></td>
+            <td>{{ row.r }}</td>
+            <td>{{ row.python }}</td>
+            <td>{{ row.mcp }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% include "_footer.html" %}
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      const qEl = document.getElementById("rt-search");
+      const rEl = document.getElementById("rt-region");
+      const eEl = document.getElementById("rt-eco");
+      const countEl = document.getElementById("rt-count");
+      const rows = Array.from(document.querySelectorAll("#rt-tbody tr"));
+      const initQ = new URLSearchParams(window.location.search).get("q");
+      if (initQ) qEl.value = initQ;
+      function apply() {
+        const q = qEl.value.trim().toLowerCase();
+        const reg = rEl.value;
+        const eco = eEl.value;
+        let vis = 0;
+        for (const tr of rows) {
+          const okQ = !q || tr.dataset.rtHay.includes(q);
+          const okR = !reg || tr.dataset.rtRegion.includes(reg);
+          const okE = !eco || (eco === "r" ? tr.dataset.rtR : eco === "python" ? tr.dataset.rtPy : tr.dataset.rtMcp);
+          const show = okQ && okR && okE;
+          tr.hidden = !show;
+          if (show) vis++;
+        }
+        countEl.textContent = `${vis} ${vis === 1 ? "row" : "rows"}`;
+      }
+      qEl.addEventListener("input", apply);
+      rEl.addEventListener("change", apply);
+      eEl.addEventListener("change", apply);
+      apply();
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b110f" />
+      <stop offset="55%" stop-color="#0f1d18" />
+      <stop offset="100%" stop-color="#0b110f" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34b88d" />
+      <stop offset="100%" stop-color="#0c5e4a" />
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#1e2f28" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <rect width="1200" height="630" fill="url(#grid)" opacity="0.55" />
+  <rect x="0" y="0" width="1200" height="8" fill="url(#accentGrad)" />
+
+  <!-- Decorative financial ledger chart on right -->
+  <g transform="translate(830, 140)" opacity="0.9">
+    <rect x="0" y="0" width="300" height="340" rx="16" fill="#111a17" stroke="#24332d" stroke-width="2" />
+    <text x="24" y="42" fill="#98aaa2" font-family="Inter, sans-serif" font-size="14" font-weight="600" letter-spacing="1.2">COVERAGE INDEX</text>
+    <rect x="28" y="210" width="34" height="90" rx="5" fill="#1b4d3e" />
+    <rect x="78" y="170" width="34" height="130" rx="5" fill="#1f634f" />
+    <rect x="128" y="135" width="34" height="165" rx="5" fill="#0c5e4a" />
+    <rect x="178" y="95" width="34" height="205" rx="5" fill="#238e6d" />
+    <rect x="228" y="65" width="34" height="235" rx="5" fill="#34b88d" />
+    <path d="M 45 190 L 95 152 L 145 118 L 195 78 L 245 48" fill="none" stroke="#52cea5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="245" cy="48" r="6" fill="#52cea5" />
+    <line x1="24" y1="308" x2="276" y2="308" stroke="#354a42" stroke-width="1.5" />
+  </g>
+
+  <!-- Main copy -->
+  <g transform="translate(76, 155)">
+    <rect x="0" y="0" width="248" height="38" rx="19" fill="#122d24" stroke="#34b88d" stroke-width="1.2" />
+    <text x="20" y="24" fill="#52cea5" font-family="JetBrains Mono, monospace" font-size="15" font-weight="500">CATALOG · API · MCP</text>
+
+    <text x="0" y="118" fill="#e9efec" font-family="Inter, system-ui, sans-serif" font-size="62" font-weight="700" letter-spacing="-1.8">Data Catalog</text>
+    <text x="0" y="186" fill="#e9efec" font-family="Inter, system-ui, sans-serif" font-size="62" font-weight="700" letter-spacing="-1.8">for Finance</text>
+
+    <text x="0" y="244" fill="#98aaa2" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="400">100+ public financial &amp; economic datasets</text>
+    <text x="0" y="280" fill="#98aaa2" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="400">Global &amp; Brazil · Python · R · MCP · AI-ready</text>
+
+    <g transform="translate(0, 326)">
+      <text x="0" y="0" fill="#34b88d" font-family="JetBrains Mono, monospace" font-size="17">/llms.txt</text>
+      <text x="128" y="0" fill="#354a42" font-family="Inter, sans-serif" font-size="17">·</text>
+      <text x="150" y="0" fill="#34b88d" font-family="JetBrains Mono, monospace" font-size="17">/mcp</text>
+      <text x="220" y="0" fill="#354a42" font-family="Inter, sans-serif" font-size="17">·</text>
+      <text x="242" y="0" fill="#34b88d" font-family="JetBrains Mono, monospace" font-size="17">/catalog.json</text>
+      <text x="415" y="0" fill="#354a42" font-family="Inter, sans-serif" font-size="17">·</text>
+      <text x="437" y="0" fill="#34b88d" font-family="JetBrains Mono, monospace" font-size="17">/recipes</text>
+    </g>
+  </g>
+
+  <text x="76" y="576" fill="#70847b" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="500">Maintained by Marcelo S. Perlin · msperlin.com</text>
+</svg>

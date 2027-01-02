@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-28T19:38:03Z",
+  "checked_at": "2027-01-02T12:36:33Z",
   "sources": {
     "yahoo-finance": {
       "ok": true,
@@ -32,14 +32,14 @@
       "detail": "OK   200"
     },
     "brapi": {
-      "ok": false,
-      "state": "notice",
-      "category": "auth_required",
-      "category_label": "Auth required",
-      "category_hint": "Endpoint is reachable and requires an API key or credentials (HTTP 401).",
-      "http_status": 401,
-      "url": "https://brapi.dev/api/quote/{ticker}?token={KEY}",
-      "detail": "FAIL 401"
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://brapi.dev/docs",
+      "detail": "OK   200"
     },
     "economatica": {
       "ok": true,
@@ -58,7 +58,7 @@
       "category_label": "Healthy",
       "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
       "http_status": 200,
-      "url": "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED&symbol=IBM&apikey={KEY}",
+      "url": "https://www.alphavantage.co/documentation/",
       "detail": "OK   200"
     },
     "eodhd": {
@@ -72,14 +72,74 @@
       "detail": "OK   200"
     },
     "massive-polygon": {
-      "ok": false,
-      "state": "notice",
-      "category": "auth_required",
-      "category_label": "Auth required",
-      "category_hint": "Endpoint is reachable and requires an API key or credentials (HTTP 401).",
-      "http_status": 401,
-      "url": "https://api.polygon.io/v2/aggs/ticker/{ticker}/range/1/day/{from}/{to}?apiKey={KEY}",
-      "detail": "FAIL 401"
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://massive.com/",
+      "detail": "OK   200"
+    },
+    "aikstockdata": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://aikstockdata.com",
+      "detail": "OK   200"
+    },
+    "finra-market-data": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://developer.finra.org/",
+      "detail": "OK   200"
+    },
+    "tiingo": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.tiingo.com/",
+      "detail": "OK   200"
+    },
+    "twelve-data": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://twelvedata.com/",
+      "detail": "OK   200"
+    },
+    "j-quants": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://jpx.gitbook.io/j-quants-en",
+      "detail": "OK   200"
+    },
+    "alpaca-market-data": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://docs.alpaca.markets/docs/about-market-data-api",
+      "detail": "OK   200"
     },
     "sec-edgar": {
       "ok": true,
@@ -122,14 +182,14 @@
       "detail": "OK   200"
     },
     "bcb-ifdata": {
-      "ok": true,
-      "state": "ok",
-      "category": "healthy",
-      "category_label": "Healthy",
-      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
-      "http_status": 200,
+      "ok": false,
+      "state": "notice",
+      "category": "access_restricted",
+      "category_label": "Access restricted",
+      "category_hint": "Server responded with HTTP 403 (bot protection or restricted access).",
+      "http_status": 403,
       "url": "https://www3.bcb.gov.br/ifdata/",
-      "detail": "OK   200"
+      "detail": "FAIL 403"
     },
     "rfb-cnpj": {
       "ok": true,
@@ -149,6 +209,56 @@
       "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
       "http_status": 200,
       "url": "https://github.com/matthiasgomolka/simfinapi",
+      "detail": "OK   200"
+    },
+    "fdic-bankfind": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://banks.data.fdic.gov/docs/",
+      "detail": "OK   200"
+    },
+    "esef-xbrl-filings": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.esma.europa.eu/issuer-disclosure/electronic-reporting",
+      "detail": "OK   200"
+    },
+    "uk-companies-house": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://developer.company-information.service.gov.uk/",
+      "detail": "OK   200"
+    },
+    "japan-edinet": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://disclosure2.edinet-fsa.go.jp/",
+      "detail": "OK   200"
+    },
+    "susep-open-data": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.gov.br/susep/pt-br/central-de-conteudos/dados-estatisticos",
       "detail": "OK   200"
     },
     "tesouro-direto-anbima": {
@@ -182,14 +292,54 @@
       "detail": "OK   200"
     },
     "bis-ecb-sdmx": {
-      "ok": false,
-      "state": "issue",
-      "category": "server_error",
-      "category_label": "Server error (5xx)",
-      "category_hint": "Remote server returned a 5xx error.",
-      "http_status": 503,
-      "url": "https://stats.bis.org/api/v2/data/dataflow/BIS/{flow}/...",
-      "detail": "FAIL 503"
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?lastNObs=1&format=csvdata",
+      "detail": "OK   200"
+    },
+    "open-bond-asset-pricing": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://openbondassetpricing.com/",
+      "detail": "OK   200"
+    },
+    "fed-gsw-yield-curves": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.federalreserve.gov/data/nominal-yield-curve.htm",
+      "detail": "OK   200"
+    },
+    "anbima-data-api": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://developers.anbima.com.br/",
+      "detail": "OK   200"
+    },
+    "bank-of-canada-valet": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.bankofcanada.ca/valet/docs",
+      "detail": "OK   200"
     },
     "bcb-sgs-olinda": {
       "ok": true,
@@ -232,14 +382,74 @@
       "detail": "OK   200"
     },
     "us-bls": {
-      "ok": false,
-      "state": "notice",
-      "category": "params_required",
-      "category_label": "Params / POST required",
-      "category_hint": "API endpoint responded cleanly, requiring query parameters or a POST request.",
-      "http_status": 415,
-      "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
-      "detail": "FAIL 415"
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.bls.gov/developers/",
+      "detail": "OK   200"
+    },
+    "dbnomics": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://db.nomics.world/",
+      "detail": "OK   200"
+    },
+    "eurostat": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://ec.europa.eu/eurostat/web/main/data/database",
+      "detail": "OK   200"
+    },
+    "us-bea": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://apps.bea.gov/api/signup/",
+      "detail": "OK   200"
+    },
+    "philly-fed-rtdsm-spf": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists",
+      "detail": "OK   200"
+    },
+    "tesouro-siconfi": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://apidatalake.tesouro.gov.br/docs/siconfi/",
+      "detail": "OK   200"
+    },
+    "base-dos-dados": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://basedosdados.org/",
+      "detail": "OK   200"
     },
     "cvm-funds-fiis": {
       "ok": true,
@@ -261,6 +471,66 @@
       "url": "https://www.sec.gov/data-research/sec-markets-data/",
       "detail": "OK   200"
     },
+    "ofr-monitors": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.financialresearch.gov/data/",
+      "detail": "OK   200"
+    },
+    "sec-form-adv-iapd": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://adviserinfo.sec.gov/",
+      "detail": "OK   200"
+    },
+    "fed-z1-financial-accounts": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.federalreserve.gov/releases/z1/",
+      "detail": "OK   200"
+    },
+    "ftse-nareit-reits": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.reit.com/data-research/reit-indexes/ftse-nareit-us-real-estate-index-historical-values-returns",
+      "detail": "OK   200"
+    },
+    "ici-fund-flows": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://github.com/datasets/investor-flow-of-funds-us",
+      "detail": "OK   200"
+    },
+    "previc-open-data": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://dados.gov.br/dados/organizacoes/visualizar/superintendencia-nacional-de-previdencia-complementar-previc",
+      "detail": "OK   200"
+    },
     "cboe-volatility": {
       "ok": true,
       "state": "ok",
@@ -272,14 +542,24 @@
       "detail": "OK   200"
     },
     "cftc-cot": {
-      "ok": false,
-      "state": "notice",
-      "category": "params_required",
-      "category_label": "Params / POST required",
-      "category_hint": "API endpoint responded cleanly, requiring query parameters or a POST request.",
-      "http_status": 400,
-      "url": "https://publicreporting.cftc.gov/resource/",
-      "detail": "FAIL 400"
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+      "detail": "OK   200"
+    },
+    "b3-futures": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.b3.com.br/en_us/market-data-and-indices/data-services/market-data/historical-data/",
+      "detail": "OK   200"
     },
     "world-bank-pink-sheet-eia": {
       "ok": true,
@@ -289,6 +569,46 @@
       "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
       "http_status": 200,
       "url": "https://www.worldbank.org/en/research/commodity-markets",
+      "detail": "OK   200"
+    },
+    "usda-nass-quickstats": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://catalog.data.gov/dataset/quick-stats-agricultural-database-api",
+      "detail": "OK   200"
+    },
+    "fao-food-price-index": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.fao.org/worldfoodsituation/foodpricesindex/en/",
+      "detail": "OK   200"
+    },
+    "brazil-energy-open-data": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://dadosabertos.ccee.org.br/",
+      "detail": "OK   200"
+    },
+    "entsoe-transparency": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://transparency.entsoe.eu/",
       "detail": "OK   200"
     },
     "ken-french": {
@@ -351,6 +671,76 @@
       "url": "https://shillerdata.com/",
       "detail": "OK   200"
     },
+    "global-q-factors": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://global-q.org/factors.html",
+      "detail": "OK   200"
+    },
+    "epu-gpr-uncertainty": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.policyuncertainty.com/",
+      "detail": "OK   200"
+    },
+    "loughran-mcdonald-sraf": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://sraf.nd.edu/",
+      "detail": "OK   200"
+    },
+    "jst-macrohistory": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.macrohistory.net/database/",
+      "detail": "OK   200"
+    },
+    "hoberg-phillips-tnic": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://hobergphillips.tuck.dartmouth.edu/",
+      "detail": "OK   200"
+    },
+    "jay-ritter-ipo": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://site.warrington.ufl.edu/ritter/ipo-data/",
+      "detail": "OK   200"
+    },
+    "nyu-vlab-hkm": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://vlab.stern.nyu.edu/srisk",
+      "detail": "OK   200"
+    },
     "binance-vision": {
       "ok": true,
       "state": "ok",
@@ -379,6 +769,46 @@
       "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
       "http_status": 200,
       "url": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=PriceUSD&frequency=1d",
+      "detail": "OK   200"
+    },
+    "feel-cash": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://feel.cash/tokenized-stock-prices/methodology",
+      "detail": "OK   200"
+    },
+    "deribit-public-api": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://docs.deribit.com/",
+      "detail": "OK   200"
+    },
+    "hyperliquid-api": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api",
+      "detail": "OK   200"
+    },
+    "dune-analytics": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://docs.dune.com/api-reference/overview/introduction",
       "detail": "OK   200"
     },
     "entity-identifier-crosswalk": {
@@ -412,14 +842,24 @@
       "detail": "OK   200"
     },
     "gdelt": {
-      "ok": false,
-      "state": "notice",
-      "category": "rate_limited",
-      "category_label": "Rate limited",
-      "category_hint": "Endpoint is reachable but rate-limited the automated check (HTTP 429).",
-      "http_status": 429,
-      "url": "https://api.gdeltproject.org/api/v2/doc/doc",
-      "detail": "FAIL 429"
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.gdeltproject.org/",
+      "detail": "OK   200"
+    },
+    "tradinglookup": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://tradinglookup.com/data/",
+      "detail": "OK   200"
     },
     "quartr-api": {
       "ok": true,
@@ -479,6 +919,86 @@
       "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
       "http_status": 200,
       "url": "https://databento.com",
+      "detail": "OK   200"
+    },
+    "gribstream": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://gribstream.com/",
+      "detail": "OK   200"
+    },
+    "prediction-markets-polymarket-kalshi": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://github.com/Polymarket/py-clob-client",
+      "detail": "OK   200"
+    },
+    "climate-trace": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://climatetrace.org/",
+      "detail": "OK   200"
+    },
+    "opensanctions": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://www.opensanctions.org/",
+      "detail": "OK   200"
+    },
+    "us-lda-usaspending": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://api.usaspending.gov/",
+      "detail": "OK   200"
+    },
+    "cgu-portal-transparencia": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://api.portaldatransparencia.gov.br/swagger-ui/index.html",
+      "detail": "OK   200"
+    },
+    "indeed-hiring-lab": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://github.com/hiring-lab/data",
+      "detail": "OK   200"
+    },
+    "uspto-patentsview": {
+      "ok": true,
+      "state": "ok",
+      "category": "healthy",
+      "category_label": "Healthy",
+      "category_hint": "Endpoint responded with HTTP 2xx/3xx.",
+      "http_status": 200,
+      "url": "https://patentsview.org/apis/api-endpoints",
       "detail": "OK   200"
     }
   },
@@ -766,6 +1286,115 @@
         "ravenpack-analytics": "ok",
         "sp-capital-iq-transcripts": "ok",
         "databento": "ok"
+      }
+    },
+    {
+      "checked_at": "2027-01-02T12:36:33Z",
+      "total": 100,
+      "healthy": 97,
+      "notices": 3,
+      "issues": 0,
+      "sources": {
+        "yahoo-finance": "ok",
+        "b3-market-data": "ok",
+        "sec-index-composition": "ok",
+        "brapi": "ok",
+        "economatica": "ok",
+        "alpha-vantage": "ok",
+        "eodhd": "ok",
+        "massive-polygon": "ok",
+        "aikstockdata": "ok",
+        "finra-market-data": "ok",
+        "tiingo": "ok",
+        "twelve-data": "ok",
+        "j-quants": "ok",
+        "alpaca-market-data": "ok",
+        "sec-edgar": "ok",
+        "sec-events-governance-ownership": "ok",
+        "sec-capital-raising-private-markets": "ok",
+        "cvm-open-data": "ok",
+        "bcb-ifdata": "notice",
+        "rfb-cnpj": "ok",
+        "simfin": "ok",
+        "fdic-bankfind": "ok",
+        "esef-xbrl-filings": "ok",
+        "uk-companies-house": "ok",
+        "japan-edinet": "ok",
+        "susep-open-data": "ok",
+        "tesouro-direto-anbima": "ok",
+        "us-treasury-fiscal-data": "ok",
+        "ny-fed-markets": "ok",
+        "bis-ecb-sdmx": "ok",
+        "open-bond-asset-pricing": "ok",
+        "fed-gsw-yield-curves": "ok",
+        "anbima-data-api": "ok",
+        "bank-of-canada-valet": "ok",
+        "bcb-sgs-olinda": "ok",
+        "fred": "ok",
+        "ipea-ibge-sidra": "ok",
+        "world-bank-imf-oecd": "ok",
+        "us-bls": "ok",
+        "dbnomics": "ok",
+        "eurostat": "ok",
+        "us-bea": "ok",
+        "philly-fed-rtdsm-spf": "ok",
+        "tesouro-siconfi": "ok",
+        "base-dos-dados": "ok",
+        "cvm-funds-fiis": "ok",
+        "sec-13f-nport": "ok",
+        "ofr-monitors": "ok",
+        "sec-form-adv-iapd": "ok",
+        "fed-z1-financial-accounts": "ok",
+        "ftse-nareit-reits": "ok",
+        "ici-fund-flows": "ok",
+        "previc-open-data": "ok",
+        "cboe-volatility": "ok",
+        "cftc-cot": "ok",
+        "b3-futures": "ok",
+        "world-bank-pink-sheet-eia": "ok",
+        "usda-nass-quickstats": "ok",
+        "fao-food-price-index": "ok",
+        "brazil-energy-open-data": "ok",
+        "entsoe-transparency": "ok",
+        "ken-french": "ok",
+        "nefin-usp": "ok",
+        "aqr-datasets": "ok",
+        "open-asset-pricing": "ok",
+        "jkp-factors": "ok",
+        "shiller-damodaran-goyal": "ok",
+        "global-q-factors": "ok",
+        "epu-gpr-uncertainty": "ok",
+        "loughran-mcdonald-sraf": "ok",
+        "jst-macrohistory": "ok",
+        "hoberg-phillips-tnic": "ok",
+        "jay-ritter-ipo": "ok",
+        "nyu-vlab-hkm": "ok",
+        "binance-vision": "ok",
+        "defillama": "ok",
+        "coinmetrics-coingecko": "ok",
+        "feel-cash": "ok",
+        "deribit-public-api": "ok",
+        "hyperliquid-api": "ok",
+        "dune-analytics": "ok",
+        "entity-identifier-crosswalk": "ok",
+        "openfigi": "notice",
+        "gleif-lei": "ok",
+        "gdelt": "ok",
+        "tradinglookup": "ok",
+        "quartr-api": "ok",
+        "earningscall-api": "ok",
+        "fmp-transcripts-alt": "notice",
+        "ravenpack-analytics": "ok",
+        "sp-capital-iq-transcripts": "ok",
+        "databento": "ok",
+        "gribstream": "ok",
+        "prediction-markets-polymarket-kalshi": "ok",
+        "climate-trace": "ok",
+        "opensanctions": "ok",
+        "us-lda-usaspending": "ok",
+        "cgu-portal-transparencia": "ok",
+        "indeed-hiring-lab": "ok",
+        "uspto-patentsview": "ok"
       }
     }
   ]

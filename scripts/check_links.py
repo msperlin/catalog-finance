@@ -179,34 +179,57 @@ def _load_existing_history(status_path: Path) -> list[dict[str, object]]:
     return []
 
 
+def _pick_source_check_url(src) -> str:
+    """Select the best URL to check for a source: health_check_url > portal_url > concrete endpoint."""
+    if getattr(src, "health_check_url", ""):
+        return src.health_check_url
+    if src.portal_url:
+        return src.portal_url
+    for ep in src.endpoints:
+        if ep.url and "{" not in ep.url and "}" not in ep.url and "..." not in ep.url:
+            return ep.url
+    return src.endpoints[0].url if src.endpoints else ""
+
+
 def write_source_status(url_results: dict[str, tuple[bool, str]]) -> None:
     """Write per-source health status and rolling check history to data/status.json."""
     sys.path.insert(0, str(ROOT_DIR))
     from app.loader import classify_status, load_catalog
 
     catalog = load_catalog()
-    sources_status: dict[str, dict[str, object]] = {}
+    source_urls: list[tuple[object, str]] = []
+    missing: dict[str, str] = {}
     for topic in catalog.topics:
         for src in topic.sources:
-            url = src.portal_url or (src.endpoints[0].url if src.endpoints else "")
+            url = _pick_source_check_url(src)
             if not url:
                 continue
-            if url in url_results:
-                ok, msg = url_results[url]
-            else:
-                ok, msg = check_url(src.name, url)
-            detail = msg.split("|")[0].strip()
-            classified = classify_status(ok, detail, url)
-            sources_status[src.id] = {
-                "ok": ok,
-                "state": classified["state"],
-                "category": classified["category"],
-                "category_label": classified["category_label"],
-                "category_hint": classified["category_hint"],
-                "http_status": classified["http_status"],
-                "url": url,
-                "detail": detail,
-            }
+            source_urls.append((src, url))
+            if url not in url_results and url not in missing:
+                missing[url] = src.name
+
+    if missing:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futures = {pool.submit(check_url, name, url): url for url, name in missing.items()}
+            for fut in as_completed(futures):
+                url = futures[fut]
+                url_results[url] = fut.result()
+
+    sources_status: dict[str, dict[str, object]] = {}
+    for src, url in source_urls:
+        ok, msg = url_results[url]
+        detail = msg.split("|")[0].strip()
+        classified = classify_status(ok, detail, url)
+        sources_status[src.id] = {
+            "ok": ok,
+            "state": classified["state"],
+            "category": classified["category"],
+            "category_label": classified["category_label"],
+            "category_hint": classified["category_hint"],
+            "http_status": classified["http_status"],
+            "url": url,
+            "detail": detail,
+        }
 
     checked_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     compact_sources = {k: str(v["state"]) for k, v in sources_status.items()}

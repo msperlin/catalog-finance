@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% set og_title = 'Suggest a Data Source · ' ~ catalog.meta.title %}
+{% set og_description = 'Generate a schema-valid YAML entry for Data Catalog for Finance and open a pre-filled GitHub issue or pull request.' %}
+{% block title %}Suggest a Data Source · {{ catalog.meta.title }}{% endblock %}
+{% block description %}Interactive YAML generator for contributing new financial or economic data sources to Data Catalog for Finance.{% endblock %}
+
+{% block content %}
+  <main class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>Suggest a Data Source</h1>
+        <p style="margin:0.4rem 0 0;font-size:var(--text-sm);color:var(--muted);max-width:68ch">
+          Fill out the fields below to generate a schema-valid YAML entry for <code>data/topics/*.yaml</code>. Copy it for a PR or open a pre-filled GitHub issue in one click.
+        </p>
+      </div>
+      <div class="topic-links">
+        <a href="{{ catalog.meta.repo_url }}/issues/new?template=new-source.yml" target="_blank" rel="noopener">GitHub Form &rarr;</a>
+      </div>
+    </div>
+
+    <div class="suggest-grid">
+      <section class="sheet">
+        <h2>Source Metadata</h2>
+        <form id="suggest-form">
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="sf-name">Source Name *</label>
+              <input id="sf-name" type="text" placeholder="e.g. Bank of Canada Valet API" required />
+            </div>
+            <div class="form-field">
+              <label for="sf-id">Slug ID (auto-generated)</label>
+              <input id="sf-id" type="text" placeholder="e.g. bank-of-canada-valet" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="sf-topic">Topic Category</label>
+              <select id="sf-topic">
+                {% for t in catalog.topics %}
+                <option value="{{ '%02d'|format(t.order) }}-{{ t.slug }}">{{ t.order }}. {{ t.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="sf-auth">Authentication / Pricing</label>
+              <select id="sf-auth">
+                <option value="no-auth">no-auth</option>
+                <option value="user-agent">user-agent</option>
+                <option value="free-key">free-key</option>
+                <option value="freemium">freemium</option>
+                <option value="paid">paid</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Regions</label>
+            <div class="checkbox-row">
+              {% for reg in catalog_regions %}
+              <label><input type="checkbox" name="sf-region" value="{{ reg }}" {% if reg == 'GLOBAL' %}checked{% endif %} /> {{ reg }}</label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="sf-portal">Portal / Docs URL *</label>
+            <input id="sf-portal" type="url" placeholder="https://..." />
+          </div>
+
+          <div class="form-field">
+            <label for="sf-summary">Summary &amp; Coverage *</label>
+            <textarea id="sf-summary" placeholder="Short description of what datasets, frequency, and history are available."></textarea>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="sf-ep-label">Sample Endpoint Label</label>
+              <input id="sf-ep-label" type="text" placeholder="e.g. REST API v1" />
+            </div>
+            <div class="form-field">
+              <label for="sf-ep-url">Sample Endpoint URL</label>
+              <input id="sf-ep-url" type="url" placeholder="https://api.example.com/..." />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="sf-python">Python Libraries (comma-sep)</label>
+              <input id="sf-python" type="text" placeholder="requests, pandas" />
+            </div>
+            <div class="form-field">
+              <label for="sf-r">R Packages (comma-sep)</label>
+              <input id="sf-r" type="text" placeholder="httr2, readr" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="sf-mcp">MCP Server (optional)</label>
+              <input id="sf-mcp" type="text" placeholder="https://... or uvx pkg" />
+            </div>
+            <div class="form-field">
+              <label for="sf-tags">Tags (comma-sep)</label>
+              <input id="sf-tags" type="text" placeholder="macro, rates, api" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="sf-gotchas">Gotchas / Rate Limits (one per line)</label>
+            <textarea id="sf-gotchas" placeholder="Free tier rate limit: 60 req/min"></textarea>
+          </div>
+        </form>
+      </section>
+
+      <section class="sheet suggest-preview-sticky">
+        <div class="sheet-head">
+          <h2>Generated YAML Entry</h2>
+          <span class="sheet-meta" id="sf-file-hint">data/topics/01-equities.yaml</span>
+        </div>
+        <div class="code-box">
+          <div class="code-tabs">
+            <span class="example-label">YAML</span>
+            <div style="display:flex;gap:0.4rem">
+              <button type="button" class="mini-btn" id="sf-download-btn">Download .yaml</button>
+              <button type="button" class="copy-btn" data-copy-target="#sf-yaml-output">Copy YAML</button>
+            </div>
+          </div>
+          <div class="code-panel active"><pre id="sf-yaml-output"></pre></div>
+        </div>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.6rem">
+          <a id="sf-github-btn" class="btn-primary" href="{{ catalog.meta.repo_url }}/issues/new?template=new-source.yml" target="_blank" rel="noopener">Open Pre-filled GitHub Issue &rarr;</a>
+        </div>
+      </section>
+    </div>
+
+    {% include "_footer.html" %}
+  </main>
+
+  <script id="sf-repo-url" type="application/json">{{ catalog.meta.repo_url | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      const repoUrl = JSON.parse(document.getElementById("sf-repo-url").textContent);
+      const nameEl = document.getElementById("sf-name");
+      const idEl = document.getElementById("sf-id");
+      const topicEl = document.getElementById("sf-topic");
+      const authEl = document.getElementById("sf-auth");
+      const portalEl = document.getElementById("sf-portal");
+      const summaryEl = document.getElementById("sf-summary");
+      const epLabelEl = document.getElementById("sf-ep-label");
+      const epUrlEl = document.getElementById("sf-ep-url");
+      const pyEl = document.getElementById("sf-python");
+      const rEl = document.getElementById("sf-r");
+      const mcpEl = document.getElementById("sf-mcp");
+      const tagsEl = document.getElementById("sf-tags");
+      const gotchasEl = document.getElementById("sf-gotchas");
+      const outEl = document.getElementById("sf-yaml-output");
+      const fileHintEl = document.getElementById("sf-file-hint");
+      const ghBtn = document.getElementById("sf-github-btn");
+      let idTouched = false;
+
+      const q = (s) => JSON.stringify(String(s || ""));
+      const listCsv = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
+      const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-data-source";
+
+      idEl.addEventListener("input", () => { idTouched = Boolean(idEl.value.trim()); update(); });
+
+      function update() {
+        const name = nameEl.value.trim() || "Example Financial Dataset";
+        const sid = idTouched ? slugify(idEl.value) : slugify(name);
+        if (!idTouched && nameEl.value.trim()) idEl.value = sid;
+        const regs = Array.from(document.querySelectorAll('input[name="sf-region"]:checked')).map((c) => c.value);
+        if (!regs.length) regs.push("GLOBAL");
+        const portal = portalEl.value.trim();
+        const summary = summaryEl.value.trim() || "Short description of coverage, frequency, and history.";
+        const epLbl = epLabelEl.value.trim() || "API Endpoint";
+        const epUrl = epUrlEl.value.trim();
+        const py = listCsv(pyEl.value);
+        const r = listCsv(rEl.value);
+        const mcp = mcpEl.value.trim();
+        const tags = listCsv(tagsEl.value);
+        const gotchas = gotchasEl.value.split("\n").map((x) => x.trim()).filter(Boolean);
+
+        const lines = [
+          `  - id: ${q(sid)}`,
+          `    name: ${q(name)}`,
+          `    region: [${regs.map(q).join(", ")}]`,
+          `    auth: ${q(authEl.value)}`,
+          `    summary: ${q(summary)}`,
+        ];
+        if (portal) lines.push(`    portal_url: ${q(portal)}`);
+        if (epUrl) {
+          lines.push(`    endpoints:`);
+          lines.push(`      - label: ${q(epLbl)}`);
+          lines.push(`        url: ${q(epUrl)}`);
+        }
+        if (py.length || r.length || mcp) {
+          lines.push(`    access:`);
+          if (r.length) lines.push(`      r: [${r.map(q).join(", ")}]`);
+          if (py.length) lines.push(`      python: [${py.map(q).join(", ")}]`);
+          if (mcp) lines.push(`      mcp: [${q(mcp)}]`);
+        }
+        if (gotchas.length) {
+          lines.push(`    gotchas:`);
+          gotchas.forEach((g) => lines.push(`      - ${q(g)}`));
+        }
+        if (tags.length) lines.push(`    tags: [${tags.map(q).join(", ")}]`);
+
+        const yaml = lines.join("\n") + "\n";
+        outEl.textContent = yaml;
+        outEl.dataset.highlight = "yaml";
+        outEl.removeAttribute("data-highlighted");
+        if (window.CF) window.CF.highlightCode(outEl.parentElement);
+
+        fileHintEl.textContent = `data/topics/${topicEl.value}.yaml`;
+        const ghParams = new URLSearchParams({
+          template: "new-source.yml",
+          title: `[New Source]: ${name}`,
+          name,
+          portal_url: portal || "https://",
+          topic: topicEl.value,
+          auth: authEl.value,
+          summary,
+          endpoints: [epUrl ? `Endpoint: ${epUrl}` : "", py.length ? `Python: ${py.join(", ")}` : "", r.length ? `R: ${r.join(", ")}` : "", mcp ? `MCP: ${mcp}` : ""].filter(Boolean).join("\n"),
+          gotchas: gotchas.join("\n"),
+        });
+        ghBtn.href = `${repoUrl}/issues/new?${ghParams.toString()}`;
+      }
+
+      document.getElementById("sf-download-btn").addEventListener("click", () => {
+        const blob = new Blob([outEl.textContent], { type: "text/yaml" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${slugify(idEl.value || nameEl.value)}.yaml`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById("suggest-form").addEventListener("input", update);
+      document.getElementById("suggest-form").addEventListener("change", update);
+      update();
+    })();
+  </script>
+{% endblock %}

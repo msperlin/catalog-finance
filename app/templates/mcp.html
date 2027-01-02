@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set og_title = 'Catalog MCP Server (/mcp) · ' ~ catalog.meta.title %}
+{% set og_description = 'Connect Claude Desktop, Cursor, VS Code, or Claude Code directly to the read-only Data Catalog for Finance MCP endpoint.' %}
+{% block title %}Catalog MCP Server (/mcp) · {{ catalog.meta.title }}{% endblock %}
+{% block description %}Read-only Streamable HTTP MCP server exposing 6 financial dataset discovery tools for AI agents.{% endblock %}
+
+{% block content %}
+  <main class="wrap-narrow">
+    <div class="page-head">
+      <div>
+        <h1>Catalog MCP Server (<code>/mcp</code>)</h1>
+        <p style="margin:0.4rem 0 0;font-size:var(--text-sm);color:var(--muted);max-width:66ch">
+          Connect any MCP-compatible AI agent directly to this catalog over Streamable HTTP JSON-RPC 2.0—no API key, no installation required.
+        </p>
+      </div>
+      <div class="topic-links">
+        <a href="/llms.txt">/llms.txt</a>
+        <a href="/openapi.json">/openapi.json</a>
+      </div>
+    </div>
+
+    <div class="sheet-list">
+      <section class="sheet">
+        <h2>Endpoint &amp; Client Setup</h2>
+        <p style="margin:0 0 0.75rem"><strong>Streamable HTTP URL:</strong> <code>{{ mcp_url }}</code></p>
+        <div class="code-box">
+          <div class="code-tabs">
+            <div class="tab-group">
+              <button type="button" class="tab-btn active" data-lang="claude_code">Claude Code CLI</button>
+              <button type="button" class="tab-btn" data-lang="claude_desktop">Claude Desktop</button>
+              <button type="button" class="tab-btn" data-lang="cursor">Cursor</button>
+              <button type="button" class="tab-btn" data-lang="vscode">VS Code</button>
+              <button type="button" class="tab-btn" data-lang="curl">cURL test</button>
+            </div>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          <div class="code-panel active" data-lang="claude_code"><pre data-highlight="bash">claude mcp add --transport http catalog-finance {{ mcp_url }}</pre></div>
+          <div class="code-panel" data-lang="claude_desktop"><pre data-highlight="json">{{ {"mcpServers": {"catalog-finance": {"type": "http", "url": mcp_url}}} | tojson(indent=2) }}</pre></div>
+          <div class="code-panel" data-lang="cursor"><pre data-highlight="json">{{ {"mcpServers": {"catalog-finance": {"url": mcp_url}}} | tojson(indent=2) }}</pre></div>
+          <div class="code-panel" data-lang="vscode"><pre data-highlight="json">{{ {"servers": {"catalog-finance": {"type": "http", "url": mcp_url}}} | tojson(indent=2) }}</pre></div>
+          <div class="code-panel" data-lang="curl"><pre data-highlight="curl">curl -sL -X POST "{{ mcp_url }}" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'</pre></div>
+        </div>
+      </section>
+
+      <section class="sheet">
+        <h2>Available Read-Only Tools ({{ tools|length }})</h2>
+        <div class="table-wrap" style="margin-top:0.65rem">
+          <table>
+            <thead><tr><th>Tool</th><th>Description</th></tr></thead>
+            <tbody>
+              {% for t in tools %}
+              <tr>
+                <td><code>{{ t.name }}</code></td>
+                <td>{{ t.description }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    {% include "_footer.html" %}
+  </main>
+{% endblock %}

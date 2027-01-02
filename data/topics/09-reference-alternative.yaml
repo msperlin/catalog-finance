@@ -65,6 +65,7 @@ sources:
     name: "GDELT Project (Global News & Tone)"
     region: ["GLOBAL"]
     auth: "no-auth"
+    health_check_url: "https://www.gdeltproject.org/"
     summary: "Global news events, article search, and tone/sentiment metrics updated every 15 minutes."
     endpoints:
       - label: "DOC 2.0 API"

@@ -86,6 +86,8 @@ class DataSource(BaseModel):
     license: LicenseType = ""
     redistribution: RedistributionType = ""
     license_note: str = ""
+    health_check_url: str = ""
+    added_date: str = ""
 
 
 class Topic(BaseModel):
@@ -105,6 +107,13 @@ class McpServerEntry(BaseModel):
     install: str
     url: str = ""
     coverage: str
+    slug: str = ""
+    transport: Literal["stdio", "http", "sse", ""] = ""
+    endpoint_url: str = ""
+    command: str = ""
+    args: list[str] = Field(default_factory=list)
+    env: dict[str, str] = Field(default_factory=dict)
+    source_ids: list[str] = Field(default_factory=list)
 
 
 class DataTypeConcept(BaseModel):

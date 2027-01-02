@@ -71,6 +71,7 @@ sources:
     name: "Brapi"
     region: ["BR"]
     auth: "freemium"
+    health_check_url: "https://brapi.dev/docs"
     summary: "Brazilian B3 REST API for equities, FIIs, BDRs, ETFs, dividends, basic fundamentals, and inflation/Selic."
     endpoints:
       - label: "Quote endpoint"
@@ -105,6 +106,7 @@ sources:
     name: "Alpha Vantage"
     region: ["GLOBAL", "US"]
     auth: "freemium"
+    health_check_url: "https://www.alphavantage.co/documentation/"
     summary: "Equities, ETFs, intraday, FX, crypto, commodities, fundamentals, earnings, news sentiment, and 50+ server-side technical indicators."
     endpoints:
       - label: "Query API"
@@ -187,6 +189,7 @@ sources:
     name: "Massive (formerly Polygon.io)"
     region: ["US"]
     auth: "freemium"
+    health_check_url: "https://massive.com/"
     summary: "US stocks, options, indices, forex, and crypto aggregates, snapshots, and tick/trade data."
     endpoints:
       - label: "Aggregates REST API"

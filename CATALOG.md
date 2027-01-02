@@ -2245,6 +2245,241 @@ and Net Income (CD_CONTA '3.11') from DFP for Petrobras, Vale, and Itaú, along 
 their controlling shareholders and board governance summary from FRE. Compute ROA
 and compare governance scores across the three firms.
 
+### US Corporate Bond Credit Spreads & Fitted Yield Curves (OSBAP + Fed GSW) `[US]` · `Intermediate`
+
+Combine Open Bond Asset Pricing (OSBAP) corporate bond monthly panels with Federal Reserve Gürkaynak-Sack-Wright (GSW) fitted nominal zero-coupon yields to study credit spreads and duration risk.
+
+- **Research Question:** How do investment-grade vs. high-yield corporate bond returns and credit spreads behave across shifts in the US Treasury term structure?
+- **Sources Combined:** `open-bond-asset-pricing`, `fed-gsw-yield-curves`
+- **Join Keys:** Monthly YYYY-MM observation date (end-of-month GSW yields joined to OSBAP bond panel)
+- **Pitfalls:**
+  - Remember to install pyarrow and huggingface_hub before reading hf:// Parquet paths in pandas.
+  - Check bond credit spread units (basis points vs. decimal percentages) and match maturity (tmt) when computing excess returns.
+
+```python
+import pandas as pd
+
+# 1. Load OSBAP monthly corporate bond panel from Hugging Face Parquet (zero-auth)
+bonds = pd.read_parquet(
+    "hf://datasets/OpenBondAssetPricing/CorporateBonds/monthly/monthly_main/main_panel_2026.parquet",
+    columns=["cusip", "date", "ret_exc", "cs", "tmt", "rating_num"],
+)
+bonds["ym"] = pd.to_datetime(bonds["date"]).dt.to_period("M")
+
+# 2. Load Fed GSW nominal zero-coupon yield curve CSV (since 1961)
+gsw = pd.read_csv(
+    "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv",
+    skiprows=9, index_col=0, parse_dates=True,
+)[["SVENY02", "SVENY10"]].dropna()
+gsw["slope_10_2"] = gsw["SVENY10"] - gsw["SVENY02"]
+gsw_m = gsw.resample("ME").last()
+gsw_m.index = gsw_m.index.to_period("M")
+
+# 3. Join monthly credit spreads (cs) by rating bucket with Treasury slope
+ig_spread = bonds[bonds["rating_num"] <= 10].groupby("ym")["cs"].median().rename("ig_cs_med")
+hy_spread = bonds[bonds["rating_num"] > 10].groupby("ym")["cs"].median().rename("hy_cs_med")
+df = gsw_m.join([ig_spread, hy_spread], how="inner")
+print(df.tail(12))
+```
+
+```r
+library(arrow)
+library(readr)
+library(dplyr)
+
+# 1. Read Fed GSW nominal Treasury yield curve CSV
+gsw <- read_csv(
+  "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv",
+  skip = 9, show_col_types = FALSE
+) |>
+  mutate(slope_10_2 = SVENY10 - SVENY02) |>
+  select(Date = 1, SVENY02, SVENY10, slope_10_2)
+
+# 2. Download OSBAP Parquet locally or via Hugging Face and load with arrow::read_parquet()
+# bonds <- read_parquet("main_panel_2026.parquet")
+tail(gsw)
+```
+
+**AI Agent Prompt:**
+
+> Load the Open Bond Asset Pricing (OSBAP) corporate bond monthly panel from Hugging Face
+(OpenBondAssetPricing/CorporateBonds) and join it by month with the Federal Reserve GSW
+fitted Treasury yield curve CSV (feds200628.csv). Compare median investment-grade and
+high-yield credit spreads against the 10Y-2Y Treasury term slope.
+
+### Cross-Market Bank Capital & Leverage Analysis (FDIC BankFind + BCB IF.data) `[US]` `[BR]` · `Intermediate`
+
+Compare bank asset concentration, equity-to-assets leverage, and profitability across US banks (FDIC Call Reports) and Brazilian prudential conglomerates (BCB IF.data OData).
+
+- **Research Question:** How do leverage and capital buffers of large US commercial banks compare to Brazil's largest prudential conglomerates?
+- **Sources Combined:** `fdic-bankfind`, `bcb-ifdata`
+- **Join Keys:** Quarterly reporting period (YYYYMM in BCB IF.data vs. REPDTE YYYYMMDD in FDIC)
+- **Pitfalls:**
+  - FDIC BankFind reports ASSET and EQ in thousands of USD; BCB IF.data reports monetary figures in thousands of BRL.
+  - Always check TipoInstituicao=1 (prudential conglomerates) in IF.data to avoid double-counting bank subsidiaries.
+
+```python
+import requests, pandas as pd
+
+# 1. Largest active US banks from FDIC BankFind API (zero-auth)
+fdic_url = (
+    "https://banks.data.fdic.gov/api/institutions"
+    "?filters=ACTIVE%3A1&fields=NAME,CERT,ASSET,EQ,ROA&sort_by=ASSET&sort_order=DESC&limit=10&format=json"
+)
+us_banks = pd.DataFrame([d["data"] for d in requests.get(fdic_url, timeout=30).json()["data"]])
+us_banks["equity_to_assets"] = us_banks["EQ"] / us_banks["ASSET"]
+print("US Top 5:\n", us_banks[["NAME", "ASSET", "equity_to_assets", "ROA"]].head())
+
+# 2. List available reports in BCB IF.data Olinda OData (zero-auth)
+bcb_reports = requests.get(
+    "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/ListaDeRelatorio()?$format=json",
+    timeout=30,
+).json()["value"]
+print("BCB IF.data reports:", pd.DataFrame(bcb_reports).head(5))
+```
+
+```r
+library(httr2)
+library(dplyr)
+
+# 1. Fetch top 10 US banks by assets from FDIC BankFind
+fdic <- request("https://banks.data.fdic.gov/api/institutions") |>
+  req_url_query(
+    filters = "ACTIVE:1",
+    fields = "NAME,CERT,ASSET,EQ,ROA",
+    sort_by = "ASSET", sort_order = "DESC", limit = 10, format = "json"
+  ) |>
+  req_perform() |>
+  resp_body_json()
+
+# 2. List BCB IF.data reports via Olinda OData
+bcb <- request("https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/ListaDeRelatorio()?$format=json") |>
+  req_perform() |>
+  resp_body_json()
+length(bcb$value)
+```
+
+**AI Agent Prompt:**
+
+> Compare the top 10 active US banks by total assets using the FDIC BankFind Suite API
+(equity-to-assets ratio and ROA) with Brazil's largest prudential conglomerates via
+BCB IF.data Olinda OData (TipoInstituicao=1, Report 1 Summary). Highlight regulatory
+accounting differences between US GAAP and Brazil's COSIF/Basel III framework.
+
+### Policy Uncertainty, Geopolitical Risk & Equity Volatility (EPU/GPR + VIX + FRED) `[GLOBAL]` `[US]` · `Beginner`
+
+Pair Economic Policy Uncertainty (EPU) and Geopolitical Risk (GPR) indices with CBOE VIX and FRED macro series to analyze how uncertainty shocks transmit into market volatility.
+
+- **Research Question:** How strongly do spikes in geopolitical risk (GPR) and economic policy uncertainty (EPU) co-move with implied equity volatility (VIX) and recession risk?
+- **Sources Combined:** `epu-gpr-uncertainty`, `cboe-volatility`, `fred`
+- **Join Keys:** Monthly YYYY-MM date (resample daily VIX to monthly average or month-end)
+- **Pitfalls:**
+  - Daily EPU (USEPUINDXD) is much noisier than monthly news-based EPU (USEPUINDXM); choose the frequency that matches your econometric specification.
+  - Check date formats in CBOE CSVs carefully (MM/DD/YYYY vs ISO YYYY-MM-DD).
+
+```python
+import pandas as pd
+
+# 1. Daily CBOE VIX history CSV (zero-auth) -> monthly mean
+vix = pd.read_csv(
+    "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv",
+    parse_dates=["DATE"],
+).set_index("DATE")["CLOSE"].resample("ME").mean().rename("vix_mean")
+
+# 2. Zero-auth FRED US Economic Policy Uncertainty Index (USEPUINDXD) -> monthly mean
+epu = pd.read_csv(
+    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USEPUINDXD",
+    parse_dates=["observation_date"], na_values=".",
+).set_index("observation_date")["USEPUINDXD"].resample("ME").mean().rename("epu_us")
+
+# 3. Merge and compute rolling correlation
+df = pd.concat([vix, epu], axis=1).dropna()
+print("Full-sample correlation:", df.corr().iloc[0, 1].round(3))
+print(df.tail(12))
+```
+
+```r
+library(readr)
+library(dplyr)
+library(lubridate)
+
+# 1. CBOE VIX daily history
+vix <- read_csv("https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv", show_col_types = FALSE) |>
+  mutate(ym = floor_date(as.Date(DATE, "%m/%d/%Y"), "month")) |>
+  group_by(ym) |>
+  summarise(vix_mean = mean(CLOSE, na.rm = TRUE), .groups = "drop")
+
+# 2. FRED US Economic Policy Uncertainty CSV (zero-auth)
+epu <- read_csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=USEPUINDXD", show_col_types = FALSE) |>
+  mutate(ym = floor_date(observation_date, "month")) |>
+  group_by(ym) |>
+  summarise(epu_us = mean(USEPUINDXD, na.rm = TRUE), .groups = "drop")
+
+df <- inner_join(vix, epu, by = "ym")
+cor(df$vix_mean, df$epu_us, use = "complete.obs")
+```
+
+**AI Agent Prompt:**
+
+> Download CBOE VIX_History.csv and FRED USEPUINDXD (US Economic Policy Uncertainty),
+resample both to monthly averages, and optionally join with the Caldara-Iacoviello GPR
+index (matteoiacoviello.com/gpr.htm). Compute correlations and identify the top 5
+months with the largest joint uncertainty-volatility spikes.
+
+### European & UK Structured XBRL Filings + Macro Controls (ESEF + Eurostat) `[EU]` `[UK]` · `Intermediate`
+
+Query European and UK ESEF/UKSEF annual XBRL filings from filings.xbrl.org and pair them with Eurostat HICP inflation and GDP controls.
+
+- **Research Question:** How do European listed issuers' reporting timelines and profitability metrics evolve across Euro area inflation regimes?
+- **Sources Combined:** `esef-xbrl-filings`, `eurostat`
+- **Join Keys:** ISO-2 country code (e.g., DE, FR, NL) & fiscal period year/month
+- **Pitfalls:**
+  - ESEF uses IFRS XBRL taxonomies (plus company-specific extension tags) rather than US GAAP.
+  - Eurostat JSON-stat flattens values into an integer-keyed dictionary; use eurostat (Python) or eurostat (R) packages for multi-dimensional pulls.
+
+```python
+import requests, pandas as pd
+
+# 1. Fetch recent German ESEF filings from filings.xbrl.org JSON:API (zero-auth)
+esef_url = "https://filings.xbrl.org/api/filings?filter[country]=DE&page[size]=20"
+data = requests.get(esef_url, timeout=30).json()["data"]
+filings = pd.DataFrame([
+    {"id": d["id"], "period_end": d["attributes"].get("period_end"), "date_added": d["attributes"].get("date_added")}
+    for d in data
+])
+print(filings.head(10))
+
+# 2. Fetch Euro area annual HICP inflation from Eurostat API (zero-auth)
+hicp_url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?geo=EA&coicop=CP00&lastTimePeriod=6"
+hicp = requests.get(hicp_url, timeout=30).json()
+print("Eurostat HICP periods:", list(hicp["dimension"]["time"]["category"]["index"].keys()))
+```
+
+```r
+library(httr2)
+
+# 1. Recent German ESEF filings from filings.xbrl.org
+filings <- request("https://filings.xbrl.org/api/filings") |>
+  req_url_query(`filter[country]` = "DE", `page[size]` = 10) |>
+  req_perform() |>
+  resp_body_json()
+length(filings$data)
+
+# 2. Eurostat HICP inflation for Euro area (EA)
+hicp <- request("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr") |>
+  req_url_query(geo = "EA", coicop = "CP00", lastTimePeriod = 6) |>
+  req_perform() |>
+  resp_body_json()
+names(hicp$dimension$time$category$index)
+```
+
+**AI Agent Prompt:**
+
+> Use filings.xbrl.org JSON:API (zero-auth) to retrieve recent annual ESEF filings for
+Germany (DE) and France (FR), including period_end and submission dates, and pair them
+with Euro area HICP inflation (prc_hicp_manr) from Eurostat. Note differences between
+IFRS taxonomy tags and US GAAP.
+
 ---
 
 ## 10. Financial MCP Servers Directory

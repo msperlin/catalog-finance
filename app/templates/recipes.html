@@ -1,36 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{ catalog.recipes.title }} · {{ catalog.meta.title }}</title>
-  <meta name="description" content="{{ catalog.recipes.subtitle or catalog.meta.description }}" />
-  {% set og_title = catalog.recipes.title ~ ' · ' ~ catalog.meta.title %}
-  {% set og_description = catalog.recipes.subtitle or catalog.meta.description %}
-  {% include "_seo.html" %}
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+{% extends "base.html" %}
+{% set og_title = catalog.recipes.title ~ ' · ' ~ catalog.meta.title %}
+{% set og_description = catalog.recipes.subtitle or catalog.meta.description %}
+{% block title %}{{ catalog.recipes.title }} · {{ catalog.meta.title }}{% endblock %}
+{% block description %}{{ catalog.recipes.subtitle or catalog.meta.description }}{% endblock %}
+{% block extra_head %}
   <link rel="alternate" type="application/json" href="/recipes.json" title="Research Recipes (JSON)" />
   <link rel="alternate" type="text/markdown" href="/recipes.md" title="Research Recipes (Markdown)" />
-  {% include "_analytics.html" %}
-</head>
-<body id="top">
-  <nav class="navbar" aria-label="Main navigation">
-    <div class="navbar-inner">
-      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
-      <div class="nav-links">
-        <a class="nav-btn" href="/">Find Data Sources</a>
-        <a href="/?browse=1">Browse data</a>
-        <a class="active-link" href="/recipes" aria-current="page">Recipes</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </nav>
+{% endblock %}
 
+{% block content %}
   <main class="wrap-narrow" id="recipes" aria-labelledby="recipes-heading">
     <div class="page-head">
       <h1 id="recipes-heading">{{ catalog.recipes.title }}</h1>
@@ -76,10 +54,10 @@
             <button type="button" class="copy-btn">Copy</button>
           </div>
           {% if r.python %}
-          <div class="code-panel active" data-lang="python"><pre>{{ r.python.rstrip() }}</pre></div>
+          <div class="code-panel active" data-lang="python"><pre data-highlight="python">{{ r.python.rstrip() }}</pre></div>
           {% endif %}
           {% if r.r %}
-          <div class="code-panel{% if not r.python %} active{% endif %}" data-lang="r"><pre>{{ r.r.rstrip() }}</pre></div>
+          <div class="code-panel{% if not r.python %} active{% endif %}" data-lang="r"><pre data-highlight="r">{{ r.r.rstrip() }}</pre></div>
           {% endif %}
           {% if r.agent_prompt %}
           <div class="code-panel prompt-panel{% if not r.python and not r.r %} active{% endif %}" data-lang="prompt"><pre>{{ r.agent_prompt.strip() }}</pre></div>
@@ -100,35 +78,4 @@
 
     {% include "_footer.html" %}
   </main>
-
-  <script>
-    document.querySelectorAll("[data-recipe-box]").forEach((box) => {
-      const tabs = box.querySelectorAll(".tab-btn");
-      const panels = box.querySelectorAll(".code-panel");
-      const copyBtn = box.querySelector(".copy-btn");
-      tabs.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const lang = btn.dataset.lang;
-          tabs.forEach((t) => t.classList.toggle("active", t === btn));
-          panels.forEach((p) => p.classList.toggle("active", p.dataset.lang === lang));
-        });
-      });
-      if (copyBtn) {
-        copyBtn.addEventListener("click", async () => {
-          const active = box.querySelector(".code-panel.active pre");
-          if (!active) return;
-          try {
-            await navigator.clipboard.writeText(active.textContent);
-            copyBtn.textContent = "Copied!";
-            copyBtn.classList.add("copied");
-            setTimeout(() => {
-              copyBtn.textContent = "Copy";
-              copyBtn.classList.remove("copied");
-            }, 1400);
-          } catch (_) {}
-        });
-      }
-    });
-  </script>
-</body>
-</html>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% set og_title = topic.title ~ ' · ' ~ catalog.meta.title %}
+{% set og_description = topic.description %}
+{% block title %}{{ topic.title }} · {{ catalog.meta.title }}{% endblock %}
+{% block description %}{{ topic.description }}{% endblock %}
+{% block extra_head %}
+  <link rel="alternate" type="application/json" href="/topics/{{ topic.slug }}.json" title="{{ topic.title }} (JSON)" />
+  <link rel="alternate" type="text/markdown" href="/topics/{{ topic.slug }}.md" title="{{ topic.title }} (Markdown)" />
+{% endblock %}
+
+{% block content %}
+  <main class="wrap">
+    <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:0.85rem">
+      <a href="/?browse=1">Catalog</a> / <span>{{ topic.title }}</span>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <h1>{{ topic.order }}. {{ topic.title }}</h1>
+        <p style="margin:0.4rem 0 0;color:var(--muted);max-width:68ch">{{ topic.description }}</p>
+      </div>
+      <div class="topic-links">
+        <a href="/topics/{{ topic.slug }}.md">.md</a>
+        <a href="/topics/{{ topic.slug }}.json">.json</a>
+        <a href="/?browse=1&topic={{ topic.slug }}">Filter in browser &rarr;</a>
+      </div>
+    </div>
+
+    <div class="filters-bar" style="margin-bottom:1.25rem">
+      <div class="filter-group">
+        <select id="tp-region" class="filter-select" aria-label="Filter by region">
+          <option value="">All regions</option>
+          {% for reg in catalog_regions %}
+          <option value="{{ reg }}">{{ region_labels.get(reg, reg) }}</option>
+          {% endfor %}
+        </select>
+        <select id="tp-auth" class="filter-select" aria-label="Filter by auth">
+          <option value="">All pricing / auth</option>
+          <option value="free">Free only</option>
+          <option value="no-auth">Zero-config (no-auth)</option>
+          <option value="freemium">Freemium</option>
+          <option value="paid">Paid</option>
+        </select>
+      </div>
+      <span id="tp-count" style="font-size:var(--text-sm);color:var(--muted)">{{ topic.sources|length }} sources</span>
+    </div>
+
+    <div class="source-list" id="tp-list">
+      {% for s in topic.sources %}
+      {% set st = status.sources.get(s.id) if status and status.sources else None %}
+      <article class="card" data-tp-card data-region="{{ s.region|join(',') }}" data-auth="{{ s.auth }}">
+        <div class="row-summary" style="cursor:default">
+          <span class="row-name">
+            {% if st %}<span class="health-dot {{ 'ok' if st.state == 'ok' else ('notice' if st.state == 'notice' else 'err') }}" title="{{ st.category_label or 'Status' }}"></span>{% endif %}
+            <span class="row-name-text"><a href="/sources/{{ s.id }}">{{ s.name }}</a></span>
+          </span>
+          <span class="row-summary-text">{{ s.summary }}</span>
+          <span class="row-meta-inline">
+            {% if s.access.python %}<span class="eco-badge">Py</span>{% endif %}
+            {% if s.access.r %}<span class="eco-badge">R</span>{% endif %}
+            {% if s.access.mcp %}<span class="eco-badge mcp">MCP</span>{% endif %}
+            {% if s.survivorship_bias_free is sameas true %}<span class="eco-badge sbf">SBF</span>{% endif %}
+            {% if s.history_start %}<span class="eco-badge">{{ s.history_start }}+</span>{% endif %}
+            <span>{{ s.region|join(', ') }}</span>
+            <span class="auth-text {{ s.auth }}">{{ s.auth }}</span>
+            <button type="button" class="row-stack-btn compare-toggle-btn" data-compare-id="{{ s.id }}">+ Stack</button>
+          </span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {% if related_recipes %}
+    <section class="sheet" style="margin-top:1.75rem">
+      <h2>Related Research Recipes</h2>
+      <ul class="meta-list">
+        {% for r in related_recipes %}
+        <li><a href="/recipes#recipe-{{ r.slug }}"><strong>{{ r.title }}</strong></a>: {{ r.summary }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem">
+      {% if prev_topic %}<a class="btn-secondary" href="/topics/{{ prev_topic.slug }}">&larr; {{ prev_topic.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next_topic %}<a class="btn-secondary" href="/topics/{{ next_topic.slug }}">{{ next_topic.title }} &rarr;</a>{% endif %}
+    </div>
+
+    {% include "_footer.html" %}
+  </main>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      const regEl = document.getElementById("tp-region");
+      const authEl = document.getElementById("tp-auth");
+      const countEl = document.getElementById("tp-count");
+      const cards = Array.from(document.querySelectorAll("[data-tp-card]"));
+      const FREE = new Set(["no-auth", "user-agent", "free-key"]);
+      function apply() {
+        const reg = regEl.value;
+        const auth = authEl.value;
+        let vis = 0;
+        for (const c of cards) {
+          const okR = !reg || c.dataset.region.split(",").includes(reg);
+          const okA = !auth || (auth === "free" ? FREE.has(c.dataset.auth) : c.dataset.auth === auth);
+          const show = okR && okA;
+          c.classList.toggle("hidden", !show);
+          if (show) vis++;
+        }
+        countEl.textContent = `${vis} ${vis === 1 ? "source" : "sources"}`;
+      }
+      regEl.addEventListener("change", apply);
+      authEl.addEventListener("change", apply);
+    })();
+  </script>
+{% endblock %}

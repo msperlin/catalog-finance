@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 
+from app.loader import get_all_regions, get_effective_bibtex
 from app.models import Catalog, ConceptsGuide, DataSource, RecipesGuide, Topic
 
 
@@ -27,11 +29,15 @@ def render_llms_txt(catalog: Catalog, base_url: str = "") -> str:
         f"- [Full Catalog (JSON)]({base}/catalog.json): Typed machine-readable JSON for all topics, endpoints, concepts, recipes, and MCPs.",
         f"- [JSON Schema]({base}/catalog.schema.json): JSON Schema describing `/catalog.json`.",
         f"- [OpenAPI 3.1 Spec]({base}/openapi.json): Machine-readable API specification for tool-calling agents and custom GPTs.",
+        f"- [Catalog MCP Server (Streamable HTTP)]({base}/mcp): Read-only MCP endpoint with 6 tools (`search_sources`, `get_source`, `recommend_data_stack`, `find_crosswalk`, `get_recipe`, `generate_mcp_config`).",
+        f"- [Quick-Routing Decision Matrix]({base}/routing) ([Markdown]({base}/routing.md) · [JSON]({base}/routing.json)): 46-row task-to-source routing table.",
         f"- [Search / Filter API]({base}/api/sources): Filterable JSON endpoint (`?region=BR&auth=no-auth&ecosystem=mcp&topic=corporate-filings&frequency=daily&license=open-data&redistribution=allowed&survivorship_bias_free=true&q=sec`).",
         f"- [Coverage & Overlap Matrix]({base}/coverage) ([JSON]({base}/coverage.json)): Visual Topic × Region coverage matrix and historical start-year timeline across all sources.",
         f"- [Single Source Slice]({base}/sources/sec-edgar.md) ([JSON]({base}/sources/sec-edgar.json)): Fetch a single source by ID (`/sources/<id>.md` or `.json`).",
         f"- [Research Recipes (Markdown)]({base}/recipes.md) ([JSON]({base}/recipes.json)): Multi-source empirical finance workflows with Python, R, and AI prompts.",
         f"- [Concepts & Identifier Crosswalks (Markdown)]({base}/concepts.md) ([JSON]({base}/concepts.json)): Financial data types, empirical research designs, data hygiene rules, and ID crosswalks (interactive finder at `{base}/crosswalks`).",
+        f"- [Suggest a Source (YAML Generator)]({base}/suggest): Interactive form to generate schema-valid YAML contributions.",
+        f"- [Atom Update Feed]({base}/feed.xml): Subscribe to catalog updates and new research recipes.",
         f"- [Endpoint Health Status]({base}/status) ([JSON]({base}/status.json)): Latest automated link/endpoint verification status.",
         "",
         "## Topics (Markdown & JSON)",
@@ -197,9 +203,86 @@ def render_source_markdown(topic: Topic, source: DataSource) -> str:
         lines.extend(["#### Quick-Start Example (R)", "", "```r", source.examples.r.rstrip(), "```", ""])
     if source.examples.mcp:
         lines.extend(["#### Quick-Start Example (MCP / AI Agent)", "", "```text", source.examples.mcp.rstrip(), "```", ""])
-    if source.citation_bibtex:
-        lines.extend(["#### Academic Citation (BibTeX)", "", "```bibtex", source.citation_bibtex.rstrip(), "```", ""])
+    bib, _ = get_effective_bibtex(source)
+    if bib:
+        lines.extend(["#### Academic Citation (BibTeX)", "", "```bibtex", bib.rstrip(), "```", ""])
     return "\n".join(lines).rstrip() + "\n"
+
+
+def render_routing_markdown(catalog: Catalog) -> str:
+    lines = [
+        "## Agent Quick-Routing Decision Matrix",
+        "",
+        "| What You Need | Best Public Source | Region | Auth | R | Python | MCP |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in catalog.routing:
+        lines.append(
+            f"| {row.need} | {row.source} | `{row.region}` | `{row.auth}` | {row.r} | {row.python} | {row.mcp} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_atom_feed(catalog: Catalog, base_url: str = "") -> str:
+    base = base_url.rstrip("/") or "https://catalog-finance.example.com"
+    updated = (catalog.meta.last_verified or "2027-01-01").strip()
+    updated_iso = updated if "T" in updated else f"{updated}T00:00:00Z"
+    total_sources = sum(len(t.sources) for t in catalog.topics)
+
+    entries: list[tuple[str, str, str, str]] = [
+        (
+            f"{base}/#update-{updated}",
+            f"{catalog.meta.title} updated ({total_sources} sources across {len(catalog.topics)} topics)",
+            f"{base}/?browse=1",
+            f"{catalog.meta.description} Currently tracking {total_sources} data sources, {len(catalog.recipes.recipes)} research recipes, and {len(catalog.mcp_servers)} MCP servers.",
+        )
+    ]
+    for r in reversed(catalog.recipes.recipes[-5:]):
+        entries.append(
+            (
+                f"{base}/recipes#recipe-{r.slug}",
+                f"Research Recipe: {r.title}",
+                f"{base}/recipes#recipe-{r.slug}",
+                r.summary,
+            )
+        )
+    for t in catalog.topics:
+        for s in t.sources[-2:]:
+            entries.append(
+                (
+                    f"{base}/sources/{s.id}",
+                    f"Source: {s.name} [{', '.join(s.region)}] ({s.auth})",
+                    f"{base}/sources/{s.id}",
+                    s.summary,
+                )
+            )
+
+    lines = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        '<feed xmlns="http://www.w3.org/2005/Atom">',
+        f"  <title>{xml_escape(catalog.meta.title)}</title>",
+        f"  <subtitle>{xml_escape(catalog.meta.description)}</subtitle>",
+        f'  <id>{xml_escape(base)}/feed.xml</id>',
+        f'  <link href="{xml_escape(base)}/feed.xml" rel="self" type="application/atom+xml"/>',
+        f'  <link href="{xml_escape(base)}/" rel="alternate" type="text/html"/>',
+        f"  <updated>{xml_escape(updated_iso)}</updated>",
+        f"  <author><name>{xml_escape(catalog.meta.maintainer)}</name><uri>{xml_escape(catalog.meta.maintainer_url)}</uri></author>",
+    ]
+    for eid, title, link, summary in entries[:20]:
+        lines.extend(
+            [
+                "  <entry>",
+                f"    <id>{xml_escape(eid)}</id>",
+                f"    <title>{xml_escape(title)}</title>",
+                f'    <link href="{xml_escape(link)}"/>',
+                f"    <updated>{xml_escape(updated_iso)}</updated>",
+                f"    <summary>{xml_escape(summary)}</summary>",
+                "  </entry>",
+            ]
+        )
+    lines.append("</feed>\n")
+    return "\n".join(lines)
 
 
 def render_recipes_markdown(recipes: RecipesGuide) -> str:
@@ -249,7 +332,7 @@ def render_openapi_spec(catalog: Catalog, base_url: str = "") -> dict[str, Any]:
                     "operationId": "searchSources",
                     "summary": "Search and filter financial data sources",
                     "parameters": [
-                        {"name": "region", "in": "query", "schema": {"type": "string", "enum": ["BR", "US", "EU", "GLOBAL"]}},
+                        {"name": "region", "in": "query", "schema": {"type": "string", "enum": get_all_regions(catalog)}},
                         {"name": "auth", "in": "query", "schema": {"type": "string", "enum": ["no-auth", "user-agent", "free-key", "freemium", "paid"]}},
                         {"name": "topic", "in": "query", "schema": {"type": "string"}},
                         {"name": "ecosystem", "in": "query", "schema": {"type": "string", "enum": ["python", "r", "mcp", "direct"]}},
@@ -314,6 +397,45 @@ def render_openapi_spec(catalog: Catalog, base_url: str = "") -> dict[str, Any]:
                     "operationId": "getCoverageMatrix",
                     "summary": "Get Topic x Region coverage matrix, overlap statistics, and historical timeline data",
                     "responses": {"200": {"description": "Coverage matrix and timeline dataset"}},
+                }
+            },
+            "/routing.json": {
+                "get": {
+                    "operationId": "getRoutingMatrix",
+                    "summary": "Get the Quick-Routing Decision Matrix mapping research needs to best public sources",
+                    "responses": {"200": {"description": "Quick-routing decision matrix"}},
+                }
+            },
+            "/api/search-index.json": {
+                "get": {
+                    "operationId": "getSearchIndex",
+                    "summary": "Get compact search index across sources, topics, recipes, concepts, tutorials, and routing rows",
+                    "responses": {"200": {"description": "Compact search index"}},
+                }
+            },
+            "/api/preview": {
+                "get": {
+                    "operationId": "previewEndpoint",
+                    "summary": "Fetch a bounded live sample preview for an eligible zero-auth/user-agent catalog endpoint",
+                    "parameters": [
+                        {"name": "source_id", "in": "query", "required": True, "schema": {"type": "string"}},
+                        {"name": "endpoint_idx", "in": "query", "schema": {"type": "integer", "default": 0}},
+                    ],
+                    "responses": {"200": {"description": "Sample response preview"}, "400": {"description": "Endpoint not eligible"}, "404": {"description": "Source or endpoint not found"}},
+                }
+            },
+            "/mcp": {
+                "post": {
+                    "operationId": "mcpRpc",
+                    "summary": "Read-only MCP Streamable HTTP JSON-RPC 2.0 endpoint",
+                    "responses": {"200": {"description": "JSON-RPC response"}, "202": {"description": "Notification accepted"}},
+                }
+            },
+            "/feed.xml": {
+                "get": {
+                    "operationId": "getAtomFeed",
+                    "summary": "Atom 1.0 feed of catalog updates, recipes, and sources",
+                    "responses": {"200": {"description": "Atom XML feed"}},
                 }
             },
         },

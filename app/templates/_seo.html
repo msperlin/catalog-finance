@@ -4,7 +4,16 @@
   <meta property="og:title" content="{{ og_title | default(catalog.meta.title) }}" />
   <meta property="og:description" content="{{ og_description | default(catalog.meta.description) }}" />
   <meta property="og:site_name" content="{{ catalog.meta.title }}" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="{{ site_url }}/static/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="{{ site_url }}/static/og-image.png" />
 {% if google_site_verification %}
   <meta name="google-site-verification" content="{{ google_site_verification }}" />
+{% endif %}
+{% if jsonld_scripts %}
+{% for doc in jsonld_scripts %}
+  <script type="application/ld+json">{{ doc | tojson }}</script>
+{% endfor %}
 {% endif %}

@@ -4,15 +4,30 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 import yaml
 
-from app.models import Catalog, DataSource, Topic
+from app.models import Catalog, DataSource, EndpointItem, McpServerEntry, Topic
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+REGION_PRIORITY = ("BR", "US", "GLOBAL", "EU")
+REGION_LABELS: dict[str, str] = {
+    "BR": "Brazil (BR)",
+    "US": "United States (US)",
+    "GLOBAL": "Global",
+    "EU": "Europe (EU)",
+    "UK": "United Kingdom (UK)",
+    "JP": "Japan (JP)",
+    "KR": "South Korea (KR)",
+    "CA": "Canada (CA)",
+}
+
+_BINARY_EXTS = (".zip", ".gz", ".tar", ".tgz", ".parquet", ".xls", ".xlsx", ".pdf", ".7z", ".bz2")
 
 _HTTP_CODE_RE = re.compile(r"\b([1-5]\d{2})\b")
 
@@ -211,6 +226,212 @@ def find_source(catalog: Catalog, source_id: str) -> tuple[Topic, DataSource] | 
             if s.id.lower() == target:
                 return t, s
     return None
+
+
+def get_all_regions(catalog: Catalog) -> list[str]:
+    """Return distinct regions present across catalog sources, canonical order first."""
+    found = {r.upper() for t in catalog.topics for s in t.sources for r in s.region}
+    ordered = [r for r in REGION_PRIORITY if r in found]
+    extras = sorted(r for r in found if r not in REGION_PRIORITY)
+    return ordered + extras
+
+
+def get_effective_bibtex(source: DataSource, last_verified: str = "") -> tuple[str, bool]:
+    """Return (bibtex_str, is_auto_generated) for any data source."""
+    if source.citation_bibtex and source.citation_bibtex.strip():
+        return source.citation_bibtex.rstrip(), False
+
+    safe_key = re.sub(r"[^a-zA-Z0-9]+", "_", source.id).strip("_") or "dataset"
+    year_str = ""
+    if last_verified and re.match(r"^\d{4}", last_verified):
+        year_str = last_verified[:4]
+    else:
+        year_str = str(datetime.now(timezone.utc).year)
+    url = source.portal_url or (source.endpoints[0].url if source.endpoints else "")
+    title = source.name.replace("{", "").replace("}", "")
+    accessed = last_verified or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    lines = [
+        f"@misc{{{safe_key}_{year_str},",
+        f"  title = {{{{{title}}}}},",
+    ]
+    if url:
+        lines.append(f"  howpublished = {{\\url{{{url}}}}},")
+    lines.extend(
+        [
+            f"  year = {{{year_str}}},",
+            f"  note = {{Accessed via Data Catalog for Finance ({accessed})}}",
+            "}",
+        ]
+    )
+    return "\n".join(lines), True
+
+
+def find_related_sources(
+    catalog: Catalog, topic: Topic, source: DataSource, limit: int = 5
+) -> list[dict[str, Any]]:
+    """Rank peer sources in the same topic as alternatives or upgrades."""
+    src_regions = {r.upper() for r in source.region}
+    src_is_paid = source.auth in ("paid", "freemium")
+    src_has_sb_risk = source.survivorship_bias_free is False
+    free_auth = {"no-auth", "user-agent", "free-key"}
+
+    scored: list[tuple[tuple[int, int, int, int, str], dict[str, Any]]] = []
+    for peer in topic.sources:
+        if peer.id == source.id:
+            continue
+        peer_regions = {r.upper() for r in peer.region}
+        overlap = len(src_regions & peer_regions)
+        is_free_upgrade = 1 if (src_is_paid and peer.auth in free_auth) else 0
+        is_sbf_upgrade = 1 if (src_has_sb_risk and peer.survivorship_bias_free is True) else 0
+        is_free = 1 if peer.auth in free_auth else 0
+        if is_sbf_upgrade:
+            reason = "Survivorship-bias-free upgrade"
+        elif is_free_upgrade:
+            reason = "Free alternative"
+        elif peer.survivorship_bias_free is True and overlap:
+            reason = "Survivorship-bias-free"
+        elif overlap:
+            reason = "Same topic & region"
+        else:
+            reason = "Same topic"
+
+        scored.append(
+            (
+                (-(is_sbf_upgrade * 4 + is_free_upgrade * 3 + overlap * 2 + is_free), -overlap, -is_free, 0, peer.name.lower()),
+                {
+                    "id": peer.id,
+                    "name": peer.name,
+                    "region": peer.region,
+                    "auth": peer.auth,
+                    "history_start": peer.history_start,
+                    "survivorship_bias_free": peer.survivorship_bias_free,
+                    "summary": peer.summary,
+                    "badge_reason": reason,
+                },
+            )
+        )
+    scored.sort(key=lambda item: item[0])
+    return [item[1] for item in scored[:limit]]
+
+
+def find_related_crosswalks(catalog: Catalog, source_id: str) -> list[dict[str, Any]]:
+    """Return identifier crosswalks whose bridge_source_id matches source_id."""
+    target = source_id.strip().lower()
+    return [
+        cw.model_dump()
+        for cw in catalog.concepts.crosswalks
+        if cw.bridge_source_id.strip().lower() == target
+    ]
+
+
+def find_related_mcp_servers(catalog: Catalog, source: DataSource) -> list[McpServerEntry]:
+    """Return structured MCP server entries associated with a given source."""
+    mcp_hay = " ".join(source.access.mcp).lower()
+    matched: list[McpServerEntry] = []
+    seen: set[str] = set()
+    for m in catalog.mcp_servers:
+        key = m.slug or m.name
+        by_id = source.id in m.source_ids
+        by_name = bool(m.slug and m.slug.lower() in mcp_hay) or (m.name.lower().split(" (")[0] in mcp_hay)
+        if (by_id or by_name) and key not in seen:
+            seen.add(key)
+            matched.append(m)
+    return matched
+
+
+def is_previewable_endpoint(source: DataSource, ep: EndpointItem) -> bool:
+    """True only for concrete, non-binary, zero-auth or user-agent HTTPS endpoints."""
+    if source.auth not in ("no-auth", "user-agent"):
+        return False
+    url = (ep.url or "").strip()
+    if not url.startswith("https://"):
+        return False
+    if "{" in url or "}" in url or "..." in url:
+        return False
+    path = urlsplit(url).path.lower()
+    if path.endswith(_BINARY_EXTS):
+        return False
+    return True
+
+
+def build_curl_example(source: DataSource) -> str:
+    """Generate a copyable curl command for the first concrete eligible endpoint."""
+    if source.auth not in ("no-auth", "user-agent"):
+        return ""
+    for ep in source.endpoints:
+        if is_previewable_endpoint(source, ep):
+            if source.auth == "user-agent":
+                return (
+                    f'curl -sL -H "User-Agent: ResearchProject your.email@university.edu" \\\n'
+                    f'  "{ep.url}" | head -c 1200'
+                )
+            return f'curl -sL "{ep.url}" | head -c 1200'
+    return ""
+
+
+def _mcp_key(m: McpServerEntry) -> str:
+    if m.slug:
+        return m.slug
+    return re.sub(r"[^a-z0-9]+", "-", m.name.lower()).strip("-")
+
+
+def build_mcp_client_configs(mcp_servers: list[McpServerEntry]) -> dict[str, Any]:
+    """Build copy-ready client configs for Claude Desktop, Cursor, VS Code, and Claude Code."""
+    claude_desktop: dict[str, Any] = {"mcpServers": {}}
+    cursor: dict[str, Any] = {"mcpServers": {}}
+    vscode: dict[str, Any] = {"servers": {}}
+    cli_lines: list[str] = []
+
+    for m in mcp_servers:
+        key = _mcp_key(m)
+        if m.transport == "http" and m.endpoint_url:
+            cd_entry: dict[str, Any] = {"type": "http", "url": m.endpoint_url}
+            cur_entry: dict[str, Any] = {"url": m.endpoint_url}
+            vs_entry: dict[str, Any] = {"type": "http", "url": m.endpoint_url}
+            cli_lines.append(f"claude mcp add --transport http {key} {m.endpoint_url}")
+        elif m.command:
+            cd_entry = {"command": m.command, "args": list(m.args)}
+            cur_entry = {"command": m.command, "args": list(m.args)}
+            vs_entry = {"type": "stdio", "command": m.command, "args": list(m.args)}
+            if m.env:
+                cd_entry["env"] = dict(m.env)
+                cur_entry["env"] = dict(m.env)
+                vs_entry["env"] = dict(m.env)
+            env_flags = " ".join(f'-e {k}="{v}"' for k, v in m.env.items())
+            cmd_str = " ".join([m.command, *m.args])
+            cli_lines.append(f"claude mcp add {env_flags + ' ' if env_flags else ''}{key} -- {cmd_str}")
+        else:
+            # Fallback if an entry lacks structured metadata
+            inst = m.install.strip()
+            url_match = re.search(r"https?://[^\s)]+", inst)
+            if url_match:
+                u = url_match.group(0)
+                cd_entry = {"type": "http", "url": u}
+                cur_entry = {"url": u}
+                vs_entry = {"type": "http", "url": u}
+                cli_lines.append(f"claude mcp add --transport http {key} {u}")
+            elif inst.startswith(("uvx ", "npx ")):
+                parts = inst.split()
+                cd_entry = {"command": parts[0], "args": parts[1:]}
+                cur_entry = {"command": parts[0], "args": parts[1:]}
+                vs_entry = {"type": "stdio", "command": parts[0], "args": parts[1:]}
+                cli_lines.append(f"claude mcp add {key} -- {inst}")
+            else:
+                cd_entry = {"note": inst}
+                cur_entry = {"note": inst}
+                vs_entry = {"note": inst}
+                cli_lines.append(f"# {key}: {inst}")
+
+        claude_desktop["mcpServers"][key] = cd_entry
+        cursor["mcpServers"][key] = cur_entry
+        vscode["servers"][key] = vs_entry
+
+    return {
+        "claude_desktop": claude_desktop,
+        "cursor": cursor,
+        "vscode": vscode,
+        "claude_code": "\n".join(cli_lines),
+    }
 
 
 def filter_sources(

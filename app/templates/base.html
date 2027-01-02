@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("cf-theme");
+        if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <title>{% block title %}{{ catalog.meta.title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ catalog.meta.description }}{% endblock %}" />
+  {% block seo %}{% include "_seo.html" %}{% endblock %}
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="{{ catalog.meta.title }} Updates" />
+  {% block extra_head %}{% endblock %}
+  {% include "_analytics.html" %}
+</head>
+<body id="top" {% block body_attrs %}{% endblock %}>
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar-inner">
+      <a class="nav-brand" href="/" {% block brand_attrs %}{% endblock %}>{{ catalog.meta.title }}</a>
+      <div class="nav-links">
+        {% block nav_primary %}
+        <a class="nav-btn" href="/">Find Sources</a>
+        <a href="/?browse=1">Browse</a>
+        {% endblock %}
+        <a href="/routing" {% if active_path == '/routing' %}class="active-link" aria-current="page"{% endif %}>Matrix</a>
+        <a href="/coverage" {% if active_path == '/coverage' %}class="active-link" aria-current="page"{% endif %}>Coverage</a>
+        <a href="/recipes" {% if active_path == '/recipes' %}class="active-link" aria-current="page"{% endif %}>Recipes</a>
+        <a href="/suggest" {% if active_path == '/suggest' %}class="active-link" aria-current="page"{% endif %}>Suggest</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" class="kbd-btn theme-btn" id="theme-toggle-btn" title="Toggle light/dark theme" aria-label="Toggle color theme">&#9790;</button>
+        <button type="button" class="kbd-btn" id="open-cmdk-btn" title="Quick search (Ctrl/Cmd + K)">&#8984;K</button>
+      </div>
+    </div>
+  </nav>
+
+  {% block content %}{% endblock %}
+
+  <!-- Global Floating Research Stack Bar -->
+  <div class="compare-bar" id="compare-bar" role="region" aria-label="Research stack builder bar">
+    <span id="compare-bar-text">0/6 in Research Stack</span>
+    <button type="button" class="btn-primary" id="open-compare-btn">Stack Builder</button>
+    <button type="button" class="mini-btn" id="clear-compare-btn">Clear</button>
+  </div>
+
+  <!-- Global Research Stack Builder Modal -->
+  <div class="modal-backdrop" id="stack-modal" role="dialog" aria-modal="true" aria-label="Research Stack Builder">
+    <div class="modal-panel" style="max-width:1000px">
+      <div class="modal-head">
+        <h3>Research Stack Builder</h3>
+        <button type="button" class="modal-close" data-close-modal="stack-modal">Close (Esc)</button>
+      </div>
+      <div class="modal-body" id="stack-modal-body">
+        <div class="stack-tabs" role="tablist">
+          <button type="button" class="mini-btn active" data-stack-tab="compare">Compare</button>
+          <button type="button" class="mini-btn" data-stack-tab="bibtex">BibTeX</button>
+          <button type="button" class="mini-btn" data-stack-tab="install">Install Packages</button>
+          <button type="button" class="mini-btn" data-stack-tab="agent">AI Agent &amp; MCP</button>
+        </div>
+        <div id="stack-panel-content" style="margin-top:0.85rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Cmd/Ctrl + K Quick Search Modal -->
+  <div class="modal-backdrop" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick search">
+    <div class="modal-panel" style="max-width:640px">
+      <input type="search" class="cmdk-input" id="cmdk-input" placeholder="Jump to any source, topic, recipe, routing task, concept, or tool..." autocomplete="off" />
+      <div class="cmdk-list" id="cmdk-list"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

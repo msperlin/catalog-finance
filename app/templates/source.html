@@ -1,39 +1,17 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{ source.name }} · {{ catalog.meta.title }}</title>
-  <meta name="description" content="{{ source.summary }}" />
-  {% set og_title = source.name ~ ' · ' ~ catalog.meta.title %}
-  {% set og_description = source.summary %}
-  {% include "_seo.html" %}
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+{% extends "base.html" %}
+{% set og_title = source.name ~ ' · ' ~ catalog.meta.title %}
+{% set og_description = source.summary %}
+{% block title %}{{ source.name }} · {{ catalog.meta.title }}{% endblock %}
+{% block description %}{{ source.summary }}{% endblock %}
+{% block extra_head %}
   <link rel="alternate" type="application/json" href="/sources/{{ source.id }}.json" title="{{ source.name }} (JSON)" />
   <link rel="alternate" type="text/markdown" href="/sources/{{ source.id }}.md" title="{{ source.name }} (Markdown)" />
-  {% include "_analytics.html" %}
-</head>
-<body>
-  <nav class="navbar" aria-label="Main navigation">
-    <div class="navbar-inner">
-      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
-      <div class="nav-links">
-        <a class="nav-btn" href="/">Find Data Sources</a>
-        <a href="/?browse=1">Browse data</a>
-        <a href="/recipes">Recipes</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </nav>
+{% endblock %}
 
+{% block content %}
   <main class="wrap-narrow">
     <div style="font-size:var(--text-sm);color:var(--muted);margin-bottom:0.85rem">
-      <a href="/?browse=1">Catalog</a> / <a href="/?browse=1&topic={{ topic.slug }}">{{ topic.title }}</a> / <span>{{ source.id }}</span>
+      <a href="/?browse=1">Catalog</a> / <a href="/topics/{{ topic.slug }}">{{ topic.title }}</a> / <span>{{ source.id }}</span>
     </div>
 
     <div class="page-head">
@@ -49,7 +27,8 @@
           {% if source_status %} &middot; <a href="/status" title="{{ source_status.category_hint or '' }}" style="color:{{ 'var(--green)' if source_status.state == 'ok' else ('var(--amber)' if source_status.state == 'notice' else 'var(--red)') }}">{{ 'Endpoint healthy' if source_status.state == 'ok' else (source_status.category_label or 'Endpoint issue') }}</a>{% endif %}
         </p>
       </div>
-      <div class="topic-links">
+      <div class="topic-links" style="align-items:center">
+        <button type="button" class="mini-btn" data-stack-id="{{ source.id }}">+ Add to Stack</button>
         <a href="/sources/{{ source.id }}.md">.md</a>
         <a href="/sources/{{ source.id }}.json">.json</a>
       </div>
@@ -91,22 +70,28 @@
         <h2>Endpoints ({{ source.endpoints|length }})</h2>
         <div class="table-wrap" style="margin-top:0.65rem">
           <table>
-            <thead><tr><th>Endpoint</th><th>URL</th><th>Notes</th></tr></thead>
+            <thead><tr><th>Endpoint</th><th>URL</th><th>Notes</th><th></th></tr></thead>
             <tbody>
               {% for ep in source.endpoints %}
               <tr>
                 <td><strong>{{ ep.label }}</strong></td>
                 <td><code>{{ ep.url }}</code></td>
                 <td>{{ ep.notes or '-' }}</td>
+                <td style="white-space:nowrap">
+                  {% if loop.index0 in previewable_indices %}
+                  <button type="button" class="mini-btn" data-preview-btn data-source-id="{{ source.id }}" data-endpoint-idx="{{ loop.index0 }}" data-preview-target="source-live-preview">Preview sample</button>
+                  {% endif %}
+                </td>
               </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
+        <div class="preview-box" id="source-live-preview" hidden></div>
       </section>
       {% endif %}
 
-      {% if source.examples.python or source.examples.r or source.examples.mcp %}
+      {% if source.examples.python or source.examples.r or source.examples.mcp or curl_example %}
       <section class="sheet">
         <h2>Quick-start examples</h2>
         <div class="code-box" data-src-box>
@@ -115,13 +100,47 @@
               {% if source.examples.python %}<button type="button" class="tab-btn active" data-lang="python">Python</button>{% endif %}
               {% if source.examples.r %}<button type="button" class="tab-btn{% if not source.examples.python %} active{% endif %}" data-lang="r">R</button>{% endif %}
               {% if source.examples.mcp %}<button type="button" class="tab-btn{% if not source.examples.python and not source.examples.r %} active{% endif %}" data-lang="mcp">MCP</button>{% endif %}
+              {% if curl_example %}<button type="button" class="tab-btn{% if not source.examples.python and not source.examples.r and not source.examples.mcp %} active{% endif %}" data-lang="curl">cURL</button>{% endif %}
             </div>
             <button type="button" class="copy-btn">Copy</button>
           </div>
-          {% if source.examples.python %}<div class="code-panel active" data-lang="python"><pre>{{ source.examples.python.rstrip() }}</pre></div>{% endif %}
-          {% if source.examples.r %}<div class="code-panel{% if not source.examples.python %} active{% endif %}" data-lang="r"><pre>{{ source.examples.r.rstrip() }}</pre></div>{% endif %}
+          {% if source.examples.python %}<div class="code-panel active" data-lang="python"><pre data-highlight="python">{{ source.examples.python.rstrip() }}</pre></div>{% endif %}
+          {% if source.examples.r %}<div class="code-panel{% if not source.examples.python %} active{% endif %}" data-lang="r"><pre data-highlight="r">{{ source.examples.r.rstrip() }}</pre></div>{% endif %}
           {% if source.examples.mcp %}<div class="code-panel{% if not source.examples.python and not source.examples.r %} active{% endif %}" data-lang="mcp"><pre>{{ source.examples.mcp.rstrip() }}</pre></div>{% endif %}
+          {% if curl_example %}<div class="code-panel{% if not source.examples.python and not source.examples.r and not source.examples.mcp %} active{% endif %}" data-lang="curl"><pre data-highlight="curl">{{ curl_example }}</pre></div>{% endif %}
         </div>
+      </section>
+      {% endif %}
+
+      {% if related_mcp_servers %}
+      <section class="sheet">
+        <h2>Connected MCP servers</h2>
+        <ul class="meta-list">
+          {% for m in related_mcp_servers %}
+          <li>
+            <strong>{% if m.url %}<a href="{{ m.url }}" target="_blank" rel="noopener">{{ m.name }}</a>{% else %}{{ m.name }}{% endif %}</strong>
+            &middot; <code>{{ m.transport or 'stdio' }}</code> &middot; <span class="auth-text {{ m.auth }}">{{ m.auth }}</span>
+            <br><span style="font-size:var(--text-sm);color:var(--muted)">{{ m.coverage }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if mcp_configs %}
+        <div class="code-box" style="margin-top:0.75rem">
+          <div class="code-tabs">
+            <div class="tab-group">
+              <button type="button" class="tab-btn active" data-lang="claude_desktop">Claude Desktop</button>
+              <button type="button" class="tab-btn" data-lang="cursor">Cursor</button>
+              <button type="button" class="tab-btn" data-lang="vscode">VS Code</button>
+              <button type="button" class="tab-btn" data-lang="claude_code">Claude Code CLI</button>
+            </div>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          <div class="code-panel active" data-lang="claude_desktop"><pre data-highlight="json">{{ mcp_configs.claude_desktop | tojson(indent=2) }}</pre></div>
+          <div class="code-panel" data-lang="cursor"><pre data-highlight="json">{{ mcp_configs.cursor | tojson(indent=2) }}</pre></div>
+          <div class="code-panel" data-lang="vscode"><pre data-highlight="json">{{ mcp_configs.vscode | tojson(indent=2) }}</pre></div>
+          <div class="code-panel" data-lang="claude_code"><pre data-highlight="bash">{{ mcp_configs.claude_code }}</pre></div>
+        </div>
+        {% endif %}
       </section>
       {% endif %}
 
@@ -138,9 +157,12 @@
       </section>
       {% endif %}
 
-      {% if source.citation_bibtex %}
+      {% if effective_bibtex %}
       <section class="sheet" id="bibtex-citation">
-        <h2>Academic citation (BibTeX)</h2>
+        <div class="sheet-head">
+          <h2>Academic citation (BibTeX)</h2>
+          {% if bibtex_generated %}<span class="sheet-meta">Auto-generated citation</span>{% endif %}
+        </div>
         <div class="code-box" data-src-box>
           <div class="code-tabs">
             <div class="tab-group">
@@ -148,8 +170,21 @@
             </div>
             <button type="button" class="copy-btn" data-copy-label="Copy BibTeX">Copy BibTeX</button>
           </div>
-          <div class="code-panel active" data-lang="bibtex"><pre>{{ source.citation_bibtex.rstrip() }}</pre></div>
+          <div class="code-panel active" data-lang="bibtex"><pre data-highlight="bibtex">{{ effective_bibtex }}</pre></div>
         </div>
+      </section>
+      {% endif %}
+
+      {% if related_crosswalks %}
+      <section class="sheet">
+        <h2>Related identifier crosswalks</h2>
+        <ul class="meta-list">
+          {% for cw in related_crosswalks %}
+          <li>
+            <a href="/crosswalks"><strong>{{ cw.from_id }} &rarr; {{ cw.to_id }}</strong></a> ({{ cw.region }}) — {{ cw.notes }}
+          </li>
+          {% endfor %}
+        </ul>
       </section>
       {% endif %}
 
@@ -163,45 +198,31 @@
         </ul>
       </section>
       {% endif %}
+
+      {% if related_sources %}
+      <section class="sheet">
+        <h2>Alternatives &amp; similar sources</h2>
+        <ul class="meta-list">
+          {% for alt in related_sources %}
+          <li>
+            <a href="/sources/{{ alt.id }}"><strong>{{ alt.name }}</strong></a>
+            <span style="font-size:var(--text-sm);color:var(--muted)">
+              ({{ alt.region|join(', ') }} &middot; <span class="auth-text {{ alt.auth }}">{{ alt.auth }}</span>{% if alt.history_start %} &middot; {{ alt.history_start }}+{% endif %})
+            </span>
+            <span class="eco-badge {% if 'upgrade' in alt.badge_reason|lower or 'free' in alt.badge_reason|lower %}sbf{% endif %}">{{ alt.badge_reason }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.5rem">
-      <a class="btn-secondary" href="/?browse=1&topic={{ topic.slug }}">&larr; Back to {{ topic.title }}</a>
+      <a class="btn-secondary" href="/topics/{{ topic.slug }}">&larr; Back to {{ topic.title }}</a>
       <a class="btn-secondary" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?template=report-source-issue.yml&title={{ ('Update or issue: ' ~ source.name)|urlencode }}&source_id={{ source.id|urlencode }}&source_name={{ source.name|urlencode }}&portal_url={{ (source.portal_url or 'N/A')|urlencode }}">Report broken link / gotcha</a>
-      <a class="btn-secondary" target="_blank" rel="noopener" href="{{ catalog.meta.repo_url }}/issues/new?template=new-source.yml">Suggest a source</a>
+      <a class="btn-secondary" href="/suggest">Suggest a source</a>
     </div>
 
     {% include "_footer.html" %}
   </main>
-
-  <script>
-    document.querySelectorAll("[data-src-box]").forEach((box) => {
-      const tabs = box.querySelectorAll(".tab-btn");
-      const panels = box.querySelectorAll(".code-panel");
-      const copyBtn = box.querySelector(".copy-btn");
-      tabs.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const lang = btn.dataset.lang;
-          tabs.forEach((t) => t.classList.toggle("active", t === btn));
-          panels.forEach((p) => p.classList.toggle("active", p.dataset.lang === lang));
-        });
-      });
-      if (copyBtn) {
-        copyBtn.addEventListener("click", async () => {
-          const active = box.querySelector(".code-panel.active pre");
-          if (!active) return;
-          try {
-            await navigator.clipboard.writeText(active.textContent);
-            copyBtn.textContent = "Copied!";
-            copyBtn.classList.add("copied");
-            setTimeout(() => {
-              copyBtn.textContent = copyBtn.dataset.copyLabel || "Copy";
-              copyBtn.classList.remove("copied");
-            }, 1400);
-          } catch (_) {}
-        });
-      }
-    });
-  </script>
-</body>
-</html>
+{% endblock %}

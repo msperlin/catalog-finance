@@ -23,6 +23,7 @@ sources:
     name: "CFTC Commitments of Traders (COT)"
     region: ["US", "GLOBAL"]
     auth: "no-auth"
+    health_check_url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
     summary: "Weekly futures & options positioning (Commercial, Non-Commercial / Managed Money) across financial and commodity contracts."
     endpoints:
       - label: "CFTC Socrata API"
@@ -38,6 +39,7 @@ sources:
     name: "B3 Futures & Derivatives"
     region: ["BR"]
     auth: "no-auth"
+    health_check_url: "https://www.b3.com.br/en_us/market-data-and-indices/data-services/market-data/historical-data/"
     summary: "Daily settlement prices for DI1 (interest rates), DOL/WDO (USD/BRL), IND/WIN (Ibovespa), and agricultural commodities (BGI, CCM, ICF)."
     access:
       r: ["rb3::futures_get() (https://github.com/wilsonfreitas/rb3)"]

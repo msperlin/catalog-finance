@@ -337,107 +337,178 @@ routing:
 
 mcp_servers:
   - name: "cvm-mcp"
+    slug: "cvm-mcp"
     region: ["BR"]
     auth: "no-auth"
     msperlin: true
+    transport: "stdio"
+    command: "uvx"
+    args: ["cvm-mcp"]
+    source_ids: ["cvm-open-data", "cvm-funds-fiis", "entity-identifier-crosswalk"]
     install: "uvx cvm-mcp"
     url: "https://github.com/msperlin/cvm-mcp"
     coverage: "Whole CVM open-data repo: DFP, ITR, FRE (36 tables), FI/FII/FIDC, insider trading, governance + DuckDB SQL (15 datasets, 111 tables, 34 tools)."
   - name: "bcb-mcp"
+    slug: "bcb-mcp"
     region: ["BR"]
     auth: "no-auth"
     msperlin: true
+    transport: "stdio"
+    command: "uvx"
+    args: ["bcb-mcp", "--stdio"]
+    source_ids: ["bcb-sgs-olinda"]
     install: "uvx bcb-mcp --stdio"
     url: "https://github.com/msperlin/bcb-mcp"
     coverage: "BCB SGS time series: ~150 curated EN/PT macro series, parquet cache, auto-chunking + DuckDB SQL."
   - name: "tesourodireto-mcp"
+    slug: "tesourodireto-mcp"
     region: ["BR"]
     auth: "no-auth"
     msperlin: true
+    transport: "stdio"
+    command: "uvx"
+    args: ["tesourodireto-mcp"]
+    source_ids: ["tesouro-direto-anbima"]
     install: "uvx tesourodireto-mcp"
     url: "https://github.com/msperlin/tesourodireto-mcp"
     coverage: "Tesouro Direto historical prices/yields, current rates, bond stats, and ANBIMA ETTJ yield curves."
   - name: "sec-edgar-mcp"
+    slug: "sec-edgar-mcp"
     region: ["US"]
     auth: "user-agent"
     msperlin: false
+    transport: "stdio"
+    command: "uvx"
+    args: ["sec-edgar-mcp"]
+    env:
+      SEC_EDGAR_USER_AGENT: "YourName your.email@university.edu"
+    source_ids: ["sec-edgar", "sec-index-composition", "sec-events-governance-ownership", "sec-capital-raising-private-markets", "sec-13f-nport"]
     install: "Docker / uvx (set SEC_EDGAR_USER_AGENT)"
     url: ""
     coverage: "SEC EDGAR filings (10-K, 10-Q, 8-K), XBRL facts, insider trades, 13F."
   - name: "mcp-server-yfinance"
+    slug: "mcp-server-yfinance"
     region: ["GLOBAL"]
     auth: "no-auth"
     msperlin: false
+    transport: "stdio"
+    command: "uvx"
+    args: ["mcp-server-yfinance@latest"]
+    source_ids: ["yahoo-finance"]
     install: "uvx mcp-server-yfinance@latest"
     url: ""
     coverage: "Yahoo Finance quotes, OHLCV, statements, options, news."
   - name: "Alpha Vantage MCP (Official)"
+    slug: "alpha-vantage-mcp"
     region: ["GLOBAL"]
     auth: "freemium"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://mcp.alphavantage.co/mcp"
+    source_ids: ["alpha-vantage"]
     install: "Remote https://mcp.alphavantage.co/mcp"
     url: "https://mcp.alphavantage.co/mcp"
     coverage: "Equities, FX, crypto, fundamentals, technical & economic indicators."
   - name: "EODHD MCP (Official)"
+    slug: "eodhd-mcp"
     region: ["GLOBAL", "US", "BR", "EU"]
     auth: "freemium"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://mcp.eodhd.com/v2/mcp"
+    source_ids: ["eodhd", "cboe-volatility", "fred"]
     install: "Remote https://mcp.eodhd.com/v2/mcp (OAuth 2.1) or /v1/mcp?apikey={KEY}"
     url: "https://eodhd.com/financial-apis/"
     coverage: "72+ tools: global EOD/bulk/intraday/tick, fundamentals, dividends/splits, US options & Greeks, macro & economic events, calendars, US Treasury & bonds, insider trades, news/tweet sentiment, technicals, and screener."
   - name: "Massive / Polygon MCP (Official)"
+    slug: "massive-mcp"
     region: ["US"]
     auth: "freemium"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://mcp.massive.com"
+    source_ids: ["massive-polygon"]
     install: "Hosted mcp.massive.com or local"
     url: ""
     coverage: "US equities, options, FX, crypto market data."
   - name: "TradingLookup MCP (Official)"
+    slug: "tradinglookup-mcp"
     region: ["GLOBAL", "US", "EU"]
     auth: "no-auth"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://tradinglookup.com/mcp"
+    source_ids: ["tradinglookup"]
     install: "Remote https://tradinglookup.com/mcp (or /mcp/directory, Streamable HTTP)"
     url: "https://tradinglookup.com/for-ai-agents/"
     coverage: "26 read-only tools (20 on /mcp/directory): prop firm rules & comparisons, retail CFD loss rates, crypto exchange fees & FCA/US access, global exchange market hours, and economic release calendars (CC BY 4.0)."
   - name: "AI K-Stock Data MCP"
+    slug: "aikstockdata-mcp"
     region: ["KR"]
     auth: "no-auth"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://mcp.aikstockdata.com/mcp"
+    source_ids: ["aikstockdata"]
     install: "Remote https://mcp.aikstockdata.com/mcp (Streamable HTTP)"
     url: "https://aikstockdata.com"
     coverage: "12 read-only tools: T+1 confirmed KOSPI/KOSDAQ/KONEX closing prices, DART disclosure receipt timestamps (HH:MM + session flag), and filing-derived earnings/valuation metrics for 2,780+ Korean stocks."
   - name: "Feel.cash MCP"
+    slug: "feel-cash-mcp"
     region: ["GLOBAL"]
     auth: "no-auth"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://api.feel.cash/mcp"
+    source_ids: ["feel-cash"]
     install: "Remote https://api.feel.cash/mcp (Streamable HTTP)"
     url: "https://feel.cash/tokenized-stock-prices/methodology"
     coverage: "Indicative onchain buy/sell quotes per share for tokenized equities across issuers, chains, and order sizes ($1k / $10k / $100k)."
   - name: "GribStream MCP"
+    slug: "gribstream-mcp"
     region: ["GLOBAL", "US"]
     auth: "freemium"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://gribstream.com/mcp"
+    source_ids: ["gribstream"]
     install: "Remote https://gribstream.com/mcp"
     url: "https://gribstream.com/mcp"
     coverage: "Archived and current weather forecasts (temperature, wind, solar irradiance) across NOAA GFS/HRRR, ECMWF, and Met Office models for energy & commodities research."
   - name: "Official FRED MCP Connector"
+    slug: "fred-mcp"
     region: ["US", "GLOBAL"]
     auth: "free-key"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://mcp.stlouisfed.org"
+    source_ids: ["fred"]
     install: "Remote https://mcp.stlouisfed.org (free FRED MCP Connector account)"
     url: "https://fredhelp.stlouisfed.org/fred/data/downloading-data/using-the-fred-mcp-connector/"
     coverage: "Official St. Louis Fed MCP connector for searching and querying 800,000+ FRED economic time series, metadata, transformations, and graphs."
   - name: "Twelve Data MCP (Official)"
+    slug: "twelve-data-mcp"
     region: ["GLOBAL", "US", "EU", "BR"]
     auth: "freemium"
     msperlin: false
+    transport: "http"
+    endpoint_url: "https://mcp.twelvedata.com/mcp"
+    source_ids: ["twelve-data"]
     install: "Remote https://mcp.twelvedata.com/mcp (or uvx twelvedata-mcp)"
     url: "https://github.com/twelvedata/mcp"
     coverage: "Global equities, ETFs, forex, crypto, real-time quotes, historical time series, and technical indicators."
   - name: "Alpaca MCP Server (Official)"
+    slug: "alpaca-mcp-server"
     region: ["US"]
     auth: "freemium"
     msperlin: false
+    transport: "stdio"
+    command: "uvx"
+    args: ["alpaca-mcp-server"]
+    env:
+      ALPACA_API_KEY: "YOUR_API_KEY"
+      ALPACA_SECRET_KEY: "YOUR_SECRET_KEY"
+    source_ids: ["alpaca-market-data"]
     install: "uvx alpaca-mcp-server"
     url: "https://github.com/alpacahq/alpaca-mcp-server"
     coverage: "US equities, options, and crypto bars, quotes, trades, news, and optional brokerage/paper trading operations."

@@ -1,20 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{ catalog.tutorials.title }} · {{ catalog.meta.title }}</title>
-  <meta name="description" content="{{ catalog.tutorials.subtitle or catalog.meta.description }}" />
-  {% set og_title = catalog.tutorials.title ~ ' · ' ~ catalog.meta.title %}
-  {% set og_description = catalog.tutorials.subtitle or catalog.meta.description %}
-  {% include "_seo.html" %}
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+{% extends "base.html" %}
+{% set og_title = catalog.tutorials.title ~ ' · ' ~ catalog.meta.title %}
+{% set og_description = catalog.tutorials.subtitle or catalog.meta.description %}
+{% block title %}{{ catalog.tutorials.title }} · {{ catalog.meta.title }}{% endblock %}
+{% block description %}{{ catalog.tutorials.subtitle or catalog.meta.description }}{% endblock %}
+{% block extra_head %}
   <link rel="alternate" type="application/json" href="/tutorials.json" title="Beginner Tutorials (JSON)" />
-  {% include "_analytics.html" %}
   <style>
     .tut-panel { display: none; }
     .tut-panel.active { display: block; }
@@ -24,21 +14,9 @@
     .step-item p { margin: 0 0 0.6rem; color: var(--muted); max-width: 65ch; }
     .step-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0.45rem 0 0.7rem; font-size: var(--text-sm); }
   </style>
-</head>
-<body id="top">
-  <nav class="navbar" aria-label="Main navigation">
-    <div class="navbar-inner">
-      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
-      <div class="nav-links">
-        <a class="nav-btn" href="/">Find Data Sources</a>
-        <a href="/?browse=1">Browse data</a>
-        <a href="/recipes">Recipes</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </nav>
+{% endblock %}
 
+{% block content %}
   <main class="wrap-narrow" id="tutorials" aria-labelledby="tutorials-heading">
     <div class="page-head">
       <h1 id="tutorials-heading">{{ catalog.tutorials.title }}</h1>
@@ -90,7 +68,7 @@
                 <span class="example-label">{{ step.lang or 'example' }}</span>
                 <button type="button" class="copy-btn">Copy</button>
               </div>
-              <div class="code-panel active"><pre><code>{{ step.code.strip() }}</code></pre></div>
+              <div class="code-panel active"><pre><code data-highlight="{{ step.lang or '' }}">{{ step.code.strip() }}</code></pre></div>
             </div>
             {% endif %}
           </div>
@@ -116,7 +94,9 @@
 
     {% include "_footer.html" %}
   </main>
+{% endblock %}
 
+{% block scripts %}
   <script>
     const tabs = Array.from(document.querySelectorAll(".tut-tab"));
     const panels = Array.from(document.querySelectorAll(".tut-panel"));
@@ -141,21 +121,5 @@
     if (window.location.hash) {
       activateTutorial(window.location.hash.slice(1));
     }
-
-    document.addEventListener("click", async (e) => {
-      const btn = e.target.closest(".copy-btn");
-      if (!btn) return;
-      const code = btn.closest(".code-wrap")?.querySelector("pre code")?.textContent || "";
-      try {
-        await navigator.clipboard.writeText(code);
-        btn.textContent = "Copied!";
-        btn.classList.add("copied");
-        setTimeout(() => {
-          btn.textContent = "Copy";
-          btn.classList.remove("copied");
-        }, 1600);
-      } catch (_) {}
-    });
   </script>
-</body>
-</html>
+{% endblock %}

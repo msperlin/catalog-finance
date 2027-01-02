@@ -1,35 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Endpoint Status · {{ catalog.meta.title }}</title>
-  <meta name="description" content="Automated endpoint health and freshness status for all curated financial data sources." />
-  {% set og_title = 'Endpoint Status · ' ~ catalog.meta.title %}
-  {% set og_description = 'Automated endpoint health and freshness status for all curated financial data sources.' %}
-  {% include "_seo.html" %}
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+{% extends "base.html" %}
+{% set og_title = 'Endpoint Status · ' ~ catalog.meta.title %}
+{% set og_description = 'Automated endpoint health and freshness status for all curated financial data sources.' %}
+{% block title %}Endpoint Status · {{ catalog.meta.title }}{% endblock %}
+{% block description %}Automated endpoint health and freshness status for all curated financial data sources.{% endblock %}
+{% block extra_head %}
   <link rel="alternate" type="application/json" href="/status.json" title="Endpoint Health Status (JSON)" />
-  {% include "_analytics.html" %}
-</head>
-<body id="top">
-  <nav class="navbar" aria-label="Main navigation">
-    <div class="navbar-inner">
-      <a class="nav-brand" href="/">{{ catalog.meta.title }}</a>
-      <div class="nav-links">
-        <a class="nav-btn" href="/">Find Data Sources</a>
-        <a href="/?browse=1">Browse data</a>
-        <a href="/recipes">Recipes</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <a href="{{ catalog.meta.repo_url }}" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </nav>
+{% endblock %}
 
+{% block content %}
   <main class="wrap" id="status-page">
     <div class="page-head">
       <div>
@@ -175,7 +153,9 @@
 
     {% include "_footer.html" %}
   </main>
+{% endblock %}
 
+{% block scripts %}
   <script>
     (function initStatusFilter() {
       const stateEl = document.getElementById("status-state-filter");
@@ -194,5 +174,4 @@
       searchEl.addEventListener("input", apply);
     })();
   </script>
-</body>
-</html>
+{% endblock %}
