@@ -3,7 +3,7 @@
 > **Machine-Readable Reference for AI Agents & Quant Researchers**  
 > **Scope:** Global & Brazil public financial/economic data repositories, REST/bulk endpoints, R packages, Python libraries, and MCP servers.  
 > **Maintainer:** Marcelo S. Perlin ([www.msperlin.com](https://www.msperlin.com))  
-> **Last Verified:** 2026-12-10
+> **Last Verified:** 2027-01-02
 
 ---
 
@@ -35,7 +35,7 @@
 | Brazil sovereign bonds & yield curve | Tesouro Direto & ANBIMA | `BR` | `no-auth` | GetTDData (msperlin), rb3 | pyield | tesourodireto-mcp (msperlin) |
 | US Treasury yields, debt & SOFR | US Treasury / NY Fed / FRED | `US` | `no-auth` | fredr, httr2 | requests, fredapi | — |
 | Brazil central bank time series (Selic, IPCA, FX) | BCB SGS & Olinda | `BR` | `no-auth` | GetBCBData (msperlin), rbcb | python-bcb | bcb-mcp (msperlin) |
-| US & global macro series (CPI, GDP, rates) | FRED | `US, GLOBAL` | `no-auth (CSV) / free-key (API)` | fredr, quantmod | fredapi, pandas.read_csv() | FRED MCP / EODHD MCP |
+| US & global macro series (CPI, GDP, rates) | FRED | `US, GLOBAL` | `no-auth (CSV) / free-key (API)` | fredr, quantmod | fredapi, pandas.read_csv() | Official FRED MCP / EODHD MCP |
 | Brazil macro & socio-economic tables | IPEA & IBGE SIDRA | `BR` | `no-auth` | ipeadatar, sidrar | ipeadatapy, sidrapy | — |
 | Global macro (GDP, inflation, demographics) | World Bank / IMF / OECD / BIS | `GLOBAL` | `no-auth` | WDI, imfr, rsdmx | wbgapi, sdmx1 | — |
 | Brazil investment funds & FIIs | CVM Open Data (FI / FII) | `BR` | `no-auth` | GetCVMData (msperlin) | pandas / duckdb | cvm-mcp (msperlin) |
@@ -50,7 +50,22 @@
 | Weather forecasts & revisions (energy, gas & renewables) | GribStream | `GLOBAL, US` | `freemium` | httr2 | gribstream, requests | GribStream MCP |
 | Earnings call transcripts & audio (paid/freemium) | Quartr / EarningsCall / FMP / S&P Capital IQ | `GLOBAL` | `paid / freemium` | httr2, RPostgres | earningscall, wrds, requests | — |
 | News NLP sentiment & L2/L3 order-book tick data (paid) | RavenPack / Databento | `GLOBAL` | `paid` | httr2, arrow | ravenpackapi, databento, wrds | — |
-| All-in-one multi-asset API + MCP | EODHD / Alpha Vantage / Massive | `GLOBAL` | `freemium` | alphavantager | eodhd, polygon-api-client | EODHD / Alpha Vantage / Massive MCP |
+| All-in-one multi-asset API + MCP | EODHD / Alpha Vantage / Massive / Twelve Data / Alpaca | `GLOBAL` | `freemium` | alphavantager, httr2 | eodhd, polygon-api-client, twelvedata, alpaca-py | EODHD / Alpha Vantage / Massive / Twelve Data / Alpaca MCP |
+| US short interest & Reg SHO daily short volume | FINRA Public Data API | `US` | `free-key` | httr2 | requests, pandas | — |
+| Japanese equities & corporate disclosures (TSE / FSA) | J-Quants (JPX) & Japan EDINET v2 | `JP` | `freemium / free-key` | httr2 | jquants-api-client, edinet-tools | — |
+| US bank Call Reports, balance sheets & failures | FDIC BankFind Suite API | `US` | `no-auth` | httr2, jsonlite | requests, pandas | — |
+| EU & UK structured corporate filings (ESEF / Companies House) | filings.xbrl.org & UK Companies House | `EU, UK` | `no-auth / free-key` | httr2, jsonlite | xbrl-filings-api, requests | — |
+| Brazil insurance & pension fund data | SUSEP & PREVIC Open Data | `BR` | `no-auth` | readr, httr2 | pandas, duckdb | — |
+| US corporate bond returns, credit spreads & factors | Open Bond Asset Pricing (OSBAP) | `US` | `no-auth` | arrow::read_parquet() | pandas, polars, duckdb | — |
+| Daily fitted US Treasury nominal & TIPS yield curves (since 1961) | Fed Gürkaynak-Sack-Wright (GSW) | `US` | `no-auth` | readr::read_csv() | pandas.read_csv() | — |
+| Brazil corporate debentures, secondary spreads & IMA indices | ANBIMA Data & Developers API | `BR` | `freemium` | httr2 | requests, pandas | — |
+| Global macro aggregator, EU HICP, US NIPA & vintage macro | DBnomics / Eurostat / US BEA / Philadelphia Fed RTDSM | `GLOBAL, US, EU` | `no-auth / free-key` | rdbnomics, eurostat, bea.R | dbnomics, eurostat, pybea | — |
+| Brazil subnational fiscal reports & cleaned public data lake | Tesouro SICONFI & Base dos Dados | `BR` | `no-auth` | httr2, basedosdados | requests, basedosdados | — |
+| US hedge fund monitor (Form PF), repo/MMFs, RIAs & REITs | OFR API / SEC Form ADV / Fed Z.1 / FTSE Nareit | `US` | `no-auth` | httr2, readr, readxl | requests, pandas | — |
+| Agriculture, food prices & power/energy open data | USDA NASS / FAO / Brazil CCEE-ONS-ANP / ENTSO-E | `GLOBAL, US, EU, BR` | `no-auth / free-key` | rnassqs, readr, httr2 | requests, pandas, entsoe-py | — |
+| q-factors, policy/geopolitical risk, sentiment, IPOs & macrohistory | global-q / EPU & GPR / Loughran-McDonald / JST / TNIC / Jay Ritter / SRISK-HKM | `GLOBAL, US` | `no-auth` | readr, readxl, tidytext | pandas | — |
+| Crypto options/DVOL, on-chain perps & SQL blockchain analytics | Deribit / Hyperliquid / Dune Analytics | `GLOBAL` | `no-auth / freemium` | httr2 | requests, hyperliquid-python-sdk, dune-client | Dune Analytics MCP |
+| Prediction markets, emissions, sanctions, lobbying, jobs & patents | Polymarket & Kalshi / Climate TRACE / OpenSanctions / LDA & USAspending / CGU / Indeed / PatentsView | `GLOBAL, US, BR` | `no-auth / free-key / freemium` | httr2, readr, patentsview | py-clob-client, kalshi-python, requests, pandas | — |
 
 ---
 
@@ -236,6 +251,88 @@ South Korean listed-company market data and official DART corporate disclosures 
   - Prices are T+1 confirmed closes (not real-time) and cover KOSPI, KOSDAQ, and KONEX equities only (no ETFs).
   - quotes.csv uses UTF-8 with BOM and Korean headers for ticker/name columns (종목코드, 종목명).
 
+### FINRA Public Data API (Short Interest & Reg SHO) `[US]` · `free-key`
+
+Bi-monthly equity short interest and Reg SHO daily short sale volume published by FINRA via REST JSON/CSV endpoints.
+- **Research Metadata:** Frequency: daily, weekly, monthly · History from: 2018 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Public FINRA transparency data (free API credentials); cite FINRA and review FINRA Terms of Use for redistribution.
+- **Auth / Rate Limit:** Free Public API credential registration via FINRA Developer Center.
+- **Portal / Repo:** https://developer.finra.org/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Consolidated Short Interest (JSON/CSV) | `https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest` | — |
+| FINRA Developer Docs | `https://developer.finra.org/docs` | — |
+
+- **R:** httr2
+- **Python:** requests · pandas
+
+### Tiingo (EOD Prices, IEX Intraday, Crypto & News) `[US]` `[GLOBAL]` · `freemium`
+
+Developer-friendly split/dividend-adjusted EOD equities (including delisted coverage), IEX real-time/intraday feeds, FX, crypto, and curated financial news.
+- **Research Metadata:** Frequency: intraday, daily · History from: 1962 · Survivorship-bias-free: Yes
+- **License:** `commercial-restricted` · redistribution: `no-redistribution` — Personal/academic free tier; commercial use and raw data redistribution require a commercial Tiingo license.
+- **Portal / Repo:** https://www.tiingo.com/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Tiingo API Overview | `https://www.tiingo.com/documentation/general/overview` | — |
+| Daily EOD Prices | `https://api.tiingo.com/tiingo/daily/{ticker}/prices?startDate={YYYY-MM-DD}&token={KEY}` | — |
+
+- **R:** riingo · httr2
+- **Python:** tiingo (pip install tiingo) · requests
+
+### Twelve Data (Global Multi-Asset API & MCP) `[GLOBAL]` `[US]` `[EU]` `[BR]` · `freemium`
+
+Global equities, ETFs, forex, crypto, and 100+ technical indicators via REST/WebSocket and an official hosted Model Context Protocol server.
+- **Research Metadata:** Frequency: intraday, daily, weekly, monthly · History from: 1980 · Survivorship-bias-free: No
+- **License:** `commercial-restricted` · redistribution: `no-redistribution` — Proprietary API license (free starter tier); redistribution requires commercial agreement.
+- **Portal / Repo:** https://twelvedata.com/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| API Documentation | `https://twelvedata.com/docs` | — |
+| Time Series Endpoint | `https://api.twelvedata.com/time_series?symbol={SYMBOL}&interval=1day&apikey={KEY}` | — |
+| Official MCP Repository | `https://github.com/twelvedata/mcp` | — |
+
+- **R:** httr2
+- **Python:** twelvedata (pip install twelvedata) · requests
+- **MCP:** Twelve Data MCP (Official) — https://mcp.twelvedata.com/mcp
+
+### J-Quants API (JPX / Tokyo Stock Exchange) `[JP]` · `freemium`
+
+Official Japan Exchange Group (JPX) market data API providing cleansed Tokyo Stock Exchange daily OHLCV, listed-company financials, earnings calendars, and index/options data.
+- **Research Metadata:** Frequency: daily, quarterly, annual · History from: 2008 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `commercial-restricted` · redistribution: `no-redistribution` — Official JPX data under J-Quants terms; strictly no unauthorized redistribution.
+- **Auth / Rate Limit:** Free tier offers delayed/limited window; paid plans unlock full Tokyo Stock Exchange history.
+- **Portal / Repo:** https://jpx.gitbook.io/j-quants-en
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| J-Quants English Documentation | `https://jpx.gitbook.io/j-quants-en` | — |
+| Daily Stock Quotes | `https://api.jquants.com/v1/prices/daily_quotes?code={CODE}&date={YYYYMMDD}` | — |
+| Official Python Client (PyPI) | `https://pypi.org/project/jquants-api-client/` | — |
+
+- **R:** httr2
+- **Python:** jquants-api-client (pip install jquants-api-client) · requests
+
+### Alpaca Market Data API & MCP `[US]` · `freemium`
+
+Historical and live US equity, options, and crypto bars, trades, quotes, and news via REST/WebSocket plus an official MCP server.
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2016 · Survivorship-bias-free: No · Point-in-time: Yes
+- **License:** `commercial-restricted` · redistribution: `no-redistribution` — Free paper/IEX tier for personal use; commercial redistribution requires separate exchange licenses.
+- **Portal / Repo:** https://docs.alpaca.markets/docs/about-market-data-api
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Stock Bars REST v2 | `https://data.alpaca.markets/v2/stocks/{symbol}/bars?timeframe=1Day` | — |
+| Official MCP Server (GitHub) | `https://github.com/alpacahq/alpaca-mcp-server` | — |
+| Official Python SDK (PyPI) | `https://pypi.org/project/alpaca-py/` | — |
+
+- **R:** httr2
+- **Python:** alpaca-py (pip install alpaca-py) · requests
+- **MCP:** Alpaca MCP Server (Official) — https://github.com/alpacahq/alpaca-mcp-server
+
 ---
 
 ## 2. Corporate Filings, Fundamentals & Governance
@@ -391,6 +488,84 @@ Standardized income statements, balance sheets, cash flows, and daily share pric
 - **Gotchas:**
   - Free tier has a 1-year lag on the most recent filings and daily download caps. Do not use archived simfinR.
 
+### FDIC BankFind Suite API (US Bank Financials & Institutions) `[US]` · `no-auth`
+
+Official US Federal Deposit Insurance Corporation (FDIC) API covering bank Call Reports, balance sheets, income statements, capital ratios, branch deposits (SOD), and bank failures (US counterpart to BCB IF.data).
+- **Research Metadata:** Frequency: quarterly, event-driven, snapshot · History from: 1992 · Survivorship-bias-free: Yes
+- **License:** `public-domain` · redistribution: `allowed` — US federal government agency (FDIC) open data; public domain.
+- **Auth / Rate Limit:** Public REST API works without an API key (optional free key available for high-volume tracking).
+- **Portal / Repo:** https://banks.data.fdic.gov/docs/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Institutions Directory API | `https://banks.data.fdic.gov/api/institutions?limit=1` | — |
+| Quarterly Call Report Financials API | `https://banks.data.fdic.gov/api/financials?limit=1` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · pandas
+
+### XBRL International ESEF / UKSEF Filings (filings.xbrl.org) `[EU]` `[UK]` · `no-auth`
+
+Machine-readable European Single Electronic Format (ESEF) and UKSEF annual corporate reports in xBRL-JSON indexed by LEI and country via an unauthenticated JSON:API.
+- **Research Metadata:** Frequency: annual · History from: 2020 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Public European/UK regulated filings aggregated by XBRL International; cite source.
+- **Portal / Repo:** https://www.esma.europa.eu/issuer-disclosure/electronic-reporting
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| XBRL Filings JSON:API | `https://filings.xbrl.org/api/filings?filter[country]={ISO2}&page[size]=20` | — |
+| Python Wrapper (xbrl-filings-api) | `https://pypi.org/project/xbrl-filings-api/` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** xbrl-filings-api (pip install xbrl-filings-api) · requests
+
+### UK Companies House API `[UK]` `[EU]` · `free-key`
+
+Official UK public corporate registry exposing company profiles, officers, persons with significant control (PSCs), charges/mortgages, insolvency notices, and digital accounts filings.
+- **Research Metadata:** Frequency: event-driven, annual, snapshot · History from: 1995 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — UK Open Government Licence (OGL v3.0); attribution required.
+- **Auth / Rate Limit:** Free API key via Companies House Developer Hub (HTTP Basic Auth; 600 req / 5 min).
+- **Portal / Repo:** https://developer.company-information.service.gov.uk/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Company Profile REST | `https://api.company-information.service.gov.uk/company/{company_number}` | — |
+| Filing History REST | `https://api.company-information.service.gov.uk/company/{company_number}/filing-history` | — |
+
+- **R:** httr2
+- **Python:** requests · pandas
+
+### Japan EDINET API v2 (Financial Services Agency) `[JP]` · `free-key`
+
+Official Japanese Financial Services Agency (FSA) securities disclosure repository providing XBRL, CSV, JSON, and PDF corporate filings (Japanese counterpart to SEC EDGAR and CVM).
+- **Research Metadata:** Frequency: quarterly, annual, event-driven · History from: 2014 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Official Japanese FSA public disclosures; cite EDINET / FSA.
+- **Auth / Rate Limit:** Free Subscription-Key registration on the FSA EDINET portal.
+- **Portal / Repo:** https://disclosure2.edinet-fsa.go.jp/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Document List API v2 | `https://api.edinet-fsa.go.jp/api/v2/documents.json?date={YYYY-MM-DD}&type=2&Subscription-Key={KEY}` | — |
+| Python Wrapper (edinet-tools) | `https://pypi.org/project/edinet-tools/` | — |
+
+- **R:** httr2
+- **Python:** edinet-tools (pip install edinet-tools) · requests
+
+### SUSEP Dados Estatísticos & Open Data (Brazil Insurance & Pensions) `[BR]` · `no-auth`
+
+Official Brazilian insurance, open private pension (previdência aberta), capitalization, and reinsurance regulator datasets covering premiums, claims, technical provisions, and insurer financial statements.
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 1999 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Brazilian Open Government Data (Lei de Acesso à Informação); cite SUSEP.
+- **Portal / Repo:** https://www.gov.br/susep/pt-br/central-de-conteudos/dados-estatisticos
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| SUSEP Statistical Portal | `https://www.gov.br/susep/pt-br/central-de-conteudos/dados-estatisticos` | — |
+| SUSEP Datasets on dados.gov.br | `https://dados.gov.br/dados/organizacoes/visualizar/superintendencia-de-seguros-privados-susep` | — |
+
+- **R:** readr · httr2
+- **Python:** pandas · duckdb
+
 ---
 
 ## 3. Fixed Income, Yields & Sovereign Debt
@@ -454,6 +629,69 @@ BIS global central bank policy rates, credit-to-GDP gaps, debt securities, and e
 - **R:** rsdmx · ecb
 - **Python:** sdmx1
 
+### Open Bond Asset Pricing (OSBAP — Corporate Bonds & Factors) `[US]` · `no-auth`
+
+Open academic repository of cleaned US corporate bond monthly panels, credit spreads, and long-short bond risk factors built from TRACE and Lehman-ICE data (Dickerson, Mueller & Robotti).
+- **Research Metadata:** Frequency: monthly · History from: 1973 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Open academic corporate bond dataset (Dickerson, Mueller & Robotti); free for research with citation.
+- **Portal / Repo:** https://openbondassetpricing.com/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| OSBAP Portal | `https://openbondassetpricing.com/` | — |
+| Hugging Face Parquet Dataset | `https://huggingface.co/datasets/OpenBondAssetPricing/CorporateBonds` | — |
+
+- **R:** arrow::read_parquet() · readr
+- **Python:** pandas.read_parquet('hf://datasets/OpenBondAssetPricing/CorporateBonds/...') · polars · duckdb
+
+### Federal Reserve Gürkaynak-Sack-Wright (GSW) Yield Curves `[US]` · `no-auth`
+
+Daily Federal Reserve Board staff estimates of US Treasury Svensson-fitted zero-coupon yields, par yields, instantaneous forward rates, and TIPS real yields/breakevens back to June 1961.
+- **Research Metadata:** Frequency: daily · History from: 1961 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `public-domain` · redistribution: `allowed` — Federal Reserve Board staff dataset (FEDS 2006-28 & 2008-05); US federal public domain.
+- **Portal / Repo:** https://www.federalreserve.gov/data/nominal-yield-curve.htm
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Nominal Zero-Coupon Yield Curve CSV (since 1961) | `https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv` | — |
+| TIPS Real Yield Curve & Inflation Compensation CSV (since 1999) | `https://www.federalreserve.gov/data/yield-curve-tables/feds200805.csv` | — |
+| TIPS Yield Curve Docs | `https://www.federalreserve.gov/data/tips-yield-curve-and-inflation-compensation.htm` | — |
+
+- **R:** readr::read_csv()
+- **Python:** pandas.read_csv()
+
+### ANBIMA Data & Developers API (Brazil Corporate Bonds & IMA) `[BR]` · `freemium`
+
+Official Brazilian capital-markets feed for corporate debentures (Debêntures+), CRI/CRA secondary market rates, Z-spreads, duration, VNA, IMA fixed-income indices, and RCVM 175 fund metadata (replacing legacy debentures.com.br).
+- **Research Metadata:** Frequency: daily, snapshot · History from: 2005 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `commercial-restricted` · redistribution: `no-redistribution` — ANBIMA proprietary feed terms; free for associates, licensed for third parties, no raw redistribution.
+- **Auth / Rate Limit:** Public reference pages on data.anbima.com.br; REST feeds on developers.anbima.com.br are free for ANBIMA associates and paid/sandboxed for others.
+- **Portal / Repo:** https://developers.anbima.com.br/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| ANBIMA Developers Portal | `https://developers.anbima.com.br/` | — |
+| ANBIMA Data Portal | `https://data.anbima.com.br/` | — |
+| Debêntures+ Secondary Market API | `https://api.anbima.com.br/feed/precos-indices/v1/debentures-mais/mercado-secundario?data={YYYY-MM-DD}` | — |
+
+- **R:** httr2
+- **Python:** requests · pandas
+
+### Bank of Canada Valet API `[CA]` `[GLOBAL]` · `no-auth`
+
+Clean, unauthenticated JSON/CSV REST API for Canadian sovereign bond yields, CORRA/policy rates, daily foreign exchange rates, and commodity price indices.
+- **Research Metadata:** Frequency: daily, weekly, monthly, quarterly · History from: 1973 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Bank of Canada open data terms; free for commercial and research use with attribution.
+- **Portal / Repo:** https://www.bankofcanada.ca/valet/docs
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| USD/CAD FX Sample (JSON) | `https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=5` | — |
+| Series Observations Template | `https://www.bankofcanada.ca/valet/observations/{series_name}/json` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · pandas
+
 ---
 
 ## 4. Macroeconomics, Inflation & Central Banks
@@ -495,7 +733,7 @@ BCB SGS/Olinda, FRED, IPEA, IBGE SIDRA, World Bank, IMF, OECD, and US BLS macroe
 - **Key Series IDs:** `GDP / GDPC1: Nominal & Real US GDP` · `CPIAUCSL / PCEPI: US CPI & PCE inflation` · `UNRATE / PAYEMS: Unemployment & Nonfarm Payrolls` · `FEDFUNDS / EFFR / SOFR: Policy & overnight rates` · `DGS2 / DGS10 / T10Y2Y: Treasury yields & 10Y-2Y spread` · `BAMLH0A0HYM2 / BAMLC0A0CM: US High-Yield & IG credit spreads (OAS)` · `VIXCLS / DTWEXBGS: VIX & Broad US Dollar Index`
 - **R:** fredr · quantmod::getSymbols('CPIAUCSL', src = 'FRED') · tidyquant
 - **Python:** fredapi · pandas_datareader.data.DataReader('CPIAUCSL', 'fred') · pandas.read_csv('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL')
-- **MCP:** Community FRED MCP · EODHD / Alpha Vantage MCP
+- **MCP:** Official FRED MCP Connector — https://mcp.stlouisfed.org (free FRED MCP account; docs: https://fredhelp.stlouisfed.org/fred/data/downloading-data/using-the-fred-mcp-connector/) · Community FRED MCP · EODHD / Alpha Vantage MCP
 
 ### IPEA Data & IBGE SIDRA `[BR]` · `no-auth`
 
@@ -540,6 +778,97 @@ Official US CPI, PPI, employment, wages, and productivity series.
 - **R:** blsR
 - **Python:** requests (POST JSON)
 
+### DBnomics (Unified Global Economic Data Aggregator) `[GLOBAL]` `[US]` `[EU]` `[BR]` · `no-auth`
+
+Free, open-source economic data aggregator exposing billions of official time series from 90+ national and international agencies (Eurostat, IMF, OECD, BIS, World Bank, ECB, national statistics offices) behind one uniform REST API.
+- **Research Metadata:** Frequency: daily, weekly, monthly, quarterly, annual · History from: 1950 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Open-source aggregator (AGPLv3); underlying series retain their originating statistical agency's license.
+- **Portal / Repo:** https://db.nomics.world/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Providers Directory JSON | `https://api.db.nomics.world/v22/providers` | — |
+| Series Observations Template | `https://api.db.nomics.world/v22/series/{provider}/{dataset}/{series}?observations=1` | — |
+
+- **R:** rdbnomics
+- **Python:** dbnomics (pip install dbnomics) · requests
+
+### Eurostat Statistical API (European Union) `[EU]` · `no-auth`
+
+Official European Union statistical agency REST/SDMX API covering HICP inflation, national accounts/GDP, labor markets, government deficits/debt, and trade across EU and Euro Area member states.
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 1960 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — European Commission CC BY 4.0 reuse policy; attribute Eurostat.
+- **Portal / Repo:** https://ec.europa.eu/eurostat/web/main/data/database
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Dissemination API (Euro Area HICP Sample) | `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?geo=EA&coicop=CP00&lastTimePeriod=1` | — |
+| Dataset Template | `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{dataset_code}` | — |
+
+- **R:** eurostat · rsdmx
+- **Python:** eurostat (pip install eurostat) · sdmx1 · requests
+
+### US Bureau of Economic Analysis (BEA) API `[US]` · `free-key`
+
+Official US national economic accounts REST API covering NIPA (GDP, PCE inflation, corporate profits), GDP-by-Industry, Regional income, Input-Output tables, and International Transactions (Balance of Payments).
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 1929 · Survivorship-bias-free: Yes
+- **License:** `public-domain` · redistribution: `allowed` — US Department of Commerce (BEA) federal data; public domain.
+- **Portal / Repo:** https://apps.bea.gov/api/signup/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| BEA Web Service API | `https://apps.bea.gov/api/data/?UserID={KEY}&method=GetData&datasetname=NIPA&TableName=T10101&Frequency=Q&Year=2024&ResultFormat=JSON` | — |
+| BEA API User Guide (PDF) | `https://apps.bea.gov/api/_pdf/bea_web_service_api_user_guide.pdf` | — |
+
+- **R:** bea.R · httr2
+- **Python:** pybea · requests
+
+### Philadelphia Fed Real-Time Data Set (RTDSM) & SPF `[US]` · `no-auth`
+
+True point-in-time vintage macroeconomic snapshots (GDP, CPI, unemployment as originally published on each historical date) plus quarterly Survey of Professional Forecasters expectations.
+- **Research Metadata:** Frequency: monthly, quarterly · History from: 1965 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `public-domain` · redistribution: `allowed` — Federal Reserve Bank of Philadelphia public research datasets; cite RTDSM/SPF.
+- **Portal / Repo:** https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Real-Time Data Set for Macroeconomists (RTDSM) | `https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists` | — |
+| Survey of Professional Forecasters (SPF) | `https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters` | — |
+
+- **R:** readxl · readr
+- **Python:** pandas.read_excel() · pandas.read_csv()
+
+### Tesouro Transparente — SICONFI API (Brazil Public Finance) `[BR]` · `no-auth`
+
+Official Brazilian National Treasury REST API for federal, state, and municipal fiscal reports (RREO, RGF, DCA) and Matriz de Saldos Contábeis (MSC) accounting matrices.
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 2015 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Brazilian National Treasury Open Data (Lei de Acesso à Informação); cite SICONFI.
+- **Portal / Repo:** https://apidatalake.tesouro.gov.br/docs/siconfi/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| SICONFI Public Entities Directory (JSON) | `https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes` | — |
+| Tesouro Transparente Portal | `https://www.tesourotransparente.gov.br/` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · pandas
+
+### Base dos Dados (Brazil Open Public Data Lake) `[BR]` · `no-auth`
+
+Cleaned, standardized Brazilian open public data lake on BigQuery integrating IBGE, RAIS, CAGED, BCB, SICONFI, TSE electoral data, Receita Federal CNPJ, and socioeconomic panels with shared join keys.
+- **Research Metadata:** Frequency: daily, monthly, quarterly, annual · History from: 1980 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Open public data lake (MIT/CC BY); cite Base dos Dados and the originating Brazilian agency.
+- **Auth / Rate Limit:** Public Google BigQuery data lake; free Google Cloud project provides 1 TB/month of SQL queries via the R/Python SDK.
+- **Portal / Repo:** https://basedosdados.org/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Base dos Dados Portal | `https://basedosdados.org/` | — |
+| Python / R SDK (GitHub) | `https://github.com/basedosdados/sdk` | — |
+
+- **R:** basedosdados
+- **Python:** basedosdados (pip install basedosdados) · Google BigQuery
+
 ---
 
 ## 5. Funds, ETFs & FIIs (Real Estate Investment Trusts)
@@ -579,6 +908,97 @@ Quarterly equity holdings of institutional managers with >$100M AUM (Form 13F) a
 - **MCP:** sec-edgar-mcp
 - **Gotchas:**
   - 13F filings have up to a 45-day reporting lag and only cover long US exchange-traded equities/options (no shorts or non-US stocks).
+
+### US Treasury OFR API (Hedge Fund Monitor, Repo/MMFs & FSI) `[US]` `[GLOBAL]` · `no-auth`
+
+Unauthenticated US Treasury Office of Financial Research REST API providing aggregate hedge fund leverage/exposures (SEC Form PF), tri-party/sponsored repo and money market fund monitors, and the daily Financial Stress Index.
+- **Research Metadata:** Frequency: daily, monthly, quarterly · History from: 2000 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `public-domain` · redistribution: `allowed` — US Treasury Office of Financial Research public data; public domain.
+- **Portal / Repo:** https://www.financialresearch.gov/data/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Hedge Fund Monitor Mnemonics (SEC Form PF) | `https://data.financialresearch.gov/hf/v1/metadata/mnemonics` | — |
+| Short-Term Funding Monitor Mnemonics (Repo & MMFs) | `https://data.financialresearch.gov/v1/metadata/mnemonics` | — |
+| OFR Financial Stress Index (FSI) | `https://www.financialresearch.gov/financial-stress-index/` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · pandas
+
+### SEC Form ADV & IAPD Bulk Data (Investment Advisers & Private Funds) `[US]` · `no-auth`
+
+Official SEC bulk data covering Registered Investment Advisers (RIAs) and Exempt Reporting Advisers (ERAs), including regulatory AUM, client types, private funds managed, custody, and disciplinary disclosures.
+- **Research Metadata:** Frequency: annual, event-driven, snapshot · History from: 2001 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `public-domain` · redistribution: `allowed` — US federal government SEC filings (Form ADV / IAPD); public domain.
+- **Portal / Repo:** https://adviserinfo.sec.gov/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| SEC IAPD Portal | `https://adviserinfo.sec.gov/` | — |
+| SEC Investment Advisers & ERAs Bulk Data | `https://www.sec.gov/data-research/sec-markets-data/information-about-registered-investment-advisers-exempt-reporting-advisers` | — |
+
+- **R:** readr · xml2 · httr2
+- **Python:** pandas · requests
+
+### Federal Reserve Financial Accounts (Z.1 Flow of Funds) `[US]` · `no-auth`
+
+Quarterly Flow of Funds balance sheets and net flows for US mutual funds, ETFs, pension funds, insurers, banks, households, and nonfinancial corporations back to 1945.
+- **Research Metadata:** Frequency: quarterly · History from: 1945 · Survivorship-bias-free: Yes
+- **License:** `public-domain` · redistribution: `allowed` — Federal Reserve Board statistical release (Z.1); public domain.
+- **Portal / Repo:** https://www.federalreserve.gov/releases/z1/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Z.1 Quarterly Release & Bulk CSVs | `https://www.federalreserve.gov/releases/z1/` | — |
+| Federal Reserve Data Download Program (Z.1) | `https://www.federalreserve.gov/datadownload/Choose.aspx?rel=Z1` | — |
+
+- **R:** readr · fredr
+- **Python:** pandas.read_csv() · fredapi
+
+### FTSE Nareit U.S. REIT Historical Returns & Yields `[US]` · `no-auth`
+
+Historical US REIT index total returns, price returns, and dividend yields by property sector (equity, mortgage, residential, industrial, data centers, retail) back to 1972 (US counterpart to Brazilian FIIs).
+- **Research Metadata:** Frequency: daily, monthly, annual · History from: 1972 · Survivorship-bias-free: Yes
+- **License:** `personal-non-commercial` · redistribution: `no-redistribution` — Public reference downloads for research; commercial redistribution requires FTSE Russell / Nareit license.
+- **Portal / Repo:** https://www.reit.com/data-research/reit-indexes/ftse-nareit-us-real-estate-index-historical-values-returns
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| FTSE Nareit Historical Values & Returns | `https://www.reit.com/data-research/reit-indexes/ftse-nareit-us-real-estate-index-historical-values-returns` | — |
+
+- **R:** readxl
+- **Python:** pandas.read_excel()
+
+### ICI Mutual Fund & ETF Flows (Open Archives & FRED Mirrors) `[US]` · `no-auth`
+
+Industry-wide US mutual fund and ETF net new cash flows and asset class breakdowns (equity, bond, hybrid, money market) via open CSV archives and FRED mirrors (supplemented by official ICI weekly/monthly releases on ici.org/research/stats).
+- **Research Metadata:** Frequency: weekly, monthly · History from: 2007 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Open historical archives (ODC-PDDL/CC BY) and FRED mirrors; attribute Investment Company Institute (ICI).
+- **Auth / Rate Limit:** Open historical CSV archive on GitHub and FRED mirrors require no auth; official ici.org web tables may block non-browser HTTP clients.
+- **Portal / Repo:** https://github.com/datasets/investor-flow-of-funds-us
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Frictionless Open CSV Archive (GitHub) | `https://github.com/datasets/investor-flow-of-funds-us` | — |
+| FRED Mutual Fund / ETF Balance Series | `https://fred.stlouisfed.org/categories/32255` | — |
+
+- **R:** readr::read_csv() · fredr
+- **Python:** pandas.read_csv() · fredapi
+
+### PREVIC Open Data (Brazil Closed Pension Funds / EFPCs) `[BR]` · `no-auth`
+
+Official Brazilian closed complementary pension fund (EFPC) open datasets covering plan assets, investment allocations, actuarial solvency, participants, and sponsor statistics.
+- **Research Metadata:** Frequency: monthly, quarterly, annual · History from: 2010 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Brazilian Open Government Data (dados.gov.br); cite PREVIC.
+- **Portal / Repo:** https://dados.gov.br/dados/organizacoes/visualizar/superintendencia-nacional-de-previdencia-complementar-previc
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| PREVIC Open Datasets (dados.gov.br) | `https://dados.gov.br/dados/organizacoes/visualizar/superintendencia-nacional-de-previdencia-complementar-previc` | — |
+| PREVIC Institutional Portal | `https://www.gov.br/previc/pt-br` | — |
+
+- **R:** readr · httr2
+- **Python:** pandas · duckdb
 
 ---
 
@@ -641,6 +1061,69 @@ Monthly global commodity prices (energy, metals, agriculture) from World Bank pl
 - **Python:** pandas.read_excel() · requests
 - **Gotchas:**
   - For quick oil/natgas series without an EIA key, use FRED (DCOILWTICO, DCOILBRENTEU, DHHNGSP).
+
+### USDA NASS Quick Stats API (Agricultural Commodities) `[US]` `[GLOBAL]` · `free-key`
+
+Official US Department of Agriculture database of crop production, planted/harvested acreage, crop progress, livestock inventories, and farm prices received (corn, soybeans, wheat, cattle) back to 1866.
+- **Research Metadata:** Frequency: weekly, monthly, annual · History from: 1866 · Survivorship-bias-free: Yes
+- **License:** `public-domain` · redistribution: `allowed` — US Department of Agriculture (USDA) federal data; public domain.
+- **Auth / Rate Limit:** Free instant API key from USDA NASS; note nass.usda.gov HTML pages may block bare bot User-Agents.
+- **Portal / Repo:** https://catalog.data.gov/dataset/quick-stats-agricultural-database-api
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Quick Stats REST API | `https://quickstats.nass.usda.gov/api/api_GET/?key={KEY}&commodity_desc=CORN&year=2024&format=JSON` | — |
+| rOpenSci rnassqs Documentation | `https://docs.ropensci.org/rnassqs/` | — |
+
+- **R:** rnassqs (rOpenSci)
+- **Python:** requests · pandas
+
+### FAO Food Price Index `[GLOBAL]` · `no-auth`
+
+Monthly UN Food and Agriculture Organization global price indices for a basket of internationally traded food commodities (cereals, vegetable oils, dairy, meat, and sugar) since 1990.
+- **Research Metadata:** Frequency: monthly, annual · History from: 1990 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — FAO open statistics (CC BY 4.0); cite UN Food and Agriculture Organization.
+- **Portal / Repo:** https://www.fao.org/worldfoodsituation/foodpricesindex/en/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| FAO Food Price Index Portal (Monthly CSV/XLS) | `https://www.fao.org/worldfoodsituation/foodpricesindex/en/` | — |
+
+- **R:** readr::read_csv() · readxl
+- **Python:** pandas.read_csv() · pandas.read_excel()
+
+### Brazil Energy Open Data (CCEE PLD, ONS & ANP) `[BR]` · `no-auth`
+
+Official Brazilian electricity and hydrocarbons open data: hourly/daily PLD spot electricity prices (CCEE), hydroelectric reservoir levels, load and generation (ONS), and oil/gas production and retail fuel prices (ANP).
+- **Research Metadata:** Frequency: intraday, daily, weekly, monthly · History from: 2000 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Brazilian public open data (CCEE, ONS, ANP); cite originating agency.
+- **Portal / Repo:** https://dadosabertos.ccee.org.br/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| CCEE Open Data CKAN API (Hourly/Daily PLD) | `https://dadosabertos.ccee.org.br/api/3/action/package_list` | — |
+| ONS Open Data CKAN API (Hydro Reservoirs & Generation) | `https://dados.ons.org.br/api/3/action/package_list` | — |
+| ANP Open Data (Oil, Gas & Fuel Prices) | `https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos` | — |
+
+- **R:** httr2 · readr
+- **Python:** requests · pandas · duckdb
+
+### ENTSO-E Transparency Platform API (European Power Markets) `[EU]` · `free-key`
+
+Official pan-European electricity market transparency API covering day-ahead power prices, actual/forecast load, wind/solar/thermal generation, outages, and cross-border flows across European TSOs.
+- **Research Metadata:** Frequency: intraday, daily · History from: 2015 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — EU Regulation 543/2013 open transparency data; cite ENTSO-E.
+- **Auth / Rate Limit:** Free security token via ENTSO-E Transparency Platform account settings.
+- **Portal / Repo:** https://transparency.entsoe.eu/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| ENTSO-E RESTful Web API | `https://web-api.tp.entsoe.eu/api?securityToken={TOKEN}&documentType=A44&in_Domain={EIC}&out_Domain={EIC}&periodStart={YYYYMMDDHHMM}&periodEnd={YYYYMMDDHHMM}` | — |
+| API Documentation (Postman) | `https://documenter.getpostman.com/view/7009892/2s93JtP3F6` | — |
+| Python Client (entsoe-py) | `https://pypi.org/project/entsoe-py/` | — |
+
+- **R:** httr2 · xml2
+- **Python:** entsoe-py (pip install entsoe-py) · requests
 
 ---
 
@@ -720,6 +1203,106 @@ Shiller CAPE/S&P 500 back to 1871; Damodaran ERP, Country Risk Premiums, and sec
 - **R:** readxl
 - **Python:** pandas.read_excel()
 
+### Hou-Xue-Zhang global-q Data Library (q-Factor & q5 Models) `[US]` · `no-auth`
+
+Official factor returns (MKT, ME, I/A, ROE, EG) and anomaly testing portfolios for the Hou-Xue-Zhang q-factor (2015) and q5 (2021) investment CAPM models at daily, weekly, monthly, quarterly, and annual frequencies.
+- **Research Metadata:** Frequency: daily, weekly, monthly, quarterly, annual · History from: 1967 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Freely available for academic and research use; cite Hou, Xue & Zhang (2015, 2021).
+- **Portal / Repo:** https://global-q.org/factors.html
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| q-Factors & Testing Portfolios (CSV) | `https://global-q.org/factors.html` | — |
+
+- **R:** readr::read_csv()
+- **Python:** pandas.read_csv()
+
+### Economic Policy Uncertainty (EPU) & Geopolitical Risk (GPR) `[GLOBAL]` `[US]` `[EU]` `[BR]` · `no-auth`
+
+News-based Global and country-level Economic Policy Uncertainty (EPU, including US, Brazil, EU, China), Trade/Monetary Policy Uncertainty, and Caldara-Iacoviello Geopolitical Risk (GPR threats & acts) indices back to 1900.
+- **Research Metadata:** Frequency: daily, monthly · History from: 1900 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Free for research with citation to Baker, Bloom & Davis (2016) and Caldara & Iacoviello (2022).
+- **Portal / Repo:** https://www.policyuncertainty.com/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Economic Policy Uncertainty (Baker, Bloom & Davis) | `https://www.policyuncertainty.com/all_country_data.html` | — |
+| Geopolitical Risk Index (Caldara & Iacoviello) | `https://www.matteoiacoviello.com/gpr.htm` | — |
+
+- **R:** readxl · readr
+- **Python:** pandas.read_excel() · pandas.read_csv()
+
+### Loughran-McDonald SRAF (Financial Sentiment & 10-X Summaries) `[US]` · `no-auth`
+
+University of Notre Dame Software Repository for Accounting and Finance (SRAF): the benchmark financial sentiment word lists (negative, positive, uncertainty, litigious, constraining), 10-X filing summaries, and readability/complexity datasets.
+- **Research Metadata:** Frequency: annual, snapshot · History from: 1994 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Free for academic/research use; cite Loughran & McDonald (2011).
+- **Portal / Repo:** https://sraf.nd.edu/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Loughran-McDonald Master Dictionary | `https://sraf.nd.edu/loughranmcdonald-master-dictionary/` | — |
+
+- **R:** readr::read_csv() · tidytext
+- **Python:** pandas.read_csv()
+
+### Jordà-Schularick-Taylor (JST) Macrohistory Database `[GLOBAL]` `[US]` `[EU]` · `no-auth`
+
+Long-run annual macro-financial panel across 18 advanced economies since 1870, combining total returns on equities, housing, government bonds, and bills ("The Rate of Return on Everything") with bank credit, money, and GDP.
+- **Research Metadata:** Frequency: annual · History from: 1870 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Open academic macrohistory dataset (CC BY-NC-SA / research citation); cite Jordà, Schularick & Taylor.
+- **Portal / Repo:** https://www.macrohistory.net/database/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| JST Macrohistory Data Downloads (CSV/XLS/Stata) | `https://www.macrohistory.net/data/` | — |
+
+- **R:** readxl · readr
+- **Python:** pandas.read_excel() · pandas.read_csv()
+
+### Hoberg-Phillips Data Library (TNIC Industry Classifications) `[US]` · `no-auth`
+
+Dynamic Text-Based Network Industry Classifications (TNIC), product-market similarity scores, fluidity, and vertical relatedness metrics constructed from SEC 10-K business descriptions (keyed by GVKEY/year).
+- **Research Metadata:** Frequency: annual · History from: 1988 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Free for academic research; cite Hoberg & Phillips (2010, 2016).
+- **Portal / Repo:** https://hobergphillips.tuck.dartmouth.edu/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Hoberg-Phillips Data Portal (TNIC & Product Fluidity) | `https://hobergphillips.tuck.dartmouth.edu/` | — |
+
+- **R:** readr::read_tsv()
+- **Python:** pandas.read_csv(..., sep='\t')
+
+### Jay Ritter IPO Data (University of Florida) `[US]` · `no-auth`
+
+Definitive academic US IPO database covering IPO volume, first-day underpricing, founding dates/firm age, VC and buyout backing, dual-class shares, SPACs, and 3-to-5-year post-IPO returns since 1975.
+- **Research Metadata:** Frequency: annual, event-driven · History from: 1975 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Freely available academic datasets hosted at University of Florida; cite Jay R. Ritter.
+- **Portal / Repo:** https://site.warrington.ufl.edu/ritter/ipo-data/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Jay Ritter IPO Datasets (Excel) | `https://site.warrington.ufl.edu/ritter/ipo-data/` | — |
+
+- **R:** readxl
+- **Python:** pandas.read_excel()
+
+### NYU V-Lab (SRISK) & He-Kelly-Manela Intermediary Capital `[GLOBAL]` `[US]` `[EU]` `[BR]` · `no-auth`
+
+Global bank and financial-institution systemic risk capital shortfalls (NYU Stern V-Lab SRISK) paired with the He-Kelly-Manela primary-dealer Intermediary Capital Ratio and risk factor across asset classes.
+- **Research Metadata:** Frequency: daily, monthly, quarterly · History from: 1970 · Survivorship-bias-free: Yes
+- **License:** `academic-research` · redistribution: `with-attribution` — Academic research datasets; cite NYU Stern V-Lab (Brownlees & Engle) and He, Kelly & Manela (2017).
+- **Portal / Repo:** https://vlab.stern.nyu.edu/srisk
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| NYU V-Lab Systemic Risk (SRISK) | `https://vlab.stern.nyu.edu/srisk` | — |
+| He-Kelly-Manela Intermediary Capital Risk Factor | `https://asaf.manela.org/papers/hkm/intermediarycapitalrisk/` | — |
+
+- **R:** readr::read_csv()
+- **Python:** pandas.read_csv()
+
 ---
 
 ## 8. Crypto & Digital Assets
@@ -793,6 +1376,52 @@ Indicative onchain buy and sell quotes per share for tokenized US equities acros
   - Identify tokens uniquely by chain and contract address (not symbol alone); filter for status == 'ok' and preserve missing prices.
   - Quotes are indicative (no execution data), exclude network/app fees, and different issuers can be observed minutes apart—check quoted_at on each row.
   - For custom order sizes, check returned sizeUsd, asOf, and source (amounts are rounded to two significant figures; source == 'board' indicates a stored quote).
+
+### Deribit Public API (Crypto Options, Greeks & DVOL) `[GLOBAL]` · `no-auth`
+
+Unauthenticated JSON-RPC REST and WebSocket API for the dominant crypto options exchange, offering full BTC/ETH options chains, implied volatility surfaces, Greeks, perpetual funding, and the DVOL index.
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2016 · Survivorship-bias-free: No · Point-in-time: Yes
+- **License:** `personal-non-commercial` · redistribution: `no-redistribution` — Public market API for personal/research use; commercial redistribution requires Deribit agreement.
+- **Portal / Repo:** https://docs.deribit.com/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| BTC Index Price Sample (JSON-RPC REST) | `https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd` | — |
+| Options Book Summary Template | `https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency={BTC|ETH}&kind=option` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · ccxt
+
+### Hyperliquid Public Info API (On-Chain Perpetuals & Funding) `[GLOBAL]` · `no-auth`
+
+Zero-auth public JSON API for on-chain Layer-1 perpetual futures and spot order books, historical funding rates, open interest, liquidations, and candlestick OHLCV data.
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2023 · Survivorship-bias-free: No · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Public on-chain L1 exchange data; attribute Hyperliquid.
+- **Portal / Repo:** https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Public Info Endpoint (POST JSON) | `https://api.hyperliquid.xyz/info` | — |
+| Official Python SDK (GitHub) | `https://github.com/hyperliquid-dex/hyperliquid-python-sdk` | — |
+
+- **R:** httr2
+- **Python:** hyperliquid-python-sdk · requests · ccxt
+
+### Dune Analytics API & MCP (Multi-Chain SQL Analytics) `[GLOBAL]` · `freemium`
+
+SQL-queryable decoded blockchain tables across Ethereum, Solana, Bitcoin, and L2s (DEX volumes, stablecoins, tokenized RWAs, protocol cash flows) accessible via REST API, CSV export, and MCP wrappers.
+- **Research Metadata:** Frequency: intraday, daily · History from: 2015 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `commercial-restricted` · redistribution: `no-redistribution` — Freemium API credits; commercial redistribution follows Dune Terms of Service.
+- **Portal / Repo:** https://docs.dune.com/api-reference/overview/introduction
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Query Results REST v1 | `https://api.dune.com/api/v1/query/{query_id}/results` | — |
+| Official Python Client (PyPI) | `https://pypi.org/project/dune-client/` | — |
+
+- **R:** httr2
+- **Python:** dune-client (pip install dune-client) · requests
+- **MCP:** Community Dune Analytics MCP (dune-analytics-mcp)
 
 ---
 
@@ -1000,6 +1629,121 @@ Compare archived and current temperature, wind and solar irradiance forecasts fo
 - **MCP:** GribStream MCP (https://gribstream.com/mcp)
 - **Gotchas:**
   - The asOf filter uses model initialization time. For backtests, account separately for the delay before each forecast was available.
+
+### Prediction Markets: Polymarket & Kalshi Public APIs `[GLOBAL]` `[US]` · `no-auth`
+
+Real-time and historical market-implied event probabilities and L2 order books for Federal Reserve rate decisions, CPI releases, GDP/recession odds, and elections across Polymarket (on-chain) and Kalshi (CFTC-regulated).
+- **Research Metadata:** Frequency: tick, intraday, daily · History from: 2020 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `personal-non-commercial` · redistribution: `no-redistribution` — Public read-only APIs for research; subject to Polymarket/Kalshi ToS and regional access restrictions.
+- **Auth / Rate Limit:** Public market discovery, prices, and order books require no auth; order placement requires credentials.
+- **Portal / Repo:** https://github.com/Polymarket/py-clob-client
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Polymarket Gamma Markets API | `https://gamma-api.polymarket.com/markets?slug={slug}` | — |
+| Kalshi Markets REST v2 | `https://api.elections.kalshi.com/trade-api/v2/markets/{ticker}` | — |
+| Polymarket Python SDK (PyPI) | `https://pypi.org/project/py-clob-client/` | — |
+| Kalshi Python SDK (PyPI) | `https://pypi.org/project/kalshi-python/` | — |
+
+- **R:** httr2
+- **Python:** py-clob-client · kalshi-python · requests
+- **Gotchas:**
+  - Prediction-market web and API domains may be geo- or DNS-restricted in some jurisdictions (e.g., Brazil).
+
+### Climate TRACE Open Emissions API (v7) `[GLOBAL]` `[US]` `[EU]` `[BR]` · `no-auth`
+
+Independent, satellite- and AI-derived greenhouse gas (GHG) emissions estimates down to physical assets (power plants, steel mills, mines, ships, oil/gas fields) linked to countries, sectors, and ownership under CC BY 4.0.
+- **Research Metadata:** Frequency: monthly, annual · History from: 2015 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Published under CC BY 4.0; commercial use and redistribution allowed with attribution to Climate TRACE.
+- **Portal / Repo:** https://climatetrace.org/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| API v7 Sector Definitions | `https://api.climatetrace.org/v7/definitions/sectors` | — |
+| API v7 Asset Emissions Query | `https://api.climatetrace.org/v7/sources?sectors={sector}&countries={ISO3}` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · pandas
+
+### OpenSanctions (Global Sanctions, PEPs & Ownership Graph) `[GLOBAL]` `[US]` `[EU]` `[BR]` · `freemium`
+
+Unified open-data graph combining international sanctions lists (OFAC, EU, UN, UK), politically exposed persons (PEPs), debarments, and corporate ownership links in FollowTheMoney JSON/CSV format.
+- **Research Metadata:** Frequency: daily, snapshot · History from: 2017 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `commercial-restricted` · redistribution: `with-attribution` — CC BY-NC 4.0 for non-commercial/academic bulk downloads; commercial use/API requires paid OpenSanctions license.
+- **Auth / Rate Limit:** Bulk datasets are free for non-commercial/academic research; hosted matching API and commercial usage require a license/API key.
+- **Portal / Repo:** https://www.opensanctions.org/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| OpenSanctions API & Bulk Docs | `https://www.opensanctions.org/docs/api/` | — |
+| Entity Matching Endpoint (POST) | `https://api.opensanctions.org/match/{dataset}` | — |
+
+- **R:** httr2 · readr
+- **Python:** requests · pandas
+
+### US Senate LDA (Lobbying) & USAspending.gov APIs `[US]` · `no-auth`
+
+Official US federal corporate lobbying filings (LD-1/LD-2/LD-203 via lda.gov) and federal procurement contracts, grants, and loans (api.usaspending.gov), widely used in political-economy and government-customer corporate finance studies.
+- **Research Metadata:** Frequency: event-driven, quarterly, daily · History from: 1999 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `public-domain` · redistribution: `allowed` — US federal government open data (US Senate LDA & USAspending DATA Act); public domain.
+- **Portal / Repo:** https://api.usaspending.gov/
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| USAspending Agencies API | `https://api.usaspending.gov/api/v2/references/toptier_agencies/` | — |
+| USAspending Awards Search (POST) | `https://api.usaspending.gov/api/v2/search/spending_by_award/` | — |
+| US Senate LDA Lobbying API v1 | `https://lda.gov/api/v1/` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · pandas
+
+### Portal da Transparência API (CGU — Brazil Contracts & Sanctions) `[BR]` · `free-key`
+
+Official Brazilian Office of the Comptroller General (CGU) REST API exposing federal contracts, public tenders, budget transfers, and corporate debarment/anti-corruption registries (CEIS, CNEP, CEPIM) keyed by CNPJ.
+- **Research Metadata:** Frequency: daily, monthly, event-driven · History from: 2013 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Brazilian Open Government Data (Lei de Acesso à Informação); cite CGU / Portal da Transparência.
+- **Auth / Rate Limit:** Free API token (`chave-api-dados` HTTP header) registered via Gov.br.
+- **Portal / Repo:** https://api.portaldatransparencia.gov.br/swagger-ui/index.html
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Swagger / OpenAPI Docs | `https://api.portaldatransparencia.gov.br/swagger-ui/index.html` | — |
+| Corporate Sanctions (CEIS) Query | `https://api.portaldatransparencia.gov.br/api-de-dados/ceis?cnpjSancionado={CNPJ}&pagina=1` | — |
+
+- **R:** httr2 · jsonlite
+- **Python:** requests · pandas
+
+### Indeed Hiring Lab Open Data (Job Postings & Wage Tracker) `[GLOBAL]` `[US]` `[EU]` `[BR]` · `no-auth`
+
+Frequently updated open CSV datasets tracking daily job postings by country and occupational sector, monthly posted wage growth, remote-work shares, and AI/GenAI job-posting shares.
+- **Research Metadata:** Frequency: daily, weekly, monthly · History from: 2020 · Survivorship-bias-free: Yes
+- **License:** `open-data` · redistribution: `with-attribution` — Published under CC BY 4.0 on GitHub; attribution to Indeed Hiring Lab required.
+- **Portal / Repo:** https://github.com/hiring-lab/data
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| Open CSV Datasets (GitHub) | `https://github.com/hiring-lab/data` | — |
+| Hiring Lab Research Portal | `https://www.hiringlab.org/` | — |
+
+- **R:** readr::read_csv()
+- **Python:** pandas.read_csv()
+
+### USPTO PatentsView & Open Data Portal (Corporate Innovation) `[US]` · `free-key`
+
+Disambiguated US patent grants, applications, corporate assignees, inventors, CPC technology classes, and citation networks for empirical corporate innovation and R&D valuation research.
+- **Research Metadata:** Frequency: weekly, annual · History from: 1976 · Survivorship-bias-free: Yes · Point-in-time: Yes
+- **License:** `public-domain` · redistribution: `allowed` — US federal government (USPTO) public patent records; public domain.
+- **Auth / Rate Limit:** Requires a free USPTO / PatentsView API key.
+- **Portal / Repo:** https://patentsview.org/apis/api-endpoints
+
+| Endpoint | URL | Notes |
+| --- | --- | --- |
+| PatentsView API Endpoints | `https://patentsview.org/apis/api-endpoints` | — |
+| USPTO Open Data Portal (ODP) | `https://data.uspto.gov/apis/getting-started` | — |
+| PatentSearch REST v1 | `https://search.patentsview.org/api/v1/patent/?q={JSON_QUERY}` | — |
+
+- **R:** patentsview · httr2
+- **Python:** requests · pandas
 
 ---
 
@@ -1519,3 +2263,6 @@ and compare governance scores across the three firms.
 | [**AI K-Stock Data MCP**](https://aikstockdata.com) | `[KR]` | `no-auth` | `Remote https://mcp.aikstockdata.com/mcp (Streamable HTTP)` | 12 read-only tools: T+1 confirmed KOSPI/KOSDAQ/KONEX closing prices, DART disclosure receipt timestamps (HH:MM + session flag), and filing-derived earnings/valuation metrics for 2,780+ Korean stocks. |
 | [**Feel.cash MCP**](https://feel.cash/tokenized-stock-prices/methodology) | `[GLOBAL]` | `no-auth` | `Remote https://api.feel.cash/mcp (Streamable HTTP)` | Indicative onchain buy/sell quotes per share for tokenized equities across issuers, chains, and order sizes ($1k / $10k / $100k). |
 | [**GribStream MCP**](https://gribstream.com/mcp) | `[GLOBAL]` `[US]` | `freemium` | `Remote https://gribstream.com/mcp` | Archived and current weather forecasts (temperature, wind, solar irradiance) across NOAA GFS/HRRR, ECMWF, and Met Office models for energy & commodities research. |
+| [**Official FRED MCP Connector**](https://fredhelp.stlouisfed.org/fred/data/downloading-data/using-the-fred-mcp-connector/) | `[US]` `[GLOBAL]` | `free-key` | `Remote https://mcp.stlouisfed.org (free FRED MCP Connector account)` | Official St. Louis Fed MCP connector for searching and querying 800,000+ FRED economic time series, metadata, transformations, and graphs. |
+| [**Twelve Data MCP (Official)**](https://github.com/twelvedata/mcp) | `[GLOBAL]` `[US]` `[EU]` `[BR]` | `freemium` | `Remote https://mcp.twelvedata.com/mcp (or uvx twelvedata-mcp)` | Global equities, ETFs, forex, crypto, real-time quotes, historical time series, and technical indicators. |
+| [**Alpaca MCP Server (Official)**](https://github.com/alpacahq/alpaca-mcp-server) | `[US]` | `freemium` | `uvx alpaca-mcp-server` | US equities, options, and crypto bars, quotes, trades, news, and optional brokerage/paper trading operations. |

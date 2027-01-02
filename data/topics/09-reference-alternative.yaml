@@ -245,3 +245,129 @@ sources:
     gotchas:
       - "The asOf filter uses model initialization time. For backtests, account separately for the delay before each forecast was available."
     tags: ["weather", "energy", "natural-gas", "power", "forecasts", "alternative-data"]
+
+  - id: "prediction-markets-polymarket-kalshi"
+    name: "Prediction Markets: Polymarket & Kalshi Public APIs"
+    region: ["GLOBAL", "US"]
+    auth: "no-auth"
+    auth_note: "Public market discovery, prices, and order books require no auth; order placement requires credentials."
+    summary: "Real-time and historical market-implied event probabilities and L2 order books for Federal Reserve rate decisions, CPI releases, GDP/recession odds, and elections across Polymarket (on-chain) and Kalshi (CFTC-regulated)."
+    portal_url: "https://github.com/Polymarket/py-clob-client"
+    endpoints:
+      - label: "Polymarket Gamma Markets API"
+        url: "https://gamma-api.polymarket.com/markets?slug={slug}"
+      - label: "Kalshi Markets REST v2"
+        url: "https://api.elections.kalshi.com/trade-api/v2/markets/{ticker}"
+      - label: "Polymarket Python SDK (PyPI)"
+        url: "https://pypi.org/project/py-clob-client/"
+      - label: "Kalshi Python SDK (PyPI)"
+        url: "https://pypi.org/project/kalshi-python/"
+    access:
+      r: ["httr2"]
+      python: ["py-clob-client", "kalshi-python", "requests"]
+    gotchas:
+      - "Prediction-market web and API domains may be geo- or DNS-restricted in some jurisdictions (e.g., Brazil)."
+    tags: ["prediction-markets", "polymarket", "kalshi", "probabilities", "macro-events", "alternative-data"]
+
+  - id: "climate-trace"
+    name: "Climate TRACE Open Emissions API (v7)"
+    region: ["GLOBAL", "US", "EU", "BR"]
+    auth: "no-auth"
+    summary: "Independent, satellite- and AI-derived greenhouse gas (GHG) emissions estimates down to physical assets (power plants, steel mills, mines, ships, oil/gas fields) linked to countries, sectors, and ownership under CC BY 4.0."
+    portal_url: "https://climatetrace.org/"
+    endpoints:
+      - label: "API v7 Sector Definitions"
+        url: "https://api.climatetrace.org/v7/definitions/sectors"
+      - label: "API v7 Asset Emissions Query"
+        url: "https://api.climatetrace.org/v7/sources?sectors={sector}&countries={ISO3}"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "pandas"]
+    tags: ["esg", "climate", "emissions", "ghg", "physical-risk", "alternative-data", "open-data", "global"]
+
+  - id: "opensanctions"
+    name: "OpenSanctions (Global Sanctions, PEPs & Ownership Graph)"
+    region: ["GLOBAL", "US", "EU", "BR"]
+    auth: "freemium"
+    auth_note: "Bulk datasets are free for non-commercial/academic research; hosted matching API and commercial usage require a license/API key."
+    summary: "Unified open-data graph combining international sanctions lists (OFAC, EU, UN, UK), politically exposed persons (PEPs), debarments, and corporate ownership links in FollowTheMoney JSON/CSV format."
+    portal_url: "https://www.opensanctions.org/"
+    endpoints:
+      - label: "OpenSanctions API & Bulk Docs"
+        url: "https://www.opensanctions.org/docs/api/"
+      - label: "Entity Matching Endpoint (POST)"
+        url: "https://api.opensanctions.org/match/{dataset}"
+    access:
+      r: ["httr2", "readr"]
+      python: ["requests", "pandas"]
+    tags: ["sanctions", "compliance", "aml", "peps", "geopolitical-risk", "reference", "alternative-data"]
+
+  - id: "us-lda-usaspending"
+    name: "US Senate LDA (Lobbying) & USAspending.gov APIs"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Official US federal corporate lobbying filings (LD-1/LD-2/LD-203 via lda.gov) and federal procurement contracts, grants, and loans (api.usaspending.gov), widely used in political-economy and government-customer corporate finance studies."
+    portal_url: "https://api.usaspending.gov/"
+    endpoints:
+      - label: "USAspending Agencies API"
+        url: "https://api.usaspending.gov/api/v2/references/toptier_agencies/"
+      - label: "USAspending Awards Search (POST)"
+        url: "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+      - label: "US Senate LDA Lobbying API v1"
+        url: "https://lda.gov/api/v1/"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "pandas"]
+    tags: ["lobbying", "government-contracts", "procurement", "political-risk", "alternative-data", "us"]
+
+  - id: "cgu-portal-transparencia"
+    name: "Portal da Transparência API (CGU — Brazil Contracts & Sanctions)"
+    region: ["BR"]
+    auth: "free-key"
+    auth_note: "Free API token (`chave-api-dados` HTTP header) registered via Gov.br."
+    summary: "Official Brazilian Office of the Comptroller General (CGU) REST API exposing federal contracts, public tenders, budget transfers, and corporate debarment/anti-corruption registries (CEIS, CNEP, CEPIM) keyed by CNPJ."
+    portal_url: "https://api.portaldatransparencia.gov.br/swagger-ui/index.html"
+    endpoints:
+      - label: "Swagger / OpenAPI Docs"
+        url: "https://api.portaldatransparencia.gov.br/swagger-ui/index.html"
+      - label: "Corporate Sanctions (CEIS) Query"
+        url: "https://api.portaldatransparencia.gov.br/api-de-dados/ceis?cnpjSancionado={CNPJ}&pagina=1"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "pandas"]
+    tags: ["brazil", "cgu", "contracts", "sanctions", "ceis", "cnep", "cnpj", "alternative-data"]
+
+  - id: "indeed-hiring-lab"
+    name: "Indeed Hiring Lab Open Data (Job Postings & Wage Tracker)"
+    region: ["GLOBAL", "US", "EU", "BR"]
+    auth: "no-auth"
+    summary: "Frequently updated open CSV datasets tracking daily job postings by country and occupational sector, monthly posted wage growth, remote-work shares, and AI/GenAI job-posting shares."
+    portal_url: "https://github.com/hiring-lab/data"
+    endpoints:
+      - label: "Open CSV Datasets (GitHub)"
+        url: "https://github.com/hiring-lab/data"
+      - label: "Hiring Lab Research Portal"
+        url: "https://www.hiringlab.org/"
+    access:
+      r: ["readr::read_csv()"]
+      python: ["pandas.read_csv()"]
+    tags: ["labor", "job-postings", "wages", "ai-adoption", "alternative-data", "open-data", "global"]
+
+  - id: "uspto-patentsview"
+    name: "USPTO PatentsView & Open Data Portal (Corporate Innovation)"
+    region: ["US"]
+    auth: "free-key"
+    auth_note: "Requires a free USPTO / PatentsView API key."
+    summary: "Disambiguated US patent grants, applications, corporate assignees, inventors, CPC technology classes, and citation networks for empirical corporate innovation and R&D valuation research."
+    portal_url: "https://patentsview.org/apis/api-endpoints"
+    endpoints:
+      - label: "PatentsView API Endpoints"
+        url: "https://patentsview.org/apis/api-endpoints"
+      - label: "USPTO Open Data Portal (ODP)"
+        url: "https://data.uspto.gov/apis/getting-started"
+      - label: "PatentSearch REST v1"
+        url: "https://search.patentsview.org/api/v1/patent/?q={JSON_QUERY}"
+    access:
+      r: ["patentsview", "httr2"]
+      python: ["requests", "pandas"]
+    tags: ["patents", "innovation", "uspto", "ip", "corporate-finance", "alternative-data", "us"]

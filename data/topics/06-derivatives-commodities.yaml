@@ -61,3 +61,71 @@ sources:
     gotchas:
       - "For quick oil/natgas series without an EIA key, use FRED (DCOILWTICO, DCOILBRENTEU, DHHNGSP)."
     tags: ["commodities", "energy", "oil", "global"]
+
+  - id: "usda-nass-quickstats"
+    name: "USDA NASS Quick Stats API (Agricultural Commodities)"
+    region: ["US", "GLOBAL"]
+    auth: "free-key"
+    auth_note: "Free instant API key from USDA NASS; note nass.usda.gov HTML pages may block bare bot User-Agents."
+    summary: "Official US Department of Agriculture database of crop production, planted/harvested acreage, crop progress, livestock inventories, and farm prices received (corn, soybeans, wheat, cattle) back to 1866."
+    portal_url: "https://catalog.data.gov/dataset/quick-stats-agricultural-database-api"
+    endpoints:
+      - label: "Quick Stats REST API"
+        url: "https://quickstats.nass.usda.gov/api/api_GET/?key={KEY}&commodity_desc=CORN&year=2024&format=JSON"
+      - label: "rOpenSci rnassqs Documentation"
+        url: "https://docs.ropensci.org/rnassqs/"
+    access:
+      r: ["rnassqs (rOpenSci)"]
+      python: ["requests", "pandas"]
+    tags: ["agriculture", "commodities", "usda", "crops", "agribusiness", "us"]
+
+  - id: "fao-food-price-index"
+    name: "FAO Food Price Index"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Monthly UN Food and Agriculture Organization global price indices for a basket of internationally traded food commodities (cereals, vegetable oils, dairy, meat, and sugar) since 1990."
+    portal_url: "https://www.fao.org/worldfoodsituation/foodpricesindex/en/"
+    endpoints:
+      - label: "FAO Food Price Index Portal (Monthly CSV/XLS)"
+        url: "https://www.fao.org/worldfoodsituation/foodpricesindex/en/"
+    access:
+      r: ["readr::read_csv()", "readxl"]
+      python: ["pandas.read_csv()", "pandas.read_excel()"]
+    tags: ["commodities", "food", "agriculture", "inflation", "fao", "global"]
+
+  - id: "brazil-energy-open-data"
+    name: "Brazil Energy Open Data (CCEE PLD, ONS & ANP)"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Official Brazilian electricity and hydrocarbons open data: hourly/daily PLD spot electricity prices (CCEE), hydroelectric reservoir levels, load and generation (ONS), and oil/gas production and retail fuel prices (ANP)."
+    portal_url: "https://dadosabertos.ccee.org.br/"
+    endpoints:
+      - label: "CCEE Open Data CKAN API (Hourly/Daily PLD)"
+        url: "https://dadosabertos.ccee.org.br/api/3/action/package_list"
+      - label: "ONS Open Data CKAN API (Hydro Reservoirs & Generation)"
+        url: "https://dados.ons.org.br/api/3/action/package_list"
+      - label: "ANP Open Data (Oil, Gas & Fuel Prices)"
+        url: "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos"
+    access:
+      r: ["httr2", "readr"]
+      python: ["requests", "pandas", "duckdb"]
+    tags: ["energy", "electricity", "pld", "ccee", "ons", "anp", "oil", "commodities", "brazil"]
+
+  - id: "entsoe-transparency"
+    name: "ENTSO-E Transparency Platform API (European Power Markets)"
+    region: ["EU"]
+    auth: "free-key"
+    auth_note: "Free security token via ENTSO-E Transparency Platform account settings."
+    summary: "Official pan-European electricity market transparency API covering day-ahead power prices, actual/forecast load, wind/solar/thermal generation, outages, and cross-border flows across European TSOs."
+    portal_url: "https://transparency.entsoe.eu/"
+    endpoints:
+      - label: "ENTSO-E RESTful Web API"
+        url: "https://web-api.tp.entsoe.eu/api?securityToken={TOKEN}&documentType=A44&in_Domain={EIC}&out_Domain={EIC}&periodStart={YYYYMMDDHHMM}&periodEnd={YYYYMMDDHHMM}"
+      - label: "API Documentation (Postman)"
+        url: "https://documenter.getpostman.com/view/7009892/2s93JtP3F6"
+      - label: "Python Client (entsoe-py)"
+        url: "https://pypi.org/project/entsoe-py/"
+    access:
+      r: ["httr2", "xml2"]
+      python: ["entsoe-py (pip install entsoe-py)", "requests"]
+    tags: ["energy", "power", "electricity", "entsoe", "commodities", "eu"]

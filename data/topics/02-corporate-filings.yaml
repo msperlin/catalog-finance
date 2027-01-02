@@ -219,3 +219,87 @@ sources:
     gotchas:
       - "Free tier has a 1-year lag on the most recent filings and daily download caps. Do not use archived simfinR."
     tags: ["fundamentals", "financial-statements", "us"]
+
+  - id: "fdic-bankfind"
+    name: "FDIC BankFind Suite API (US Bank Financials & Institutions)"
+    region: ["US"]
+    auth: "no-auth"
+    auth_note: "Public REST API works without an API key (optional free key available for high-volume tracking)."
+    summary: "Official US Federal Deposit Insurance Corporation (FDIC) API covering bank Call Reports, balance sheets, income statements, capital ratios, branch deposits (SOD), and bank failures (US counterpart to BCB IF.data)."
+    portal_url: "https://banks.data.fdic.gov/docs/"
+    endpoints:
+      - label: "Institutions Directory API"
+        url: "https://banks.data.fdic.gov/api/institutions?limit=1"
+      - label: "Quarterly Call Report Financials API"
+        url: "https://banks.data.fdic.gov/api/financials?limit=1"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "pandas"]
+    tags: ["fdic", "banks", "call-reports", "financial-institutions", "us"]
+
+  - id: "esef-xbrl-filings"
+    name: "XBRL International ESEF / UKSEF Filings (filings.xbrl.org)"
+    region: ["EU", "UK"]
+    auth: "no-auth"
+    summary: "Machine-readable European Single Electronic Format (ESEF) and UKSEF annual corporate reports in xBRL-JSON indexed by LEI and country via an unauthenticated JSON:API."
+    portal_url: "https://www.esma.europa.eu/issuer-disclosure/electronic-reporting"
+    endpoints:
+      - label: "XBRL Filings JSON:API"
+        url: "https://filings.xbrl.org/api/filings?filter[country]={ISO2}&page[size]=20"
+      - label: "Python Wrapper (xbrl-filings-api)"
+        url: "https://pypi.org/project/xbrl-filings-api/"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["xbrl-filings-api (pip install xbrl-filings-api)", "requests"]
+    tags: ["esef", "xbrl", "filings", "eu", "uk", "lei", "fundamentals"]
+
+  - id: "uk-companies-house"
+    name: "UK Companies House API"
+    region: ["UK", "EU"]
+    auth: "free-key"
+    auth_note: "Free API key via Companies House Developer Hub (HTTP Basic Auth; 600 req / 5 min)."
+    summary: "Official UK public corporate registry exposing company profiles, officers, persons with significant control (PSCs), charges/mortgages, insolvency notices, and digital accounts filings."
+    portal_url: "https://developer.company-information.service.gov.uk/"
+    endpoints:
+      - label: "Company Profile REST"
+        url: "https://api.company-information.service.gov.uk/company/{company_number}"
+      - label: "Filing History REST"
+        url: "https://api.company-information.service.gov.uk/company/{company_number}/filing-history"
+    access:
+      r: ["httr2"]
+      python: ["requests", "pandas"]
+    tags: ["uk", "registry", "filings", "governance", "ownership", "companies-house"]
+
+  - id: "japan-edinet"
+    name: "Japan EDINET API v2 (Financial Services Agency)"
+    region: ["JP"]
+    auth: "free-key"
+    auth_note: "Free Subscription-Key registration on the FSA EDINET portal."
+    summary: "Official Japanese Financial Services Agency (FSA) securities disclosure repository providing XBRL, CSV, JSON, and PDF corporate filings (Japanese counterpart to SEC EDGAR and CVM)."
+    portal_url: "https://disclosure2.edinet-fsa.go.jp/"
+    endpoints:
+      - label: "Document List API v2"
+        url: "https://api.edinet-fsa.go.jp/api/v2/documents.json?date={YYYY-MM-DD}&type=2&Subscription-Key={KEY}"
+      - label: "Python Wrapper (edinet-tools)"
+        url: "https://pypi.org/project/edinet-tools/"
+    access:
+      r: ["httr2"]
+      python: ["edinet-tools (pip install edinet-tools)", "requests"]
+    tags: ["japan", "edinet", "xbrl", "filings", "fundamentals", "fsa"]
+
+  - id: "susep-open-data"
+    name: "SUSEP Dados Estatísticos & Open Data (Brazil Insurance & Pensions)"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Official Brazilian insurance, open private pension (previdência aberta), capitalization, and reinsurance regulator datasets covering premiums, claims, technical provisions, and insurer financial statements."
+    portal_url: "https://www.gov.br/susep/pt-br/central-de-conteudos/dados-estatisticos"
+    endpoints:
+      - label: "SUSEP Statistical Portal"
+        url: "https://www.gov.br/susep/pt-br/central-de-conteudos/dados-estatisticos"
+      - label: "SUSEP Datasets on dados.gov.br"
+        url: "https://dados.gov.br/dados/organizacoes/visualizar/superintendencia-de-seguros-privados-susep"
+    access:
+      r: ["readr", "httr2"]
+      python: ["pandas", "duckdb"]
+      direct: ["Bulk CSV/ZIP downloads via SUSEP & dados.gov.br"]
+    tags: ["susep", "insurance", "pensions", "brazil", "financial-institutions", "open-data"]

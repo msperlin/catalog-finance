@@ -87,3 +87,105 @@ sources:
       r: ["readxl"]
       python: ["pandas.read_excel()"]
     tags: ["valuation", "cape", "erp", "academic"]
+
+  - id: "global-q-factors"
+    name: "Hou-Xue-Zhang global-q Data Library (q-Factor & q5 Models)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Official factor returns (MKT, ME, I/A, ROE, EG) and anomaly testing portfolios for the Hou-Xue-Zhang q-factor (2015) and q5 (2021) investment CAPM models at daily, weekly, monthly, quarterly, and annual frequencies."
+    portal_url: "https://global-q.org/factors.html"
+    endpoints:
+      - label: "q-Factors & Testing Portfolios (CSV)"
+        url: "https://global-q.org/factors.html"
+    access:
+      r: ["readr::read_csv()"]
+      python: ["pandas.read_csv()"]
+    tags: ["factors", "q-factor", "q5", "anomalies", "academic", "asset-pricing", "us"]
+
+  - id: "epu-gpr-uncertainty"
+    name: "Economic Policy Uncertainty (EPU) & Geopolitical Risk (GPR)"
+    region: ["GLOBAL", "US", "EU", "BR"]
+    auth: "no-auth"
+    summary: "News-based Global and country-level Economic Policy Uncertainty (EPU, including US, Brazil, EU, China), Trade/Monetary Policy Uncertainty, and Caldara-Iacoviello Geopolitical Risk (GPR threats & acts) indices back to 1900."
+    portal_url: "https://www.policyuncertainty.com/"
+    endpoints:
+      - label: "Economic Policy Uncertainty (Baker, Bloom & Davis)"
+        url: "https://www.policyuncertainty.com/all_country_data.html"
+      - label: "Geopolitical Risk Index (Caldara & Iacoviello)"
+        url: "https://www.matteoiacoviello.com/gpr.htm"
+    access:
+      r: ["readxl", "readr"]
+      python: ["pandas.read_excel()", "pandas.read_csv()"]
+    tags: ["uncertainty", "epu", "gpr", "geopolitical-risk", "macro-finance", "academic", "global"]
+
+  - id: "loughran-mcdonald-sraf"
+    name: "Loughran-McDonald SRAF (Financial Sentiment & 10-X Summaries)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "University of Notre Dame Software Repository for Accounting and Finance (SRAF): the benchmark financial sentiment word lists (negative, positive, uncertainty, litigious, constraining), 10-X filing summaries, and readability/complexity datasets."
+    portal_url: "https://sraf.nd.edu/"
+    endpoints:
+      - label: "Loughran-McDonald Master Dictionary"
+        url: "https://sraf.nd.edu/loughranmcdonald-master-dictionary/"
+    access:
+      r: ["readr::read_csv()", "tidytext"]
+      python: ["pandas.read_csv()"]
+    tags: ["nlp", "sentiment", "textual-analysis", "10-k", "dictionary", "academic", "us"]
+
+  - id: "jst-macrohistory"
+    name: "Jordà-Schularick-Taylor (JST) Macrohistory Database"
+    region: ["GLOBAL", "US", "EU"]
+    auth: "no-auth"
+    summary: "Long-run annual macro-financial panel across 18 advanced economies since 1870, combining total returns on equities, housing, government bonds, and bills (\"The Rate of Return on Everything\") with bank credit, money, and GDP."
+    portal_url: "https://www.macrohistory.net/database/"
+    endpoints:
+      - label: "JST Macrohistory Data Downloads (CSV/XLS/Stata)"
+        url: "https://www.macrohistory.net/data/"
+    access:
+      r: ["readxl", "readr"]
+      python: ["pandas.read_excel()", "pandas.read_csv()"]
+    tags: ["macrohistory", "long-run", "asset-returns", "housing", "credit", "academic", "global"]
+
+  - id: "hoberg-phillips-tnic"
+    name: "Hoberg-Phillips Data Library (TNIC Industry Classifications)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Dynamic Text-Based Network Industry Classifications (TNIC), product-market similarity scores, fluidity, and vertical relatedness metrics constructed from SEC 10-K business descriptions (keyed by GVKEY/year)."
+    portal_url: "https://hobergphillips.tuck.dartmouth.edu/"
+    endpoints:
+      - label: "Hoberg-Phillips Data Portal (TNIC & Product Fluidity)"
+        url: "https://hobergphillips.tuck.dartmouth.edu/"
+    access:
+      r: ["readr::read_tsv()"]
+      python: ["pandas.read_csv(..., sep='\\t')"]
+    tags: ["tnic", "industry-classification", "competition", "corporate-finance", "10-k", "academic", "us"]
+
+  - id: "jay-ritter-ipo"
+    name: "Jay Ritter IPO Data (University of Florida)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Definitive academic US IPO database covering IPO volume, first-day underpricing, founding dates/firm age, VC and buyout backing, dual-class shares, SPACs, and 3-to-5-year post-IPO returns since 1975."
+    portal_url: "https://site.warrington.ufl.edu/ritter/ipo-data/"
+    endpoints:
+      - label: "Jay Ritter IPO Datasets (Excel)"
+        url: "https://site.warrington.ufl.edu/ritter/ipo-data/"
+    access:
+      r: ["readxl"]
+      python: ["pandas.read_excel()"]
+    tags: ["ipo", "underpricing", "corporate-finance", "vc", "academic", "us"]
+
+  - id: "nyu-vlab-hkm"
+    name: "NYU V-Lab (SRISK) & He-Kelly-Manela Intermediary Capital"
+    region: ["GLOBAL", "US", "EU", "BR"]
+    auth: "no-auth"
+    summary: "Global bank and financial-institution systemic risk capital shortfalls (NYU Stern V-Lab SRISK) paired with the He-Kelly-Manela primary-dealer Intermediary Capital Ratio and risk factor across asset classes."
+    portal_url: "https://vlab.stern.nyu.edu/srisk"
+    endpoints:
+      - label: "NYU V-Lab Systemic Risk (SRISK)"
+        url: "https://vlab.stern.nyu.edu/srisk"
+      - label: "He-Kelly-Manela Intermediary Capital Risk Factor"
+        url: "https://asaf.manela.org/papers/hkm/intermediarycapitalrisk/"
+    access:
+      r: ["readr::read_csv()"]
+      python: ["pandas.read_csv()"]
+    tags: ["systemic-risk", "srisk", "intermediary-asset-pricing", "banks", "factors", "academic", "global"]

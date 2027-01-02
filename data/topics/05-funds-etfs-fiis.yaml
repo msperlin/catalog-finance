@@ -41,3 +41,101 @@ sources:
     gotchas:
       - "13F filings have up to a 45-day reporting lag and only cover long US exchange-traded equities/options (no shorts or non-US stocks)."
     tags: ["13f", "n-port", "etfs", "mutual-funds", "sec", "us"]
+
+  - id: "ofr-monitors"
+    name: "US Treasury OFR API (Hedge Fund Monitor, Repo/MMFs & FSI)"
+    region: ["US", "GLOBAL"]
+    auth: "no-auth"
+    summary: "Unauthenticated US Treasury Office of Financial Research REST API providing aggregate hedge fund leverage/exposures (SEC Form PF), tri-party/sponsored repo and money market fund monitors, and the daily Financial Stress Index."
+    portal_url: "https://www.financialresearch.gov/data/"
+    endpoints:
+      - label: "Hedge Fund Monitor Mnemonics (SEC Form PF)"
+        url: "https://data.financialresearch.gov/hf/v1/metadata/mnemonics"
+      - label: "Short-Term Funding Monitor Mnemonics (Repo & MMFs)"
+        url: "https://data.financialresearch.gov/v1/metadata/mnemonics"
+      - label: "OFR Financial Stress Index (FSI)"
+        url: "https://www.financialresearch.gov/financial-stress-index/"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "pandas"]
+    tags: ["hedge-funds", "form-pf", "mmf", "repo", "financial-stress", "ofr", "us"]
+
+  - id: "sec-form-adv-iapd"
+    name: "SEC Form ADV & IAPD Bulk Data (Investment Advisers & Private Funds)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Official SEC bulk data covering Registered Investment Advisers (RIAs) and Exempt Reporting Advisers (ERAs), including regulatory AUM, client types, private funds managed, custody, and disciplinary disclosures."
+    portal_url: "https://adviserinfo.sec.gov/"
+    endpoints:
+      - label: "SEC IAPD Portal"
+        url: "https://adviserinfo.sec.gov/"
+      - label: "SEC Investment Advisers & ERAs Bulk Data"
+        url: "https://www.sec.gov/data-research/sec-markets-data/information-about-registered-investment-advisers-exempt-reporting-advisers"
+    access:
+      r: ["readr", "xml2", "httr2"]
+      python: ["pandas", "requests"]
+    tags: ["form-adv", "iapd", "ria", "hedge-funds", "private-funds", "sec", "us"]
+
+  - id: "fed-z1-financial-accounts"
+    name: "Federal Reserve Financial Accounts (Z.1 Flow of Funds)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Quarterly Flow of Funds balance sheets and net flows for US mutual funds, ETFs, pension funds, insurers, banks, households, and nonfinancial corporations back to 1945."
+    portal_url: "https://www.federalreserve.gov/releases/z1/"
+    endpoints:
+      - label: "Z.1 Quarterly Release & Bulk CSVs"
+        url: "https://www.federalreserve.gov/releases/z1/"
+      - label: "Federal Reserve Data Download Program (Z.1)"
+        url: "https://www.federalreserve.gov/datadownload/Choose.aspx?rel=Z1"
+    access:
+      r: ["readr", "fredr"]
+      python: ["pandas.read_csv()", "fredapi"]
+    tags: ["flow-of-funds", "z1", "mutual-funds", "etfs", "pensions", "fed", "us"]
+
+  - id: "ftse-nareit-reits"
+    name: "FTSE Nareit U.S. REIT Historical Returns & Yields"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Historical US REIT index total returns, price returns, and dividend yields by property sector (equity, mortgage, residential, industrial, data centers, retail) back to 1972 (US counterpart to Brazilian FIIs)."
+    portal_url: "https://www.reit.com/data-research/reit-indexes/ftse-nareit-us-real-estate-index-historical-values-returns"
+    endpoints:
+      - label: "FTSE Nareit Historical Values & Returns"
+        url: "https://www.reit.com/data-research/reit-indexes/ftse-nareit-us-real-estate-index-historical-values-returns"
+    access:
+      r: ["readxl"]
+      python: ["pandas.read_excel()"]
+    tags: ["reits", "real-estate", "nareit", "returns", "dividends", "us"]
+
+  - id: "ici-fund-flows"
+    name: "ICI Mutual Fund & ETF Flows (Open Archives & FRED Mirrors)"
+    region: ["US"]
+    auth: "no-auth"
+    auth_note: "Open historical CSV archive on GitHub and FRED mirrors require no auth; official ici.org web tables may block non-browser HTTP clients."
+    summary: "Industry-wide US mutual fund and ETF net new cash flows and asset class breakdowns (equity, bond, hybrid, money market) via open CSV archives and FRED mirrors (supplemented by official ICI weekly/monthly releases on ici.org/research/stats)."
+    portal_url: "https://github.com/datasets/investor-flow-of-funds-us"
+    endpoints:
+      - label: "Frictionless Open CSV Archive (GitHub)"
+        url: "https://github.com/datasets/investor-flow-of-funds-us"
+      - label: "FRED Mutual Fund / ETF Balance Series"
+        url: "https://fred.stlouisfed.org/categories/32255"
+    access:
+      r: ["readr::read_csv()", "fredr"]
+      python: ["pandas.read_csv()", "fredapi"]
+    tags: ["fund-flows", "mutual-funds", "etfs", "ici", "us"]
+
+  - id: "previc-open-data"
+    name: "PREVIC Open Data (Brazil Closed Pension Funds / EFPCs)"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Official Brazilian closed complementary pension fund (EFPC) open datasets covering plan assets, investment allocations, actuarial solvency, participants, and sponsor statistics."
+    portal_url: "https://dados.gov.br/dados/organizacoes/visualizar/superintendencia-nacional-de-previdencia-complementar-previc"
+    endpoints:
+      - label: "PREVIC Open Datasets (dados.gov.br)"
+        url: "https://dados.gov.br/dados/organizacoes/visualizar/superintendencia-nacional-de-previdencia-complementar-previc"
+      - label: "PREVIC Institutional Portal"
+        url: "https://www.gov.br/previc/pt-br"
+    access:
+      r: ["readr", "httr2"]
+      python: ["pandas", "duckdb"]
+      direct: ["CSV datasets on dados.gov.br and Painel PREVIC"]
+    tags: ["previc", "pensions", "efpc", "funds", "brazil", "open-data"]

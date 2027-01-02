@@ -646,7 +646,7 @@ def test_coverage_matrix_and_timeline(client):
     assert payload["summary"]["total_sources"] >= 49
     assert payload["summary"]["free_sources"] > 0
     assert payload["summary"]["redistributable_sources"] > 0
-    assert payload["summary"]["earliest_year"] == 1871
+    assert payload["summary"]["earliest_year"] <= 1871
     assert "sec-edgar" in payload["matrix"]["corporate-filings"]["US"]
     assert "cvm-open-data" in payload["matrix"]["corporate-filings"]["BR"]
 

@@ -84,3 +84,52 @@ sources:
       - "Quotes are indicative (no execution data), exclude network/app fees, and different issuers can be observed minutes apart—check quoted_at on each row."
       - "For custom order sizes, check returned sizeUsd, asOf, and source (amounts are rounded to two significant figures; source == 'board' indicates a stored quote)."
     tags: ["crypto", "tokenized-stocks", "rwa", "on-chain", "liquidity", "mcp", "global"]
+
+  - id: "deribit-public-api"
+    name: "Deribit Public API (Crypto Options, Greeks & DVOL)"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Unauthenticated JSON-RPC REST and WebSocket API for the dominant crypto options exchange, offering full BTC/ETH options chains, implied volatility surfaces, Greeks, perpetual funding, and the DVOL index."
+    portal_url: "https://docs.deribit.com/"
+    endpoints:
+      - label: "BTC Index Price Sample (JSON-RPC REST)"
+        url: "https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd"
+      - label: "Options Book Summary Template"
+        url: "https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency={BTC|ETH}&kind=option"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "ccxt"]
+    tags: ["crypto", "options", "volatility", "dvol", "derivatives", "deribit"]
+
+  - id: "hyperliquid-api"
+    name: "Hyperliquid Public Info API (On-Chain Perpetuals & Funding)"
+    region: ["GLOBAL"]
+    auth: "no-auth"
+    summary: "Zero-auth public JSON API for on-chain Layer-1 perpetual futures and spot order books, historical funding rates, open interest, liquidations, and candlestick OHLCV data."
+    portal_url: "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api"
+    endpoints:
+      - label: "Public Info Endpoint (POST JSON)"
+        url: "https://api.hyperliquid.xyz/info"
+      - label: "Official Python SDK (GitHub)"
+        url: "https://github.com/hyperliquid-dex/hyperliquid-python-sdk"
+    access:
+      r: ["httr2"]
+      python: ["hyperliquid-python-sdk", "requests", "ccxt"]
+    tags: ["crypto", "perpetuals", "funding-rates", "order-book", "defi", "hyperliquid"]
+
+  - id: "dune-analytics"
+    name: "Dune Analytics API & MCP (Multi-Chain SQL Analytics)"
+    region: ["GLOBAL"]
+    auth: "freemium"
+    summary: "SQL-queryable decoded blockchain tables across Ethereum, Solana, Bitcoin, and L2s (DEX volumes, stablecoins, tokenized RWAs, protocol cash flows) accessible via REST API, CSV export, and MCP wrappers."
+    portal_url: "https://docs.dune.com/api-reference/overview/introduction"
+    endpoints:
+      - label: "Query Results REST v1"
+        url: "https://api.dune.com/api/v1/query/{query_id}/results"
+      - label: "Official Python Client (PyPI)"
+        url: "https://pypi.org/project/dune-client/"
+    access:
+      r: ["httr2"]
+      python: ["dune-client (pip install dune-client)", "requests"]
+      mcp: ["Community Dune Analytics MCP (dune-analytics-mcp)"]
+    tags: ["crypto", "on-chain", "sql", "dex", "stablecoins", "rwa", "mcp", "dune"]

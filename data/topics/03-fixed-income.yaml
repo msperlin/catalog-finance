@@ -69,3 +69,72 @@ sources:
       r: ["rsdmx", "ecb"]
       python: ["sdmx1"]
     tags: ["policy-rates", "yield-curve", "sdmx", "eu", "global"]
+
+  - id: "open-bond-asset-pricing"
+    name: "Open Bond Asset Pricing (OSBAP — Corporate Bonds & Factors)"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Open academic repository of cleaned US corporate bond monthly panels, credit spreads, and long-short bond risk factors built from TRACE and Lehman-ICE data (Dickerson, Mueller & Robotti)."
+    portal_url: "https://openbondassetpricing.com/"
+    endpoints:
+      - label: "OSBAP Portal"
+        url: "https://openbondassetpricing.com/"
+      - label: "Hugging Face Parquet Dataset"
+        url: "https://huggingface.co/datasets/OpenBondAssetPricing/CorporateBonds"
+    access:
+      r: ["arrow::read_parquet()", "readr"]
+      python: ["pandas.read_parquet('hf://datasets/OpenBondAssetPricing/CorporateBonds/...')", "polars", "duckdb"]
+    tags: ["corporate-bonds", "trace", "credit-spreads", "factors", "academic", "us"]
+
+  - id: "fed-gsw-yield-curves"
+    name: "Federal Reserve Gürkaynak-Sack-Wright (GSW) Yield Curves"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "Daily Federal Reserve Board staff estimates of US Treasury Svensson-fitted zero-coupon yields, par yields, instantaneous forward rates, and TIPS real yields/breakevens back to June 1961."
+    portal_url: "https://www.federalreserve.gov/data/nominal-yield-curve.htm"
+    endpoints:
+      - label: "Nominal Zero-Coupon Yield Curve CSV (since 1961)"
+        url: "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
+      - label: "TIPS Real Yield Curve & Inflation Compensation CSV (since 1999)"
+        url: "https://www.federalreserve.gov/data/yield-curve-tables/feds200805.csv"
+      - label: "TIPS Yield Curve Docs"
+        url: "https://www.federalreserve.gov/data/tips-yield-curve-and-inflation-compensation.htm"
+    access:
+      r: ["readr::read_csv()"]
+      python: ["pandas.read_csv()"]
+    tags: ["yield-curve", "treasury", "tips", "zero-coupon", "academic", "us"]
+
+  - id: "anbima-data-api"
+    name: "ANBIMA Data & Developers API (Brazil Corporate Bonds & IMA)"
+    region: ["BR"]
+    auth: "freemium"
+    auth_note: "Public reference pages on data.anbima.com.br; REST feeds on developers.anbima.com.br are free for ANBIMA associates and paid/sandboxed for others."
+    summary: "Official Brazilian capital-markets feed for corporate debentures (Debêntures+), CRI/CRA secondary market rates, Z-spreads, duration, VNA, IMA fixed-income indices, and RCVM 175 fund metadata (replacing legacy debentures.com.br)."
+    portal_url: "https://developers.anbima.com.br/"
+    endpoints:
+      - label: "ANBIMA Developers Portal"
+        url: "https://developers.anbima.com.br/"
+      - label: "ANBIMA Data Portal"
+        url: "https://data.anbima.com.br/"
+      - label: "Debêntures+ Secondary Market API"
+        url: "https://api.anbima.com.br/feed/precos-indices/v1/debentures-mais/mercado-secundario?data={YYYY-MM-DD}"
+    access:
+      r: ["httr2"]
+      python: ["requests", "pandas"]
+    tags: ["anbima", "debentures", "corporate-bonds", "ima", "fixed-income", "brazil"]
+
+  - id: "bank-of-canada-valet"
+    name: "Bank of Canada Valet API"
+    region: ["CA", "GLOBAL"]
+    auth: "no-auth"
+    summary: "Clean, unauthenticated JSON/CSV REST API for Canadian sovereign bond yields, CORRA/policy rates, daily foreign exchange rates, and commodity price indices."
+    portal_url: "https://www.bankofcanada.ca/valet/docs"
+    endpoints:
+      - label: "USD/CAD FX Sample (JSON)"
+        url: "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=5"
+      - label: "Series Observations Template"
+        url: "https://www.bankofcanada.ca/valet/observations/{series_name}/json"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "pandas"]
+    tags: ["canada", "yield-curve", "fx", "policy-rates", "central-bank"]

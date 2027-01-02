@@ -61,8 +61,8 @@ sources:
     access:
       r: ["fredr", "quantmod::getSymbols('CPIAUCSL', src = 'FRED')", "tidyquant"]
       python: ["fredapi", "pandas_datareader.data.DataReader('CPIAUCSL', 'fred')", "pandas.read_csv('https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL')"]
-      mcp: ["Community FRED MCP", "EODHD / Alpha Vantage MCP"]
-    tags: ["fred", "macro", "inflation", "gdp", "rates", "us"]
+      mcp: ["Official FRED MCP Connector — https://mcp.stlouisfed.org (free FRED MCP account; docs: https://fredhelp.stlouisfed.org/fred/data/downloading-data/using-the-fred-mcp-connector/)", "Community FRED MCP", "EODHD / Alpha Vantage MCP"]
+    tags: ["fred", "macro", "inflation", "gdp", "rates", "us", "mcp"]
 
   - id: "ipea-ibge-sidra"
     name: "IPEA Data & IBGE SIDRA"
@@ -109,3 +109,100 @@ sources:
       r: ["blsR"]
       python: ["requests (POST JSON)"]
     tags: ["bls", "cpi", "employment", "us"]
+
+  - id: "dbnomics"
+    name: "DBnomics (Unified Global Economic Data Aggregator)"
+    region: ["GLOBAL", "US", "EU", "BR"]
+    auth: "no-auth"
+    summary: "Free, open-source economic data aggregator exposing billions of official time series from 90+ national and international agencies (Eurostat, IMF, OECD, BIS, World Bank, ECB, national statistics offices) behind one uniform REST API."
+    portal_url: "https://db.nomics.world/"
+    endpoints:
+      - label: "Providers Directory JSON"
+        url: "https://api.db.nomics.world/v22/providers"
+      - label: "Series Observations Template"
+        url: "https://api.db.nomics.world/v22/series/{provider}/{dataset}/{series}?observations=1"
+    access:
+      r: ["rdbnomics"]
+      python: ["dbnomics (pip install dbnomics)", "requests"]
+    tags: ["macro", "aggregator", "imf", "eurostat", "oecd", "global", "open-data"]
+
+  - id: "eurostat"
+    name: "Eurostat Statistical API (European Union)"
+    region: ["EU"]
+    auth: "no-auth"
+    summary: "Official European Union statistical agency REST/SDMX API covering HICP inflation, national accounts/GDP, labor markets, government deficits/debt, and trade across EU and Euro Area member states."
+    portal_url: "https://ec.europa.eu/eurostat/web/main/data/database"
+    endpoints:
+      - label: "Dissemination API (Euro Area HICP Sample)"
+        url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?geo=EA&coicop=CP00&lastTimePeriod=1"
+      - label: "Dataset Template"
+        url: "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{dataset_code}"
+    access:
+      r: ["eurostat", "rsdmx"]
+      python: ["eurostat (pip install eurostat)", "sdmx1", "requests"]
+    tags: ["eurostat", "eu", "hicp", "gdp", "macro", "sdmx"]
+
+  - id: "us-bea"
+    name: "US Bureau of Economic Analysis (BEA) API"
+    region: ["US"]
+    auth: "free-key"
+    summary: "Official US national economic accounts REST API covering NIPA (GDP, PCE inflation, corporate profits), GDP-by-Industry, Regional income, Input-Output tables, and International Transactions (Balance of Payments)."
+    portal_url: "https://apps.bea.gov/api/signup/"
+    endpoints:
+      - label: "BEA Web Service API"
+        url: "https://apps.bea.gov/api/data/?UserID={KEY}&method=GetData&datasetname=NIPA&TableName=T10101&Frequency=Q&Year=2024&ResultFormat=JSON"
+      - label: "BEA API User Guide (PDF)"
+        url: "https://apps.bea.gov/api/_pdf/bea_web_service_api_user_guide.pdf"
+    access:
+      r: ["bea.R", "httr2"]
+      python: ["pybea", "requests"]
+    tags: ["bea", "gdp", "pce", "nipa", "macro", "us"]
+
+  - id: "philly-fed-rtdsm-spf"
+    name: "Philadelphia Fed Real-Time Data Set (RTDSM) & SPF"
+    region: ["US"]
+    auth: "no-auth"
+    summary: "True point-in-time vintage macroeconomic snapshots (GDP, CPI, unemployment as originally published on each historical date) plus quarterly Survey of Professional Forecasters expectations."
+    portal_url: "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists"
+    endpoints:
+      - label: "Real-Time Data Set for Macroeconomists (RTDSM)"
+        url: "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/real-time-data-set-for-macroeconomists"
+      - label: "Survey of Professional Forecasters (SPF)"
+        url: "https://www.philadelphiafed.org/surveys-and-data/real-time-data-research/survey-of-professional-forecasters"
+    access:
+      r: ["readxl", "readr"]
+      python: ["pandas.read_excel()", "pandas.read_csv()"]
+    tags: ["real-time", "vintages", "point-in-time", "spf", "forecasts", "macro", "us"]
+
+  - id: "tesouro-siconfi"
+    name: "Tesouro Transparente — SICONFI API (Brazil Public Finance)"
+    region: ["BR"]
+    auth: "no-auth"
+    summary: "Official Brazilian National Treasury REST API for federal, state, and municipal fiscal reports (RREO, RGF, DCA) and Matriz de Saldos Contábeis (MSC) accounting matrices."
+    portal_url: "https://apidatalake.tesouro.gov.br/docs/siconfi/"
+    endpoints:
+      - label: "SICONFI Public Entities Directory (JSON)"
+        url: "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+      - label: "Tesouro Transparente Portal"
+        url: "https://www.tesourotransparente.gov.br/"
+    access:
+      r: ["httr2", "jsonlite"]
+      python: ["requests", "pandas"]
+    tags: ["fiscal", "public-finance", "siconfi", "tesouro-nacional", "brazil"]
+
+  - id: "base-dos-dados"
+    name: "Base dos Dados (Brazil Open Public Data Lake)"
+    region: ["BR"]
+    auth: "no-auth"
+    auth_note: "Public Google BigQuery data lake; free Google Cloud project provides 1 TB/month of SQL queries via the R/Python SDK."
+    summary: "Cleaned, standardized Brazilian open public data lake on BigQuery integrating IBGE, RAIS, CAGED, BCB, SICONFI, TSE electoral data, Receita Federal CNPJ, and socioeconomic panels with shared join keys."
+    portal_url: "https://basedosdados.org/"
+    endpoints:
+      - label: "Base dos Dados Portal"
+        url: "https://basedosdados.org/"
+      - label: "Python / R SDK (GitHub)"
+        url: "https://github.com/basedosdados/sdk"
+    access:
+      r: ["basedosdados"]
+      python: ["basedosdados (pip install basedosdados)", "Google BigQuery"]
+    tags: ["brazil", "bigquery", "rais", "caged", "ibge", "macro", "open-data"]

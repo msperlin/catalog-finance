@@ -243,3 +243,93 @@ sources:
       - "Prices are T+1 confirmed closes (not real-time) and cover KOSPI, KOSDAQ, and KONEX equities only (no ETFs)."
       - "quotes.csv uses UTF-8 with BOM and Korean headers for ticker/name columns (종목코드, 종목명)."
     tags: ["prices", "korea", "krx", "kospi", "kosdaq", "dart", "disclosures", "fundamentals", "mcp"]
+
+  - id: "finra-market-data"
+    name: "FINRA Public Data API (Short Interest & Reg SHO)"
+    region: ["US"]
+    auth: "free-key"
+    auth_note: "Free Public API credential registration via FINRA Developer Center."
+    summary: "Bi-monthly equity short interest and Reg SHO daily short sale volume published by FINRA via REST JSON/CSV endpoints."
+    portal_url: "https://developer.finra.org/"
+    endpoints:
+      - label: "Consolidated Short Interest (JSON/CSV)"
+        url: "https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest"
+      - label: "FINRA Developer Docs"
+        url: "https://developer.finra.org/docs"
+    access:
+      r: ["httr2"]
+      python: ["requests", "pandas"]
+    tags: ["short-interest", "reg-sho", "finra", "equities", "us"]
+
+  - id: "tiingo"
+    name: "Tiingo (EOD Prices, IEX Intraday, Crypto & News)"
+    region: ["US", "GLOBAL"]
+    auth: "freemium"
+    summary: "Developer-friendly split/dividend-adjusted EOD equities (including delisted coverage), IEX real-time/intraday feeds, FX, crypto, and curated financial news."
+    portal_url: "https://www.tiingo.com/"
+    endpoints:
+      - label: "Tiingo API Overview"
+        url: "https://www.tiingo.com/documentation/general/overview"
+      - label: "Daily EOD Prices"
+        url: "https://api.tiingo.com/tiingo/daily/{ticker}/prices?startDate={YYYY-MM-DD}&token={KEY}"
+    access:
+      r: ["riingo", "httr2"]
+      python: ["tiingo (pip install tiingo)", "requests"]
+    tags: ["prices", "ohlcv", "iex", "news", "delisted", "us", "global"]
+
+  - id: "twelve-data"
+    name: "Twelve Data (Global Multi-Asset API & MCP)"
+    region: ["GLOBAL", "US", "EU", "BR"]
+    auth: "freemium"
+    summary: "Global equities, ETFs, forex, crypto, and 100+ technical indicators via REST/WebSocket and an official hosted Model Context Protocol server."
+    portal_url: "https://twelvedata.com/"
+    endpoints:
+      - label: "API Documentation"
+        url: "https://twelvedata.com/docs"
+      - label: "Time Series Endpoint"
+        url: "https://api.twelvedata.com/time_series?symbol={SYMBOL}&interval=1day&apikey={KEY}"
+      - label: "Official MCP Repository"
+        url: "https://github.com/twelvedata/mcp"
+    access:
+      r: ["httr2"]
+      python: ["twelvedata (pip install twelvedata)", "requests"]
+      mcp: ["Twelve Data MCP (Official) — https://mcp.twelvedata.com/mcp"]
+    tags: ["prices", "intraday", "etfs", "fx", "technicals", "mcp", "global"]
+
+  - id: "j-quants"
+    name: "J-Quants API (JPX / Tokyo Stock Exchange)"
+    region: ["JP"]
+    auth: "freemium"
+    auth_note: "Free tier offers delayed/limited window; paid plans unlock full Tokyo Stock Exchange history."
+    summary: "Official Japan Exchange Group (JPX) market data API providing cleansed Tokyo Stock Exchange daily OHLCV, listed-company financials, earnings calendars, and index/options data."
+    portal_url: "https://jpx.gitbook.io/j-quants-en"
+    endpoints:
+      - label: "J-Quants English Documentation"
+        url: "https://jpx.gitbook.io/j-quants-en"
+      - label: "Daily Stock Quotes"
+        url: "https://api.jquants.com/v1/prices/daily_quotes?code={CODE}&date={YYYYMMDD}"
+      - label: "Official Python Client (PyPI)"
+        url: "https://pypi.org/project/jquants-api-client/"
+    access:
+      r: ["httr2"]
+      python: ["jquants-api-client (pip install jquants-api-client)", "requests"]
+    tags: ["japan", "jpx", "tse", "prices", "fundamentals", "official"]
+
+  - id: "alpaca-market-data"
+    name: "Alpaca Market Data API & MCP"
+    region: ["US"]
+    auth: "freemium"
+    summary: "Historical and live US equity, options, and crypto bars, trades, quotes, and news via REST/WebSocket plus an official MCP server."
+    portal_url: "https://docs.alpaca.markets/docs/about-market-data-api"
+    endpoints:
+      - label: "Stock Bars REST v2"
+        url: "https://data.alpaca.markets/v2/stocks/{symbol}/bars?timeframe=1Day"
+      - label: "Official MCP Server (GitHub)"
+        url: "https://github.com/alpacahq/alpaca-mcp-server"
+      - label: "Official Python SDK (PyPI)"
+        url: "https://pypi.org/project/alpaca-py/"
+    access:
+      r: ["httr2"]
+      python: ["alpaca-py (pip install alpaca-py)", "requests"]
+      mcp: ["Alpaca MCP Server (Official) — https://github.com/alpacahq/alpaca-mcp-server"]
+    tags: ["prices", "intraday", "options", "crypto", "mcp", "us"]

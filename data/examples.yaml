@@ -450,7 +450,7 @@ fred:
     df <- read.csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS")
     tail(df)
   mcp: |
-    Ask your AI agent (with FRED MCP):
+    Ask your AI agent (with the Official St. Louis Fed FRED MCP Connector at https://mcp.stlouisfed.org):
     "Fetch US 10-year Treasury yield (DGS10) and 2-year yield (DGS2) since 2019 and check when the yield curve inverted."
 
 ipea-ibge-sidra:
@@ -1023,3 +1023,535 @@ gribstream:
         )
         for product in products:
             print(product["code"], product["discovery"]["parameter"]["request"])
+
+# --- Additional Sources (added 2027-01-02) ---
+
+finra-market-data:
+  python: |
+    # Requires free FINRA Public API credentials from developer.finra.org
+    import requests
+    url = "https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest"
+    r = requests.post(url, json={"limit": 5}, headers={"Accept": "application/json"})
+    print(r.status_code, r.text[:200])
+  r: |
+    library(httr2)
+    req <- request("https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest") |>
+      req_body_json(list(limit = 5))
+    # Add req_auth_bearer_token(token) after generating a free FINRA API token
+
+tiingo:
+  python: |
+    # pip install tiingo
+    import requests
+    url = "https://api.tiingo.com/tiingo/daily/AAPL/prices?startDate=2024-01-01&token=YOUR_API_KEY"
+    df = requests.get(url).json()
+    print(df[:2])
+  r: |
+    # install.packages("riingo")
+    library(riingo)
+    riingo_set_token("YOUR_API_KEY")
+    df <- riingo_prices("AAPL", start_date = "2024-01-01")
+
+twelve-data:
+  python: |
+    # pip install twelvedata
+    import requests
+    url = "https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=5&apikey=demo"
+    print(requests.get(url).json()["values"][:2])
+  r: |
+    library(httr2)
+    res <- request("https://api.twelvedata.com/time_series?symbol=AAPL&interval=1day&outputsize=5&apikey=demo") |>
+      req_perform() |> resp_body_json()
+  mcp: |
+    Connect the Official Twelve Data MCP server (https://mcp.twelvedata.com/mcp) and ask:
+    "Get the last 30 daily candles and 14-day RSI for AAPL and PETR4."
+
+j-quants:
+  python: |
+    # pip install jquants-api-client
+    import jquantsapi
+    cli = jquantsapi.Client(refresh_token="YOUR_REFRESH_TOKEN")
+    df = cli.get_prices_daily_quotes(code="72030")  # Toyota Motor
+    print(df.tail())
+  r: |
+    library(httr2)
+    # Authenticate at https://api.jquants.com/v1/token/auth_user, then query daily quotes:
+    # request("https://api.jquants.com/v1/prices/daily_quotes?code=72030")
+
+alpaca-market-data:
+  python: |
+    # pip install alpaca-py
+    from alpaca.data.historical import StockHistoricalDataClient
+    from alpaca.data.requests import StockBarsRequest
+    from alpaca.data.timeframe import TimeFrame
+    client = StockHistoricalDataClient("API_KEY", "SECRET_KEY")
+    bars = client.get_stock_bars(StockBarsRequest(symbol_or_symbols="AAPL", timeframe=TimeFrame.Day))
+    print(bars.df.tail())
+  r: |
+    library(httr2)
+    # Pass APCA-API-KEY-ID and APCA-API-SECRET-KEY headers to data.alpaca.markets/v2/stocks/AAPL/bars
+  mcp: |
+    Run `uvx alpaca-mcp-server` and ask:
+    "Fetch daily bars for SPY and QQQ over the last month."
+
+fdic-bankfind:
+  python: |
+    import requests, pandas as pd
+    url = "https://banks.data.fdic.gov/api/institutions?limit=5&format=json"
+    rows = [d["data"] for d in requests.get(url).json()["data"]]
+    print(pd.DataFrame(rows)[["NAME", "CERT", "ASSET"]].head())
+  r: |
+    library(httr2)
+    res <- request("https://banks.data.fdic.gov/api/institutions?limit=5") |>
+      req_perform() |> resp_body_json()
+    length(res$data)
+
+esef-xbrl-filings:
+  python: |
+    # pip install xbrl-filings-api
+    import xbrl_filings_api as xfa
+    filings = xfa.get_filings(filters={"country": "GB"}, limit=5)
+    print([(f.entity.name, f.period_end) for f in filings])
+  r: |
+    library(httr2)
+    # Query https://filings.xbrl.org/api/filings?filter[country]=DE&page[size]=5
+
+uk-companies-house:
+  python: |
+    import requests
+    url = "https://api.company-information.service.gov.uk/company/00000006"
+    r = requests.get(url, auth=("YOUR_API_KEY", ""))
+    print(r.json()["company_name"])
+  r: |
+    library(httr2)
+    res <- request("https://api.company-information.service.gov.uk/company/00000006") |>
+      req_auth_basic("YOUR_API_KEY", "") |> req_perform() |> resp_body_json()
+
+japan-edinet:
+  python: |
+    # pip install edinet-tools
+    import requests
+    url = "https://api.edinet-fsa.go.jp/api/v2/documents.json?date=2025-06-27&type=2&Subscription-Key=YOUR_KEY"
+    print(requests.get(url).json()["metadata"])
+  r: |
+    library(httr2)
+    # Pass your free Subscription-Key query param to api.edinet-fsa.go.jp/api/v2/documents.json
+
+susep-open-data:
+  python: |
+    import pandas as pd
+    # Download CSV/ZIP files from https://www.gov.br/susep/pt-br/central-de-conteudos/dados-estatisticos
+    df = pd.read_csv("ses_seguros.csv", sep=";", encoding="latin1")
+    print(df.head())
+  r: |
+    df <- read.csv("ses_seguros.csv", sep = ";", fileEncoding = "latin1")
+    head(df)
+
+open-bond-asset-pricing:
+  python: |
+    # pip install pandas pyarrow huggingface_hub
+    import pandas as pd
+    df = pd.read_parquet(
+        "hf://datasets/OpenBondAssetPricing/CorporateBonds/monthly/monthly_main/main_panel_2026.parquet",
+        columns=["cusip", "date", "ret_vw", "cs"],
+    )
+    print(df.head())
+  r: |
+    # Download Parquet files from https://huggingface.co/datasets/OpenBondAssetPricing/CorporateBonds
+    library(arrow)
+    df <- read_parquet("main_panel_2026.parquet")
+    head(df)
+
+fed-gsw-yield-curves:
+  python: |
+    import pandas as pd
+    url = "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
+    df = pd.read_csv(url, skiprows=9, index_col=0, parse_dates=True)
+    print(df[["SVENY02", "SVENY10"]].dropna().tail())
+  r: |
+    df <- read.csv("https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv", skip = 9)
+    tail(df[, c("Date", "SVENY02", "SVENY10")])
+
+anbima-data-api:
+  python: |
+    import requests
+    # Obtain OAuth token from developers.anbima.com.br (client_id / access_token)
+    url = "https://api.anbima.com.br/feed/precos-indices/v1/debentures-mais/mercado-secundario"
+    headers = {"client_id": "YOUR_CLIENT_ID", "access_token": "YOUR_ACCESS_TOKEN"}
+    # print(requests.get(url, headers=headers).json()[:2])
+  r: |
+    library(httr2)
+    # request("https://api.anbima.com.br/feed/precos-indices/v1/debentures-mais/mercado-secundario") |>
+    #   req_headers(client_id = "YOUR_CLIENT_ID", access_token = "YOUR_ACCESS_TOKEN")
+
+bank-of-canada-valet:
+  python: |
+    import requests, pandas as pd
+    url = "https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=5"
+    obs = requests.get(url).json()["observations"]
+    print(pd.DataFrame([{"date": o["d"], "usdcad": o["FXUSDCAD"]["v"]} for o in obs]))
+  r: |
+    library(httr2)
+    res <- request("https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=5") |>
+      req_perform() |> resp_body_json()
+    res$observations[[1]]
+
+dbnomics:
+  python: |
+    # pip install dbnomics
+    import dbnomics
+    df = dbnomics.fetch_series("IMF", "WEO:2024-10", dimensions={"weo-country": ["BRA", "USA"]})
+    print(df.head())
+  r: |
+    # install.packages("rdbnomics")
+    library(rdbnomics)
+    df <- rdb("IMF", "WEO:2024-10", dimensions = list(`weo-country` = c("BRA", "USA")))
+    head(df)
+
+eurostat:
+  python: |
+    import requests
+    url = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr?geo=EA&coicop=CP00&lastTimePeriod=3"
+    print(requests.get(url).json()["value"])
+  r: |
+    # install.packages("eurostat")
+    library(eurostat)
+    df <- get_eurostat("prc_hicp_manr", filters = list(geo = "EA", coicop = "CP00"))
+    tail(df)
+
+us-bea:
+  python: |
+    import requests
+    url = "https://apps.bea.gov/api/data/?UserID=YOUR_KEY&method=GetData&datasetname=NIPA&TableName=T10101&Frequency=Q&Year=2024&ResultFormat=JSON"
+    print(requests.get(url).json()["BEAAPI"]["Results"]["Data"][:3])
+  r: |
+    # install.packages("bea.R")
+    library(bea.R)
+    # beaGet(list(UserID = "YOUR_KEY", Method = "GetData", datasetname = "NIPA", TableName = "T10101", Frequency = "Q", Year = "2024"))
+
+philly-fed-rtdsm-spf:
+  python: |
+    import pandas as pd
+    # Download vintage Excel/CSV files from philadelphiafed.org RTDSM or SPF pages
+    df = pd.read_excel("rOutput_vintage.xlsx")
+    print(df.head())
+  r: |
+    library(readxl)
+    df <- read_excel("rOutput_vintage.xlsx")
+    head(df)
+
+tesouro-siconfi:
+  python: |
+    import requests, pandas as pd
+    url = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes"
+    items = requests.get(url).json()["items"]
+    print(pd.DataFrame(items).head())
+  r: |
+    library(httr2)
+    res <- request("https://apidatalake.tesouro.gov.br/ords/siconfi/tt/entes") |>
+      req_perform() |> resp_body_json()
+    length(res$items)
+
+base-dos-dados:
+  python: |
+    # pip install basedosdados
+    import basedosdados as bd
+    df = bd.read_table(dataset_id="br_ibge_pib", table_id="municipio", billing_project_id="YOUR_GCP_PROJECT")
+    print(df.head())
+  r: |
+    # install.packages("basedosdados")
+    library(basedosdados)
+    set_billing_id("YOUR_GCP_PROJECT")
+    df <- read_sql("SELECT * FROM `basedosdados.br_ibge_pib.municipio` LIMIT 10")
+
+ofr-monitors:
+  python: |
+    import requests
+    mnemonics = requests.get("https://data.financialresearch.gov/hf/v1/metadata/mnemonics").json()
+    print(mnemonics[:5])
+  r: |
+    library(httr2)
+    mnemonics <- request("https://data.financialresearch.gov/hf/v1/metadata/mnemonics") |>
+      req_perform() |> resp_body_json()
+    head(mnemonics, 5)
+
+sec-form-adv-iapd:
+  python: |
+    import pandas as pd
+    # Download monthly Form ADV XML/CSV bulk zips from sec.gov/data-research/sec-markets-data
+    df = pd.read_csv("IA_ADV_Base_A.csv", low_memory=False)
+    print(df.head())
+  r: |
+    library(readr)
+    df <- read_csv("IA_ADV_Base_A.csv")
+    head(df)
+
+fed-z1-financial-accounts:
+  python: |
+    import pandas as pd
+    # Download Z.1 bulk CSV zip from federalreserve.gov/releases/z1/ or pull series via FRED (e.g. BOGZ1FL654090005Q)
+    df = pd.read_csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=TABSNNCB")
+    print(df.tail())
+  r: |
+    df <- read.csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=TABSNNCB")
+    tail(df)
+
+ftse-nareit-reits:
+  python: |
+    import pandas as pd
+    # Download monthly/annual Excel workbook from reit.com
+    df = pd.read_excel("MonthlyHistoricalReturns.xls", sheet_name=0, skiprows=7)
+    print(df.head())
+  r: |
+    library(readxl)
+    df <- read_excel("MonthlyHistoricalReturns.xls", skip = 7)
+    head(df)
+
+ici-fund-flows:
+  python: |
+    import pandas as pd
+    url = "https://raw.githubusercontent.com/datasets/investor-flow-of-funds-us/main/data/weekly.csv"
+    df = pd.read_csv(url)
+    print(df.tail())
+  r: |
+    df <- read.csv("https://raw.githubusercontent.com/datasets/investor-flow-of-funds-us/main/data/weekly.csv")
+    tail(df)
+
+previc-open-data:
+  python: |
+    import pandas as pd
+    # Download EFPC investment/solvency CSVs from dados.gov.br (PREVIC organization page)
+    df = pd.read_csv("previc_efpc.csv", sep=";", encoding="latin1")
+    print(df.head())
+  r: |
+    df <- read.csv("previc_efpc.csv", sep = ";", fileEncoding = "latin1")
+    head(df)
+
+usda-nass-quickstats:
+  python: |
+    import requests, pandas as pd
+    url = "https://quickstats.nass.usda.gov/api/api_GET/?key=YOUR_KEY&commodity_desc=CORN&year=2024&format=JSON"
+    print(pd.DataFrame(requests.get(url).json()["data"]).head())
+  r: |
+    # install.packages("rnassqs")
+    library(rnassqs)
+    nassqs_auth(key = "YOUR_KEY")
+    df <- nassqs(list(commodity_desc = "CORN", year = 2024))
+
+fao-food-price-index:
+  python: |
+    import pandas as pd
+    # Download the monthly Food Price Index CSV from fao.org/worldfoodsituation/foodpricesindex/en/
+    df = pd.read_csv("food_price_indices_data.csv", skiprows=2)
+    print(df.tail())
+  r: |
+    df <- read.csv("food_price_indices_data.csv", skip = 2)
+    tail(df)
+
+brazil-energy-open-data:
+  python: |
+    import requests
+    pkgs = requests.get("https://dadosabertos.ccee.org.br/api/3/action/package_list").json()["result"]
+    print([p for p in pkgs if "pld" in p.lower()][:10])
+  r: |
+    library(httr2)
+    pkgs <- request("https://dadosabertos.ccee.org.br/api/3/action/package_list") |>
+      req_perform() |> resp_body_json()
+    head(unlist(pkgs$result), 10)
+
+entsoe-transparency:
+  python: |
+    # pip install entsoe-py
+    from entsoe import EntsoePandasClient
+    import pandas as pd
+    client = EntsoePandasClient(api_key="YOUR_TOKEN")
+    prices = client.query_day_ahead_prices("DE_LU", start=pd.Timestamp("20250101", tz="UTC"), end=pd.Timestamp("20250107", tz="UTC"))
+    print(prices.head())
+  r: |
+    library(httr2)
+    # Query web-api.tp.entsoe.eu/api with your securityToken, documentType, in_Domain, and periodStart/End
+
+global-q-factors:
+  python: |
+    import pandas as pd
+    # Direct CSV link pattern from https://global-q.org/factors.html
+    df = pd.read_csv("https://global-q.org/uploads/1/2/2/6/122679606/q5_factors_monthly_2024.csv")
+    print(df.tail())
+  r: |
+    df <- read.csv("https://global-q.org/uploads/1/2/2/6/122679606/q5_factors_monthly_2024.csv")
+    tail(df)
+
+epu-gpr-uncertainty:
+  python: |
+    import pandas as pd
+    # Download EPU country spreadsheets from policyuncertainty.com or GPR CSV/XLS from matteoiacoviello.com/gpr.htm
+    df = pd.read_excel("data_gpr_export.xls")
+    print(df.tail())
+  r: |
+    library(readxl)
+    df <- read_excel("data_gpr_export.xls")
+    tail(df)
+
+loughran-mcdonald-sraf:
+  python: |
+    import pandas as pd
+    # Download Master Dictionary CSV from https://sraf.nd.edu/loughranmcdonald-master-dictionary/
+    lm = pd.read_csv("Loughran-McDonald_MasterDictionary_1993-2024.csv")
+    print(lm[["Word", "Negative", "Positive", "Uncertainty"]].head())
+  r: |
+    lm <- read.csv("Loughran-McDonald_MasterDictionary_1993-2024.csv")
+    head(lm[, c("Word", "Negative", "Positive", "Uncertainty")])
+
+jst-macrohistory:
+  python: |
+    import pandas as pd
+    # Download JSTdatasetR6.xlsx / .csv from https://www.macrohistory.net/data/
+    df = pd.read_excel("JSTdatasetR6.xlsx", sheet_name="Data")
+    print(df[["year", "country", "eq_tr", "housing_tr", "bond_tr"]].head())
+  r: |
+    library(readxl)
+    df <- read_excel("JSTdatasetR6.xlsx", sheet = "Data")
+    head(df[, c("year", "country", "eq_tr", "housing_tr", "bond_tr")])
+
+hoberg-phillips-tnic:
+  python: |
+    import pandas as pd
+    # Download TNIC3 zip from hobergphillips.tuck.dartmouth.edu and read tab-delimited text
+    df = pd.read_csv("tnic3_data.txt", sep="\t")
+    print(df.head())
+  r: |
+    library(readr)
+    df <- read_tsv("tnic3_data.txt")
+    head(df)
+
+jay-ritter-ipo:
+  python: |
+    import pandas as pd
+    # Download Excel workbooks from https://site.warrington.ufl.edu/ritter/ipo-data/
+    df = pd.read_excel("IPO-age.xlsx")
+    print(df.head())
+  r: |
+    library(readxl)
+    df <- read_excel("IPO-age.xlsx")
+    head(df)
+
+nyu-vlab-hkm:
+  python: |
+    import pandas as pd
+    # Download HKM intermediary capital ratio CSV from asaf.manela.org/papers/hkm/intermediarycapitalrisk/
+    hkm = pd.read_csv("He_Kelly_Manela_Factors_monthly.csv")
+    print(hkm.tail())
+  r: |
+    hkm <- read.csv("He_Kelly_Manela_Factors_monthly.csv")
+    tail(hkm)
+
+deribit-public-api:
+  python: |
+    import requests
+    r = requests.get("https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd")
+    print(r.json()["result"])
+  r: |
+    library(httr2)
+    res <- request("https://www.deribit.com/api/v2/public/get_index_price?index_name=btc_usd") |>
+      req_perform() |> resp_body_json()
+    res$result
+
+hyperliquid-api:
+  python: |
+    import requests
+    r = requests.post("https://api.hyperliquid.xyz/info", json={"type": "allMids"})
+    print(list(r.json().items())[:5])
+  r: |
+    library(httr2)
+    res <- request("https://api.hyperliquid.xyz/info") |>
+      req_body_json(list(type = "allMids")) |> req_perform() |> resp_body_json()
+
+dune-analytics:
+  python: |
+    # pip install dune-client
+    from dune_client.client import DuneClient
+    dune = DuneClient("YOUR_DUNE_API_KEY")
+    result = dune.get_latest_result(123456)
+    print(result.result.rows[:3])
+  r: |
+    library(httr2)
+    # GET https://api.dune.com/api/v1/query/{query_id}/results with header X-Dune-API-Key
+  mcp: |
+    Connect a Dune Analytics MCP server (e.g. dune-analytics-mcp) and ask:
+    "Run my saved Dune query for weekly DEX volume by chain and summarize the top 5 protocols."
+
+prediction-markets-polymarket-kalshi:
+  python: |
+    import requests
+    # Polymarket Gamma API (public, no auth required where accessible)
+    markets = requests.get("https://gamma-api.polymarket.com/markets?limit=3").json()
+    print([m["question"] for m in markets])
+  r: |
+    library(httr2)
+    # Query https://gamma-api.polymarket.com/markets?limit=3 or Kalshi trade-api/v2/markets
+
+climate-trace:
+  python: |
+    import requests
+    sectors = requests.get("https://api.climatetrace.org/v7/definitions/sectors").json()
+    print(sectors[:10])
+  r: |
+    library(httr2)
+    sectors <- request("https://api.climatetrace.org/v7/definitions/sectors") |>
+      req_perform() |> resp_body_json()
+    head(sectors, 10)
+
+opensanctions:
+  python: |
+    import requests
+    url = "https://api.opensanctions.org/match/default"
+    headers = {"Authorization": "ApiKey YOUR_KEY"}
+    payload = {"queries": {"q1": {"schema": "Company", "properties": {"name": ["Acme Corp"]}}}}
+    # print(requests.post(url, json=payload, headers=headers).json())
+  r: |
+    library(httr2)
+    # POST JSON to https://api.opensanctions.org/match/default with Authorization: ApiKey YOUR_KEY
+
+us-lda-usaspending:
+  python: |
+    import requests
+    agencies = requests.get("https://api.usaspending.gov/api/v2/references/toptier_agencies/").json()["results"]
+    print([(a["agency_name"], a["budget_authority_amount"]) for a in agencies[:5]])
+  r: |
+    library(httr2)
+    res <- request("https://api.usaspending.gov/api/v2/references/toptier_agencies/") |>
+      req_perform() |> resp_body_json()
+    length(res$results)
+
+cgu-portal-transparencia:
+  python: |
+    import requests
+    headers = {"chave-api-dados": "YOUR_CGU_KEY"}
+    r = requests.get("https://api.portaldatransparencia.gov.br/api-de-dados/orgaos-siafi?pagina=1", headers=headers)
+    print(r.json()[:3])
+  r: |
+    library(httr2)
+    # request("https://api.portaldatransparencia.gov.br/api-de-dados/orgaos-siafi?pagina=1") |>
+    #   req_headers(`chave-api-dados` = "YOUR_CGU_KEY")
+
+indeed-hiring-lab:
+  python: |
+    import pandas as pd
+    # Browse raw CSV paths under https://github.com/hiring-lab/data
+    df = pd.read_csv("https://raw.githubusercontent.com/hiring-lab/data/main/job_postings_tracker/US/aggregate_job_postings_US.csv")
+    print(df.tail())
+  r: |
+    df <- read.csv("https://raw.githubusercontent.com/hiring-lab/data/main/job_postings_tracker/US/aggregate_job_postings_US.csv")
+    tail(df)
+
+uspto-patentsview:
+  python: |
+    import requests
+    # Requires free API key via X-Api-Key header
+    headers = {"X-Api-Key": "YOUR_PATENTSVIEW_KEY"}
+    r = requests.get('https://search.patentsview.org/api/v1/patent/?q={"patent_year":2024}&o={"size":5}', headers=headers)
+    # print(r.json()["patents"][:2])
+  r: |
+    # install.packages("patentsview")
+    library(patentsview)
+    # search_pv(query = qry_funs$eq(patent_year = 2024), api_key = "YOUR_PATENTSVIEW_KEY")

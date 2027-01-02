@@ -573,3 +573,502 @@ gribstream:
   license: "open-data"
   redistribution: "with-attribution"
   license_note: "API plans cover access and processing. Reuse depends on the dataset. NOAA permits public reuse, ECMWF requires attribution, and Met Office adaptations also require share-alike terms."
+
+# --- 1. Equities (added 2027-01-02) ---
+finra-market-data:
+  frequency: ["daily", "weekly", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2018
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Public FINRA transparency data (free API credentials); cite FINRA and review FINRA Terms of Use for redistribution."
+tiingo:
+  frequency: ["intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1962
+  license: "commercial-restricted"
+  redistribution: "no-redistribution"
+  license_note: "Personal/academic free tier; commercial use and raw data redistribution require a commercial Tiingo license."
+twelve-data:
+  frequency: ["intraday", "daily", "weekly", "monthly"]
+  survivorship_bias_free: false
+  point_in_time: false
+  history_start: 1980
+  license: "commercial-restricted"
+  redistribution: "no-redistribution"
+  license_note: "Proprietary API license (free starter tier); redistribution requires commercial agreement."
+j-quants:
+  frequency: ["daily", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2008
+  license: "commercial-restricted"
+  redistribution: "no-redistribution"
+  license_note: "Official JPX data under J-Quants terms; strictly no unauthorized redistribution."
+alpaca-market-data:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: false
+  point_in_time: true
+  history_start: 2016
+  license: "commercial-restricted"
+  redistribution: "no-redistribution"
+  license_note: "Free paper/IEX tier for personal use; commercial redistribution requires separate exchange licenses."
+
+# --- 2. Corporate Filings (added 2027-01-02) ---
+fdic-bankfind:
+  frequency: ["quarterly", "event-driven", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1992
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "US federal government agency (FDIC) open data; public domain."
+esef-xbrl-filings:
+  frequency: ["annual"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2020
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Public European/UK regulated filings aggregated by XBRL International; cite source."
+uk-companies-house:
+  frequency: ["event-driven", "annual", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 1995
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "UK Open Government Licence (OGL v3.0); attribution required."
+japan-edinet:
+  frequency: ["quarterly", "annual", "event-driven"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2014
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Official Japanese FSA public disclosures; cite EDINET / FSA."
+susep-open-data:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1999
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Brazilian Open Government Data (Lei de Acesso à Informação); cite SUSEP."
+
+# --- 3. Fixed Income (added 2027-01-02) ---
+open-bond-asset-pricing:
+  frequency: ["monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1973
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Open academic corporate bond dataset (Dickerson, Mueller & Robotti); free for research with citation."
+  citation_bibtex: |
+    @article{dickerson2023priceless,
+      author = {Dickerson, Alexander and Mueller, Philippe and Robotti, Cesare},
+      title = {Priced Risk in Corporate Bonds},
+      journal = {Journal of Financial Economics},
+      volume = {150},
+      number = {2},
+      pages = {103707},
+      year = {2023},
+      doi = {10.1016/j.jfineco.2023.103707}
+    }
+fed-gsw-yield-curves:
+  frequency: ["daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 1961
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "Federal Reserve Board staff dataset (FEDS 2006-28 & 2008-05); US federal public domain."
+  citation_bibtex: |
+    @article{gurkaynak2007us,
+      author = {G{\"{u}}rkaynak, Refet S. and Sack, Brian and Wright, Jonathan H.},
+      title = {The {U.S.} Treasury Yield Curve: 1961 to the Present},
+      journal = {Journal of Monetary Economics},
+      volume = {54},
+      number = {8},
+      pages = {2291--2304},
+      year = {2007},
+      doi = {10.1016/j.jmoneco.2007.06.029}
+    }
+anbima-data-api:
+  frequency: ["daily", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2005
+  license: "commercial-restricted"
+  redistribution: "no-redistribution"
+  license_note: "ANBIMA proprietary feed terms; free for associates, licensed for third parties, no raw redistribution."
+bank-of-canada-valet:
+  frequency: ["daily", "weekly", "monthly", "quarterly"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1973
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Bank of Canada open data terms; free for commercial and research use with attribution."
+
+# --- 4. Macro & Central Banks (added 2027-01-02) ---
+dbnomics:
+  frequency: ["daily", "weekly", "monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1950
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Open-source aggregator (AGPLv3); underlying series retain their originating statistical agency's license."
+eurostat:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1960
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "European Commission CC BY 4.0 reuse policy; attribute Eurostat."
+us-bea:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1929
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "US Department of Commerce (BEA) federal data; public domain."
+philly-fed-rtdsm-spf:
+  frequency: ["monthly", "quarterly"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 1965
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "Federal Reserve Bank of Philadelphia public research datasets; cite RTDSM/SPF."
+tesouro-siconfi:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 2015
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Brazilian National Treasury Open Data (Lei de Acesso à Informação); cite SICONFI."
+base-dos-dados:
+  frequency: ["daily", "monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1980
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Open public data lake (MIT/CC BY); cite Base dos Dados and the originating Brazilian agency."
+
+# --- 5. Funds, ETFs & FIIs (added 2027-01-02) ---
+ofr-monitors:
+  frequency: ["daily", "monthly", "quarterly"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2000
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "US Treasury Office of Financial Research public data; public domain."
+sec-form-adv-iapd:
+  frequency: ["annual", "event-driven", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2001
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "US federal government SEC filings (Form ADV / IAPD); public domain."
+fed-z1-financial-accounts:
+  frequency: ["quarterly"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1945
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "Federal Reserve Board statistical release (Z.1); public domain."
+ftse-nareit-reits:
+  frequency: ["daily", "monthly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1972
+  license: "personal-non-commercial"
+  redistribution: "no-redistribution"
+  license_note: "Public reference downloads for research; commercial redistribution requires FTSE Russell / Nareit license."
+ici-fund-flows:
+  frequency: ["weekly", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 2007
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Open historical archives (ODC-PDDL/CC BY) and FRED mirrors; attribute Investment Company Institute (ICI)."
+previc-open-data:
+  frequency: ["monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 2010
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Brazilian Open Government Data (dados.gov.br); cite PREVIC."
+
+# --- 6. Derivatives & Commodities (added 2027-01-02) ---
+usda-nass-quickstats:
+  frequency: ["weekly", "monthly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1866
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "US Department of Agriculture (USDA) federal data; public domain."
+fao-food-price-index:
+  frequency: ["monthly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1990
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "FAO open statistics (CC BY 4.0); cite UN Food and Agriculture Organization."
+brazil-energy-open-data:
+  frequency: ["intraday", "daily", "weekly", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2000
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Brazilian public open data (CCEE, ONS, ANP); cite originating agency."
+entsoe-transparency:
+  frequency: ["intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2015
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "EU Regulation 543/2013 open transparency data; cite ENTSO-E."
+
+# --- 7. Academic Factors & Datasets (added 2027-01-02) ---
+global-q-factors:
+  frequency: ["daily", "weekly", "monthly", "quarterly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1967
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Freely available for academic and research use; cite Hou, Xue & Zhang (2015, 2021)."
+  citation_bibtex: |
+    @article{hou2015digesting,
+      author = {Hou, Kewei and Xue, Chen and Zhang, Lu},
+      title = {Digesting Anomalies: An Investment Approach},
+      journal = {The Review of Financial Studies},
+      volume = {28},
+      number = {3},
+      pages = {650--705},
+      year = {2015},
+      doi = {10.1093/rfs/hhu068}
+    }
+epu-gpr-uncertainty:
+  frequency: ["daily", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1900
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Free for research with citation to Baker, Bloom & Davis (2016) and Caldara & Iacoviello (2022)."
+  citation_bibtex: |
+    @article{baker2016measuring,
+      author = {Baker, Scott R. and Bloom, Nicholas and Davis, Steven J.},
+      title = {Measuring Economic Policy Uncertainty},
+      journal = {The Quarterly Journal of Economics},
+      volume = {131},
+      number = {4},
+      pages = {1593--1636},
+      year = {2016},
+      doi = {10.1093/qje/qjw024}
+    }
+    @article{caldara2022measuring,
+      author = {Caldara, Dario and Iacoviello, Matteo},
+      title = {Measuring Geopolitical Risk},
+      journal = {American Economic Review},
+      volume = {112},
+      number = {4},
+      pages = {1194--1225},
+      year = {2022},
+      doi = {10.1257/aer.20191823}
+    }
+loughran-mcdonald-sraf:
+  frequency: ["annual", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1994
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Free for academic/research use; cite Loughran & McDonald (2011)."
+  citation_bibtex: |
+    @article{loughran2011liability,
+      author = {Loughran, Tim and McDonald, Bill},
+      title = {When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-{K}s},
+      journal = {The Journal of Finance},
+      volume = {66},
+      number = {1},
+      pages = {35--65},
+      year = {2011},
+      doi = {10.1111/j.1540-6261.2010.01625.x}
+    }
+jst-macrohistory:
+  frequency: ["annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1870
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Open academic macrohistory dataset (CC BY-NC-SA / research citation); cite Jordà, Schularick & Taylor."
+  citation_bibtex: |
+    @article{jorda2019rate,
+      author = {Jord{\`{a}}, {\`{O}}scar and Knoll, Katharina and Kuvshinov, Dmitry and Schularick, Moritz and Taylor, Alan M.},
+      title = {The Rate of Return on Everything, 1870--2015},
+      journal = {The Quarterly Journal of Economics},
+      volume = {134},
+      number = {3},
+      pages = {1225--1298},
+      year = {2019},
+      doi = {10.1093/qje/qjz012}
+    }
+hoberg-phillips-tnic:
+  frequency: ["annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1988
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Free for academic research; cite Hoberg & Phillips (2010, 2016)."
+  citation_bibtex: |
+    @article{hoberg2016text,
+      author = {Hoberg, Gerard and Phillips, Gordon},
+      title = {Text-Based Network Industries and Endogenous Product Differentiation},
+      journal = {Journal of Political Economy},
+      volume = {124},
+      number = {5},
+      pages = {1423--1465},
+      year = {2016},
+      doi = {10.1086/688176}
+    }
+jay-ritter-ipo:
+  frequency: ["annual", "event-driven"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1975
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Freely available academic datasets hosted at University of Florida; cite Jay R. Ritter."
+  citation_bibtex: |
+    @misc{ritter_ipo_data,
+      author = {Ritter, Jay R.},
+      title = {Initial Public Offerings: Updated Statistics},
+      howpublished = {\url{https://site.warrington.ufl.edu/ritter/ipo-data/}},
+      note = {Warrington College of Business, University of Florida}
+    }
+nyu-vlab-hkm:
+  frequency: ["daily", "monthly", "quarterly"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 1970
+  license: "academic-research"
+  redistribution: "with-attribution"
+  license_note: "Academic research datasets; cite NYU Stern V-Lab (Brownlees & Engle) and He, Kelly & Manela (2017)."
+  citation_bibtex: |
+    @article{he2017intermediary,
+      author = {He, Zhiguo and Kelly, Bryan and Manela, Asaf},
+      title = {Intermediary Asset Pricing: New Evidence from Many Asset Classes},
+      journal = {Journal of Financial Economics},
+      volume = {126},
+      number = {1},
+      pages = {1--35},
+      year = {2017},
+      doi = {10.1016/j.jfineco.2017.08.002}
+    }
+
+# --- 8. Crypto & Digital Assets (added 2027-01-02) ---
+deribit-public-api:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: false
+  point_in_time: true
+  history_start: 2016
+  license: "personal-non-commercial"
+  redistribution: "no-redistribution"
+  license_note: "Public market API for personal/research use; commercial redistribution requires Deribit agreement."
+hyperliquid-api:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: false
+  point_in_time: true
+  history_start: 2023
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Public on-chain L1 exchange data; attribute Hyperliquid."
+dune-analytics:
+  frequency: ["intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2015
+  license: "commercial-restricted"
+  redistribution: "no-redistribution"
+  license_note: "Freemium API credits; commercial redistribution follows Dune Terms of Service."
+
+# --- 9. Reference & Alternative Data (added 2027-01-02) ---
+prediction-markets-polymarket-kalshi:
+  frequency: ["tick", "intraday", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2020
+  license: "personal-non-commercial"
+  redistribution: "no-redistribution"
+  license_note: "Public read-only APIs for research; subject to Polymarket/Kalshi ToS and regional access restrictions."
+climate-trace:
+  frequency: ["monthly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 2015
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Published under CC BY 4.0; commercial use and redistribution allowed with attribution to Climate TRACE."
+opensanctions:
+  frequency: ["daily", "snapshot"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2017
+  license: "commercial-restricted"
+  redistribution: "with-attribution"
+  license_note: "CC BY-NC 4.0 for non-commercial/academic bulk downloads; commercial use/API requires paid OpenSanctions license."
+us-lda-usaspending:
+  frequency: ["event-driven", "quarterly", "daily"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 1999
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "US federal government open data (US Senate LDA & USAspending DATA Act); public domain."
+cgu-portal-transparencia:
+  frequency: ["daily", "monthly", "event-driven"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 2013
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Brazilian Open Government Data (Lei de Acesso à Informação); cite CGU / Portal da Transparência."
+indeed-hiring-lab:
+  frequency: ["daily", "weekly", "monthly"]
+  survivorship_bias_free: true
+  point_in_time: false
+  history_start: 2020
+  license: "open-data"
+  redistribution: "with-attribution"
+  license_note: "Published under CC BY 4.0 on GitHub; attribution to Indeed Hiring Lab required."
+uspto-patentsview:
+  frequency: ["weekly", "annual"]
+  survivorship_bias_free: true
+  point_in_time: true
+  history_start: 1976
+  license: "public-domain"
+  redistribution: "allowed"
+  license_note: "US federal government (USPTO) public patent records; public domain."
